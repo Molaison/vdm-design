@@ -1,0 +1,37 @@
+{
+  "schema": "vdm_native_calibration_run_receipt_v1",
+  "backend_base_commit": "a5408891cc6f0b9327d313adcc45400b68b76821",
+  "core_base_commit": "3739a12f36812669a74ba9d0c936ca4fd1b31a3e",
+  "dssp_version": "4.4.10",
+  "input_receipt_sha256": "c41f2fd4884967a8ccf879d52b4165ade3a5ba9a3d61b5c9bdd4c5680f0909f1",
+  "source_sha_policy": "compare exact compressed native assembly bytes; exclude mismatch",
+  "backend_file_sha256": {
+    "vdm_core/typed_geometry.py": "9b7d3b166bbaeedf2cdaa41361816dde8e045942cb0f07eff6775eaa2269b31e",
+    "vdm_core/pl_backbone.py": "514f15bc68d880d8c59723f7bb13ca5e0a71cec4214c19cef157333eeefba15c",
+    "vdm_core/batch_pl.py": "5fa9d882d1211cfc677cf3df8224f36604cfd314f8c1b1721c95a328f35b7b66",
+    "vdm_core/pl_spatial.py": "f4dac50b432e7ff04cdd336ba869e335201ceffa7eaf22e127f037ac6192e84f",
+    "vdm_core/pl_catalog.py": "c944056fbef82723ede7385cf9f61b363d798765b4f4e02759f53637187d0749",
+    "vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py": "4bf174504e1b12ec3447d097930999cd965c1a2161141614aa67188d8912a23f",
+    "verification/verify_typed_geometry.py": "0c1735ce9d1d17aec6e277c66183c339a52feca407e3207a90e0153aa69543bf",
+    "tests/test_typed_batch.py": "4d843c6abf161537580068e2ed5389e9abcb9c08474f78ea61289845ac796176"
+  },
+  "benchmark_script_sha256": "a7f91ba87276af570694c1fe2a9adf4d8c613dece80a42b16ea9d4a9a6ccbb67",
+  "result_sha256": "e6ead00870f474400d0891a85c57454221f22012c5270b28e8cb2089b4cb21ac",
+  "ccd_receipts_sha256": "7a17d42285de4614d50dedfd7ef94e8f0b249854b6075ca81e6422446b472948",
+  "software": {
+    "DSSP": "4.4.10",
+    "libcifpp": "7.0.9"
+  },
+  "run_scope": "selected-hit geometry/backbone sensitivity, no new proposals or predictions",
+  "validation": "12 tests passed: 8 semantic/backbone, 1 actual C++ batch, 3 independent early-no-op differential tests",
+  "case_counts": {
+    "cases": 2,
+    "proposal_receipts": 20,
+    "PL_aliases": 25,
+    "native_assemblies_requested": 16,
+    "native_assemblies_original_sha_matched": 15,
+    "measured_aliases": 24,
+    "measured_typed_aliases": 23,
+    "typed_policy_grid_size": 64
+  }
+}

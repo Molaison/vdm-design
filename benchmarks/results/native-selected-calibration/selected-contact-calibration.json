@@ -1,0 +1,3329 @@
+{
+  "schema": "vdm_selected_native_calibration_v1",
+  "scope": "25 previously selected PL aliases from two fixed real parents; no unsampled candidates or new predictions",
+  "interpretation": "Sensitivity evidence only. No new default calibrated; selected-hit truncation prevents design-effect or recall estimates. Edit instances are keyed by case/proposal/edit, not globally unique coordinate placements.",
+  "with_dssp": true,
+  "structure_measurements": {
+    "target:gpcr": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 573
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "54c33ff4386207683ad879329e9f440f8eccf9541fe36e75d4a79d79978881a3"
+    },
+    "target:zbv": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "749d5dba62809ccd843cbfad41b2edac62c07b0c0029f420641b65880d4cfe20",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 238
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "87982ec583a01466d91923e0c06d570b4e88a2fc8cfe9e80f8d43e789dcc31bd"
+    },
+    "source:6696689bcdd6ddf756fcfd896b1132200a05c0e07f0d0b706d49eb18f3f4bf1e": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "6696689bcdd6ddf756fcfd896b1132200a05c0e07f0d0b706d49eb18f3f4bf1e",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 337
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "3dac2737b28bba476d62ae01ae531eb0601c89484bcae70dd25d0bd12ad32c3d"
+    },
+    "source:55b8d3fe9016fcdabc72e40fddbed2b16c6e99ca6eb937d681277d010b6c9b5e": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "55b8d3fe9016fcdabc72e40fddbed2b16c6e99ca6eb937d681277d010b6c9b5e",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 689
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "f5f3815e3476ba20209112f2533993a2410441986492236b7f3766290a624dae"
+    },
+    "source:181bf20a69ce1c4904b7222111532d6ba3b9efa5db1bf906a4bee3579ef97bb9": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "181bf20a69ce1c4904b7222111532d6ba3b9efa5db1bf906a4bee3579ef97bb9",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 640,
+        "unmapped": 2
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "c55d63d43b1a512b613d2af55dd3e8cf751a35e93565992f69428b91e7ce4d9d"
+    },
+    "source:d14ebe58a8be754cb3dcf10733b8ce5411abf23febb00fcd6a674f2bc92eb69a": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "d14ebe58a8be754cb3dcf10733b8ce5411abf23febb00fcd6a674f2bc92eb69a",
+      "first_model": "1",
+      "dssp_status": "dssp_timeout",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {},
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "7915c5554a768fd7c296d29b0c62d5cdf1595d5840d87895266b7cd4c33b1066"
+    },
+    "source:df7200cf734e87086d04bd51d6544ee7e526df6a6c7c5f6457a77762a2591307": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "df7200cf734e87086d04bd51d6544ee7e526df6a6c7c5f6457a77762a2591307",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 272
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "a6f5423d228bd81ca4860a602cafd24d1b3d72fe4899b1ecab115a8bb710fc23"
+    },
+    "source:3197b49a1faa7900e00926f536bac869cc35be2d96f6e689df0a8e10140c23a8": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "3197b49a1faa7900e00926f536bac869cc35be2d96f6e689df0a8e10140c23a8",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 484
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "dbe9ba5022d390185757de2821a28aef70a56189f0cc48d4acbb11f86f362c79"
+    },
+    "source:81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 1936
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "8fe097a0fbf866665088f217ebe0ef4c7509e81da1dc7043c59aab95b6a58375"
+    },
+    "source:9d79a81af88e4453e6384add3c626df9c6c5cb26ea4288b10d4ad65b9f16868a": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "9d79a81af88e4453e6384add3c626df9c6c5cb26ea4288b10d4ad65b9f16868a",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 5300,
+        "unmapped": 6
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "11a9d67b7af4e79166f923df23f4095b9ece1b2461f55282304ba61ae7209df4"
+    },
+    "source:524b69233d5e2b10410ded8057bcfc8600f96f81c83da1b5b28ddeae6a263beb": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "524b69233d5e2b10410ded8057bcfc8600f96f81c83da1b5b28ddeae6a263beb",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 923
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "d9013e4b490eb9b42b11680f77952c386a37dd1495a8e2a806a42cb7b21fb354"
+    },
+    "source:49b575058aa3da9ba9cea66465a1d90134fdc21fb996f6afdddaa56bd0c45d37": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "49b575058aa3da9ba9cea66465a1d90134fdc21fb996f6afdddaa56bd0c45d37",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 717
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "f5bc09bc3cedea322eb32bfe004c83e4a2bc20e65f112982e226f9ada1b2710b"
+    },
+    "source:10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 1998,
+        "unmapped": 6
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "75dfe4fc53798238216c6445a3f9ca48ddd4f3251872daa106c860c4e89d9faf"
+    },
+    "source:92230ba10ea838edcaa407e370e5f45f09b048b0ba11bacec5236ffdfb40d874": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "92230ba10ea838edcaa407e370e5f45f09b048b0ba11bacec5236ffdfb40d874",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 1067
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "df1924aa5eb60b6f891b2faa1111fbb043fa171c9f1fe2e645406bd4b9a494ab"
+    },
+    "source:d4c558606d3edf2375075b12821cf0d9ebab9add754d2208c5e84b5132eb5460": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "d4c558606d3edf2375075b12821cf0d9ebab9add754d2208c5e84b5132eb5460",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 164
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "8a937318a3c7844dec9909147511332df524a4b8e1c44959e0ca7c50fbfef6c4"
+    },
+    "source:935ea763850e07cc81382602d375843fc8ca9851b641a0748ac2d5116186c629": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "935ea763850e07cc81382602d375843fc8ca9851b641a0748ac2d5116186c629",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 192
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "c3ab7eada3b995375d4fb2632adfa4c47ad3cd798e5b23094714723b6bfa0538"
+    },
+    "source:05b12f7fa54f030463306257c9408378ac8e43621e60507413f4c0cd8e8048b6": {
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "05b12f7fa54f030463306257c9408378ac8e43621e60507413f4c0cd8e8048b6",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 123
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "92fdead61227bfebdb72c0a8264f99a9d545a685ea53a77524a81a05a347ac28"
+    }
+  },
+  "summary": {
+    "aliases": 25,
+    "measured": 24,
+    "typed_measured": 23,
+    "native_files_sha_verified": 15,
+    "source_snapshot_mismatch": 1,
+    "phi_psi": {
+      "retain": 10,
+      "reject": 14
+    },
+    "phi_psi_ss": {
+      "retain": 10,
+      "reject": 14
+    },
+    "max_typed_rmsd_reconstruction_error_A": 2.1994867375196847e-05,
+    "seconds": 100.62493065499984,
+    "source_ss_unknown_aliases": 1,
+    "target_ss_unknown_aliases": 0
+  },
+  "rows": [
+    {
+      "case": "gpcr",
+      "proposal": "03",
+      "edit": "A183I",
+      "observation_id": "a15af81de8a13fdbbfb8089d04d96d3f2cab42315700e6968dc7669160beca4a",
+      "pdb_id": "6c7i",
+      "source_path": "6c7i-assembly4.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.49390875246184673,
+      "source_center_contacts": [
+        [
+          "CD1",
+          4.088381709185191,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": true,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "N",
+        "heavy_degree": 2,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "6696689bcdd6ddf756fcfd896b1132200a05c0e07f0d0b706d49eb18f3f4bf1e",
+      "expected_source_sha256": "6696689bcdd6ddf756fcfd896b1132200a05c0e07f0d0b706d49eb18f3f4bf1e",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.49391422067607355,
+      "legacy_rmsd_reconstruction_error_A": 5.46821422681143e-06,
+      "geometry": {
+        "position_A": 0.47004604337355277,
+        "axis_deg": 55.98985287006732,
+        "plane_deg": 56.33135464240989
+      },
+      "backbone": {
+        "source": {
+          "phi": -66.04812012757986,
+          "psi": -44.79023347120258,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ILE",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -74.71520438592312,
+          "psi": -33.22530401164341,
+          "sse": "H",
+          "dssp": "I",
+          "component": "ALA",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "05",
+      "edit": "T89M",
+      "observation_id": "8c2838c5004ce6a45f8fc8419cd1112f8dcb0a758559937188dac02ec7a8c8fc",
+      "pdb_id": "4y2h",
+      "source_path": "4y2h-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.46081264585802423,
+      "source_center_contacts": [
+        [
+          "CG",
+          4.017494990662715,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 2,
+        "hybridization": "SP2",
+        "hydrogens": 1,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "55b8d3fe9016fcdabc72e40fddbed2b16c6e99ca6eb937d681277d010b6c9b5e",
+      "expected_source_sha256": "55b8d3fe9016fcdabc72e40fddbed2b16c6e99ca6eb937d681277d010b6c9b5e",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.460810812044519,
+      "legacy_rmsd_reconstruction_error_A": 1.8338135052142768e-06,
+      "geometry": {
+        "position_A": 0.5183287431486746,
+        "axis_deg": 32.27385566998873,
+        "plane_deg": 32.30810739473467
+      },
+      "backbone": {
+        "source": {
+          "phi": -66.64009483841532,
+          "psi": -38.37801152769238,
+          "sse": "H",
+          "dssp": "H",
+          "component": "MET",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -62.63854069515139,
+          "psi": -43.48249173635604,
+          "sse": "H",
+          "dssp": "H",
+          "component": "THR",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "06",
+      "edit": "V298K",
+      "observation_id": "d82694675294f41a16dabbf21d8bd3f7a49e2d182c991c340c6970aea45208c6",
+      "pdb_id": "3wwj",
+      "source_path": "3wwj-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.4768294867604426,
+      "source_center_contacts": [
+        [
+          "NZ",
+          3.843650608471067,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "181bf20a69ce1c4904b7222111532d6ba3b9efa5db1bf906a4bee3579ef97bb9",
+      "expected_source_sha256": "181bf20a69ce1c4904b7222111532d6ba3b9efa5db1bf906a4bee3579ef97bb9",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.47682782048148287,
+      "legacy_rmsd_reconstruction_error_A": 1.6662789597554628e-06,
+      "geometry": {
+        "position_A": 0.37665594846313594,
+        "axis_deg": 25.16804548557452,
+        "plane_deg": 16.481090350832506
+      },
+      "backbone": {
+        "source": {
+          "phi": -64.23820411748251,
+          "psi": 126.71929440228759,
+          "sse": "L",
+          "dssp": ".",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -61.3127274877566,
+          "psi": -46.82958805712172,
+          "sse": "H",
+          "dssp": "H",
+          "component": "VAL",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "07",
+      "edit": "S179T",
+      "observation_id": "4777f097fdb56cc56fff84c4e0297f5bb409c0785131b0f3edbcac0c9edb5777",
+      "pdb_id": "5v2c",
+      "source_path": "5v2c-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.44287161210938863,
+      "source_center_contacts": [
+        [
+          "OG1",
+          4.321709384028511,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "d14ebe58a8be754cb3dcf10733b8ce5411abf23febb00fcd6a674f2bc92eb69a",
+      "expected_source_sha256": "d14ebe58a8be754cb3dcf10733b8ce5411abf23febb00fcd6a674f2bc92eb69a",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.4428703335437207,
+      "legacy_rmsd_reconstruction_error_A": 1.278565667950371e-06,
+      "geometry": {
+        "position_A": 0.48809176824696343,
+        "axis_deg": 11.664881603657118,
+        "plane_deg": 23.79750676230775
+      },
+      "backbone": {
+        "source": {
+          "phi": -84.81132719186876,
+          "psi": 17.46058277031609,
+          "sse": null,
+          "dssp": null,
+          "component": "THR",
+          "phi_psi_basis": "native_peptide_neighbors"
+        },
+        "target": {
+          "phi": -66.65251522430353,
+          "psi": -41.56397048160877,
+          "sse": "H",
+          "dssp": "H",
+          "component": "SER",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "08",
+      "edit": "I135E",
+      "observation_id": "601b381a6672ce967d3586de1c86563e67cc90a9bbc75c8988b8fefcd65d45db",
+      "pdb_id": "8bog",
+      "source_path": "8bog-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.4160534808265635,
+      "source_center_contacts": [
+        [
+          "OE2",
+          4.4840574260372685,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 2,
+        "hybridization": "SP2",
+        "hydrogens": 1,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "df7200cf734e87086d04bd51d6544ee7e526df6a6c7c5f6457a77762a2591307",
+      "expected_source_sha256": "df7200cf734e87086d04bd51d6544ee7e526df6a6c7c5f6457a77762a2591307",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.4160534401440864,
+      "legacy_rmsd_reconstruction_error_A": 4.068247710931061e-08,
+      "geometry": {
+        "position_A": 0.22748301256120051,
+        "axis_deg": 25.75952983220928,
+        "plane_deg": 28.268117807668755
+      },
+      "backbone": {
+        "source": {
+          "phi": -59.226656634755045,
+          "psi": -48.467481545400936,
+          "sse": "H",
+          "dssp": "H",
+          "component": "GLU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -74.16960927773142,
+          "psi": -26.085395241724072,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ILE",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation_id": "92f9016d66959d1b49aa48362f46e42ad512f9fe93d73cfc0cbd05a95180d6e4",
+      "pdb_id": "1ho4",
+      "source_path": "1ho4-assembly3.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.4239959227886035,
+      "source_center_contacts": [
+        [
+          "OE2",
+          3.4514738880657903,
+          "packing_proximity"
+        ],
+        [
+          "OE1",
+          3.073021314602292,
+          "packing_proximity"
+        ],
+        [
+          "CD",
+          3.4662234492311668,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "3197b49a1faa7900e00926f536bac869cc35be2d96f6e689df0a8e10140c23a8",
+      "expected_source_sha256": "3197b49a1faa7900e00926f536bac869cc35be2d96f6e689df0a8e10140c23a8",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.4240011531429329,
+      "legacy_rmsd_reconstruction_error_A": 5.230354329421871e-06,
+      "geometry": {
+        "position_A": 0.5914115526435821,
+        "axis_deg": 34.270141718210134,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -86.53795813126467,
+          "psi": 133.31490955168718,
+          "sse": "E",
+          "dssp": "E",
+          "component": "GLU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -58.41570964611759,
+          "psi": -25.189540347792917,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ASP",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation_id": "064cd3c2734c429c69f24ae2cb14d028c889aaff14ff0d545e50efbb04a3808f",
+      "pdb_id": "1ho4",
+      "source_path": "1ho4-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.4239959227886035,
+      "source_center_contacts": [
+        [
+          "OE1",
+          3.073021314602292,
+          "packing_proximity"
+        ],
+        [
+          "CD",
+          3.4662234492311668,
+          "packing_proximity"
+        ],
+        [
+          "OE2",
+          3.4514738880657903,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "expected_source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.4240011531429329,
+      "legacy_rmsd_reconstruction_error_A": 5.230354329421871e-06,
+      "geometry": {
+        "position_A": 0.5914115526435821,
+        "axis_deg": 34.270141718210134,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -86.53795813126467,
+          "psi": 133.31490955168718,
+          "sse": "E",
+          "dssp": "E",
+          "component": "GLU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -58.41570964611759,
+          "psi": -25.189540347792917,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ASP",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation_id": "02770fc7e51a515ec58cf5ae9cfcc7579edec0dcd5b00fec16b3b60b1cc48e3c",
+      "pdb_id": "1ho4",
+      "source_path": "1ho4-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.4239959227886035,
+      "source_center_contacts": [
+        [
+          "OE2",
+          3.4514738880657903,
+          "packing_proximity"
+        ],
+        [
+          "OE1",
+          3.073021314602292,
+          "packing_proximity"
+        ],
+        [
+          "CD",
+          3.4662234492311668,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "expected_source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.4240011531429329,
+      "legacy_rmsd_reconstruction_error_A": 5.230354329421871e-06,
+      "geometry": {
+        "position_A": 0.5914115526435821,
+        "axis_deg": 34.270141718210134,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -86.53795813126467,
+          "psi": 133.31490955168718,
+          "sse": "E",
+          "dssp": "E",
+          "component": "GLU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -58.41570964611759,
+          "psi": -25.189540347792917,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ASP",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation_id": "f9cefbee1247b834cf770b858cc2471a97a21257bcbc627310bdd26c36484287",
+      "pdb_id": "1ho4",
+      "source_path": "1ho4-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.32035600474445747,
+      "source_center_contacts": [
+        [
+          "OE2",
+          4.047534805285803,
+          "packing_proximity"
+        ],
+        [
+          "OE1",
+          3.2901492367368377,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          4.486925116379814,
+          "packing_proximity"
+        ],
+        [
+          "CD",
+          3.693692326114887,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 1,
+        "hybridization": "SP3",
+        "hydrogens": 3,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "expected_source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.32035683352017263,
+      "legacy_rmsd_reconstruction_error_A": 8.287757151670405e-07,
+      "geometry": {
+        "position_A": 0.32918404980162863,
+        "axis_deg": 34.27014171821011,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -86.53795813126467,
+          "psi": 133.31490955168718,
+          "sse": "E",
+          "dssp": "E",
+          "component": "GLU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -58.41570964611759,
+          "psi": -25.189540347792917,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ASP",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation_id": "e4eee61bf5c8f9aee65fff81389c9fbc72f08545bb826de5b2ec4bedb0939237",
+      "pdb_id": "1ho4",
+      "source_path": "1ho4-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.32035600474445747,
+      "source_center_contacts": [
+        [
+          "OE1",
+          3.2901492367368377,
+          "packing_proximity"
+        ],
+        [
+          "CD",
+          3.693692326114887,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          4.486925116379814,
+          "packing_proximity"
+        ],
+        [
+          "OE2",
+          4.047534805285803,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 1,
+        "hybridization": "SP3",
+        "hydrogens": 3,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "expected_source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.32035683352017263,
+      "legacy_rmsd_reconstruction_error_A": 8.287757151670405e-07,
+      "geometry": {
+        "position_A": 0.32918404980162863,
+        "axis_deg": 34.27014171821011,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -86.53795813126467,
+          "psi": 133.31490955168718,
+          "sse": "E",
+          "dssp": "E",
+          "component": "GLU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -58.41570964611759,
+          "psi": -25.189540347792917,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ASP",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation_id": "da5c5db222ff07abaf17ace1035ebc38032dc2f85d0805fc107333cc52c202f2",
+      "pdb_id": "1ho4",
+      "source_path": "1ho4-assembly3.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.32035600474445747,
+      "source_center_contacts": [
+        [
+          "OE2",
+          4.047534805285803,
+          "packing_proximity"
+        ],
+        [
+          "OE1",
+          3.2901492367368377,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          4.486925116379814,
+          "packing_proximity"
+        ],
+        [
+          "CD",
+          3.693692326114887,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 1,
+        "hybridization": "SP3",
+        "hydrogens": 3,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "3197b49a1faa7900e00926f536bac869cc35be2d96f6e689df0a8e10140c23a8",
+      "expected_source_sha256": "3197b49a1faa7900e00926f536bac869cc35be2d96f6e689df0a8e10140c23a8",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.32035683352017263,
+      "legacy_rmsd_reconstruction_error_A": 8.287757151670405e-07,
+      "geometry": {
+        "position_A": 0.32918404980162863,
+        "axis_deg": 34.27014171821011,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -86.53795813126467,
+          "psi": 133.31490955168718,
+          "sse": "E",
+          "dssp": "E",
+          "component": "GLU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -58.41570964611759,
+          "psi": -25.189540347792917,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ASP",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "10",
+      "edit": "L269F",
+      "observation_id": "4c1c603da15de9e20cf0d3accda336eeec8715e6bc91845c536b3b9f3b43437e",
+      "pdb_id": "6dhf",
+      "source_path": "6dhf-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.48480235022725376,
+      "source_center_contacts": [
+        [
+          "CE1",
+          4.47511217736495,
+          "packing_proximity"
+        ],
+        [
+          "CZ",
+          3.978204243122804,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "9d79a81af88e4453e6384add3c626df9c6c5cb26ea4288b10d4ad65b9f16868a",
+      "expected_source_sha256": "9d79a81af88e4453e6384add3c626df9c6c5cb26ea4288b10d4ad65b9f16868a",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.48482434509462896,
+      "legacy_rmsd_reconstruction_error_A": 2.1994867375196847e-05,
+      "geometry": {
+        "position_A": 0.7133514544145703,
+        "axis_deg": 60.1289550635325,
+        "plane_deg": 71.19687265199917
+      },
+      "backbone": {
+        "source": {
+          "phi": -56.98044373759679,
+          "psi": -48.0900276647371,
+          "sse": "H",
+          "dssp": "H",
+          "component": "PHE",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -59.743336747014496,
+          "psi": -50.26957921607631,
+          "sse": "H",
+          "dssp": "H",
+          "component": "LEU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "zbv",
+      "proposal": "01",
+      "edit": "I87K",
+      "observation_id": "eac075d28bc2f2308b4937c107fb9f9e558608a3785dc35cb984dea985a5b0fa",
+      "pdb_id": "6b6g",
+      "source_path": "6b6g-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.4926351148792601,
+      "source_center_contacts": [
+        [
+          "NZ",
+          3.5893482695330627,
+          "packing_proximity"
+        ],
+        [
+          "CE",
+          4.144130427484156,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "524b69233d5e2b10410ded8057bcfc8600f96f81c83da1b5b28ddeae6a263beb",
+      "expected_source_sha256": "524b69233d5e2b10410ded8057bcfc8600f96f81c83da1b5b28ddeae6a263beb",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.49263451849257506,
+      "legacy_rmsd_reconstruction_error_A": 5.963866850366983e-07,
+      "geometry": {
+        "position_A": 0.20328136281190348,
+        "axis_deg": 45.07962727694676,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": 49.64880746338201,
+          "psi": -101.55163498117494,
+          "sse": "H",
+          "dssp": "G",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -65.36705786568164,
+          "psi": -44.255539333890965,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ILE",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "zbv",
+      "proposal": "03",
+      "edit": "K17R",
+      "observation_id": "1a7969d2d4373f3fe21b11c1943e4c93025a39f4906f6bc868a02f36b29ea57f",
+      "pdb_id": "32rd",
+      "source_path": "32rd-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.23871828294196887,
+      "source_center_contacts": [
+        [
+          "NH2",
+          4.267476186225298,
+          "packing_proximity"
+        ],
+        [
+          "NE",
+          4.044398348333162,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP3",
+        "hydrogens": 1,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "2a01169be619179c0bd69dc99db9df2cd9ed12949089ce325f134de9f6aca76f",
+      "expected_source_sha256": "ace8433414ca3e15c14f9f8a4da8a71f95bd18cc756dce0e84aee06043e3ba7f",
+      "status": "source_snapshot_mismatch"
+    },
+    {
+      "case": "zbv",
+      "proposal": "04",
+      "edit": "H83K",
+      "observation_id": "5cf6d3f283ce3d275b5cd9083830d6d8176bbcdeee0c6ef6ec8d079578dbcb72",
+      "pdb_id": "4ntk",
+      "source_path": "4ntk-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.48526086797311047,
+      "source_center_contacts": [
+        [
+          "NZ",
+          3.526046653123013,
+          "packing_proximity"
+        ],
+        [
+          "CE",
+          4.319571275022557,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "49b575058aa3da9ba9cea66465a1d90134fdc21fb996f6afdddaa56bd0c45d37",
+      "expected_source_sha256": "49b575058aa3da9ba9cea66465a1d90134fdc21fb996f6afdddaa56bd0c45d37",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.4852599938535517,
+      "legacy_rmsd_reconstruction_error_A": 8.741195587913531e-07,
+      "geometry": {
+        "position_A": 0.49187329399645935,
+        "axis_deg": 28.360747941706787,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -147.81880170727788,
+          "psi": 139.6004428152438,
+          "sse": "E",
+          "dssp": "E",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -65.60820976223683,
+          "psi": -40.42171040401883,
+          "sse": "H",
+          "dssp": "H",
+          "component": "HIS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation_id": "6c37e7d709304549fabca4bb743d615502f51c6bcb2146a14b5fb206e3bacee1",
+      "pdb_id": "1ha7",
+      "source_path": "1ha7-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.22530620092142473,
+      "source_center_contacts": [
+        [
+          "CB",
+          3.562812091592819,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          4.155988089492076,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "expected_source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.2253045880474093,
+      "legacy_rmsd_reconstruction_error_A": 1.6128740154275345e-06,
+      "geometry": {
+        "position_A": 0.23545262597758249,
+        "axis_deg": 12.123135875945444,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -57.6265855267131,
+          "psi": -45.64554275500476,
+          "sse": "H",
+          "dssp": "H",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -64.75538723008741,
+          "psi": -36.474361758255114,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ALA",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation_id": "be9f393f93787ed2cd72870bc03d2b1be37e714114c55de895a45d1eeaf62b6f",
+      "pdb_id": "1ha7",
+      "source_path": "1ha7-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.25853719634465155,
+      "source_center_contacts": [
+        [
+          "CB",
+          4.036222986902477,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          4.4653901285329995,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 1,
+        "hybridization": "SP3",
+        "hydrogens": 3,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "expected_source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.2585386765415462,
+      "legacy_rmsd_reconstruction_error_A": 1.4801968946653865e-06,
+      "geometry": {
+        "position_A": 0.2928009099567687,
+        "axis_deg": 12.123135875945431,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -57.6265855267131,
+          "psi": -45.64554275500476,
+          "sse": "H",
+          "dssp": "H",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -64.75538723008741,
+          "psi": -36.474361758255114,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ALA",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation_id": "6c37e7d709304549fabca4bb743d615502f51c6bcb2146a14b5fb206e3bacee1",
+      "pdb_id": "1ha7",
+      "source_path": "1ha7-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.25247435514152583,
+      "source_center_contacts": [
+        [
+          "CB",
+          3.562812091592819,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          4.155988089492076,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "expected_source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.2524727776277663,
+      "legacy_rmsd_reconstruction_error_A": 1.5775137595097632e-06,
+      "geometry": {
+        "position_A": 0.23545262597758249,
+        "axis_deg": 16.08215356633232,
+        "plane_deg": 12.39585934969555
+      },
+      "backbone": {
+        "source": {
+          "phi": -57.6265855267131,
+          "psi": -45.64554275500476,
+          "sse": "H",
+          "dssp": "H",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -64.75538723008741,
+          "psi": -36.474361758255114,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ALA",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation_id": "10c4525a87489b372c9fcd1588f0aae7a9b1fc2720b3fe0950004ea9564594ad",
+      "pdb_id": "1ha7",
+      "source_path": "1ha7-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.38939264465285883,
+      "source_center_contacts": [
+        [
+          "CB",
+          3.5702822017314015,
+          "packing_proximity"
+        ],
+        [
+          "CD",
+          4.093971299362027,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          3.7799923280345413,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "expected_source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.3893907672883546,
+      "legacy_rmsd_reconstruction_error_A": 1.8773645042435838e-06,
+      "geometry": {
+        "position_A": 0.4689803240123986,
+        "axis_deg": 16.08215356633237,
+        "plane_deg": 12.586316027502699
+      },
+      "backbone": {
+        "source": {
+          "phi": -57.6265855267131,
+          "psi": -45.64554275500476,
+          "sse": "H",
+          "dssp": "H",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -64.75538723008741,
+          "psi": -36.474361758255114,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ALA",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation_id": "be9f393f93787ed2cd72870bc03d2b1be37e714114c55de895a45d1eeaf62b6f",
+      "pdb_id": "1ha7",
+      "source_path": "1ha7-assembly2.cif.gz",
+      "match_type": "exact_fragment",
+      "recorded_virtual_rmsd_A": 0.40164717128811916,
+      "source_center_contacts": [
+        [
+          "CB",
+          4.036222986902477,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          4.4653901285329995,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 1,
+        "hybridization": "SP3",
+        "hydrogens": 3,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "expected_source_sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+      "status": "measured",
+      "geometry_status": "exact_atom_automorphism_not_in_selected_receipt",
+      "backbone": {
+        "source": {
+          "phi": -57.6265855267131,
+          "psi": -45.64554275500476,
+          "sse": "H",
+          "dssp": "H",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -64.75538723008741,
+          "psi": -36.474361758255114,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ALA",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    },
+    {
+      "case": "zbv",
+      "proposal": "06",
+      "edit": "L90K",
+      "observation_id": "3f14796da6f44a4e448eb354072ddeffd612b9932199c942df714d14c88f12a6",
+      "pdb_id": "7mer",
+      "source_path": "7mer-assembly1.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.46694004331379163,
+      "source_center_contacts": [
+        [
+          "CE",
+          4.076124384755695,
+          "packing_proximity"
+        ],
+        [
+          "NZ",
+          3.685837082671998,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 2,
+        "hybridization": "SP3",
+        "hydrogens": 2,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "92230ba10ea838edcaa407e370e5f45f09b048b0ba11bacec5236ffdfb40d874",
+      "expected_source_sha256": "92230ba10ea838edcaa407e370e5f45f09b048b0ba11bacec5236ffdfb40d874",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.46693841836844124,
+      "legacy_rmsd_reconstruction_error_A": 1.6249453503869304e-06,
+      "geometry": {
+        "position_A": 0.4335700947779755,
+        "axis_deg": 11.544350313131606,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -111.25427455396739,
+          "psi": 129.7089842174512,
+          "sse": "E",
+          "dssp": "E",
+          "component": "LYS",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -68.40579271992434,
+          "psi": -38.26177330892251,
+          "sse": "H",
+          "dssp": "H",
+          "component": "LEU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "zbv",
+      "proposal": "07",
+      "edit": "T185D",
+      "observation_id": "594305a26ad369c11f0879faa9d8d59f06515ada8e8a9339db78a36a3ad9c019",
+      "pdb_id": "8q4q",
+      "source_path": "8q4q-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.2544138001099104,
+      "source_center_contacts": [
+        [
+          "OD2",
+          4.386195276090657,
+          "packing_proximity"
+        ],
+        [
+          "CG",
+          4.424266492877661,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 2,
+        "hybridization": "SP3",
+        "hydrogens": 2,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "d4c558606d3edf2375075b12821cf0d9ebab9add754d2208c5e84b5132eb5460",
+      "expected_source_sha256": "d4c558606d3edf2375075b12821cf0d9ebab9add754d2208c5e84b5132eb5460",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.25441453616487936,
+      "legacy_rmsd_reconstruction_error_A": 7.360549689749973e-07,
+      "geometry": {
+        "position_A": 0.30988796360448073,
+        "axis_deg": 20.160270598063715,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -52.25140122390598,
+          "psi": 128.44162361540037,
+          "sse": "L",
+          "dssp": "T",
+          "component": "ASP",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -65.3126180250073,
+          "psi": -42.145754940562306,
+          "sse": "H",
+          "dssp": "H",
+          "component": "THR",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "zbv",
+      "proposal": "08",
+      "edit": "A182I",
+      "observation_id": "0c0197352d563eadfb5d7314e9412253b77abb3359737051fe46e2159770eb3d",
+      "pdb_id": "4hoe",
+      "source_path": "4hoe-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.4403771830392357,
+      "source_center_contacts": [
+        [
+          "CG1",
+          4.307141279317407,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "935ea763850e07cc81382602d375843fc8ca9851b641a0748ac2d5116186c629",
+      "expected_source_sha256": "935ea763850e07cc81382602d375843fc8ca9851b641a0748ac2d5116186c629",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.44037322149123204,
+      "legacy_rmsd_reconstruction_error_A": 3.961548003639237e-06,
+      "geometry": {
+        "position_A": 0.30334768141857327,
+        "axis_deg": 12.244972273759828,
+        "plane_deg": 42.92289362116993
+      },
+      "backbone": {
+        "source": {
+          "phi": -76.20534858900086,
+          "psi": 122.84507313842158,
+          "sse": "L",
+          "dssp": "S",
+          "component": "ILE",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -65.58099596821667,
+          "psi": -41.25096094246405,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ALA",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "zbv",
+      "proposal": "08",
+      "edit": "A182I",
+      "observation_id": "43110a1e3da1e68ef3c7be4e9500d25ab18b3a9b23e52c97914b9118d38d7194",
+      "pdb_id": "4hoe",
+      "source_path": "4hoe-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.39900469511122116,
+      "source_center_contacts": [
+        [
+          "CG1",
+          3.9186389218707016,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": true,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 3,
+        "hybridization": "SP2",
+        "hydrogens": 0,
+        "ring": true,
+        "stereo": "N"
+      },
+      "source_sha256": "935ea763850e07cc81382602d375843fc8ca9851b641a0748ac2d5116186c629",
+      "expected_source_sha256": "935ea763850e07cc81382602d375843fc8ca9851b641a0748ac2d5116186c629",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.39900254061435186,
+      "legacy_rmsd_reconstruction_error_A": 2.1544968692999156e-06,
+      "geometry": {
+        "position_A": 0.5462514510169915,
+        "axis_deg": 36.065868101404156,
+        "plane_deg": 43.56190146296869
+      },
+      "backbone": {
+        "source": {
+          "phi": -76.20534858900086,
+          "psi": 122.84507313842158,
+          "sse": "L",
+          "dssp": "S",
+          "component": "ILE",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -65.58099596821667,
+          "psi": -41.25096094246405,
+          "sse": "H",
+          "dssp": "H",
+          "component": "ALA",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "reject",
+      "phi_psi_ss": "reject"
+    },
+    {
+      "case": "zbv",
+      "proposal": "10",
+      "edit": "E201W",
+      "observation_id": "6e8b6d1aac484355822cde8083a981f85d84d155f4c8b3a274ad24f42301c6f4",
+      "pdb_id": "1le6",
+      "source_path": "1le6-assembly2.cif.gz",
+      "match_type": "typed_frame",
+      "recorded_virtual_rmsd_A": 0.483303547970455,
+      "source_center_contacts": [
+        [
+          "CD2",
+          4.345971582971981,
+          "packing_proximity"
+        ],
+        [
+          "CZ3",
+          4.446697763509454,
+          "packing_proximity"
+        ],
+        [
+          "CE3",
+          3.5646618352937773,
+          "packing_proximity"
+        ],
+        [
+          "CB",
+          3.930074935672346,
+          "packing_proximity"
+        ]
+      ],
+      "target_role": {
+        "acceptor": false,
+        "aromatic": false,
+        "charge": 0,
+        "donor": false,
+        "element": "C",
+        "heavy_degree": 1,
+        "hybridization": "SP3",
+        "hydrogens": 3,
+        "ring": false,
+        "stereo": "N"
+      },
+      "source_sha256": "05b12f7fa54f030463306257c9408378ac8e43621e60507413f4c0cd8e8048b6",
+      "expected_source_sha256": "05b12f7fa54f030463306257c9408378ac8e43621e60507413f4c0cd8e8048b6",
+      "status": "measured",
+      "recomputed_virtual_rmsd_A": 0.4833048025913902,
+      "legacy_rmsd_reconstruction_error_A": 1.2546209351982363e-06,
+      "geometry": {
+        "position_A": 0.3804779501251182,
+        "axis_deg": 11.398934862693487,
+        "plane_deg": null
+      },
+      "backbone": {
+        "source": {
+          "phi": -66.7193636588904,
+          "psi": -38.05164372794131,
+          "sse": "H",
+          "dssp": "H",
+          "component": "TRP",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        },
+        "target": {
+          "phi": -64.53445935536476,
+          "psi": -41.26606397897092,
+          "sse": "H",
+          "dssp": "H",
+          "component": "GLU",
+          "phi_psi_basis": "native_peptide_neighbors",
+          "ss_basis": "mkdssp"
+        }
+      },
+      "phi_psi": "retain",
+      "phi_psi_ss": "retain"
+    }
+  ],
+  "typed_sensitivity": [
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 15.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 1,
+      "selected_edit_instances_with_retained_PL_alias": 1,
+      "retained_row_indices": [
+        15
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 15.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 1,
+      "selected_edit_instances_with_retained_PL_alias": 1,
+      "retained_row_indices": [
+        15
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 15.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 1,
+      "selected_edit_instances_with_retained_PL_alias": 1,
+      "retained_row_indices": [
+        15
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 15.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 1,
+      "selected_edit_instances_with_retained_PL_alias": 1,
+      "retained_row_indices": [
+        15
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 30.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 2,
+      "selected_edit_instances_with_retained_PL_alias": 1,
+      "retained_row_indices": [
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 30.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 3,
+      "selected_edit_instances_with_retained_PL_alias": 2,
+      "retained_row_indices": [
+        4,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 30.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 3,
+      "selected_edit_instances_with_retained_PL_alias": 2,
+      "retained_row_indices": [
+        4,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 30.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 3,
+      "selected_edit_instances_with_retained_PL_alias": 2,
+      "retained_row_indices": [
+        4,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 60.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 3,
+      "selected_edit_instances_with_retained_PL_alias": 2,
+      "retained_row_indices": [
+        12,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 60.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        4,
+        12,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 60.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        4,
+        12,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": 60.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        4,
+        12,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": null,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 3,
+      "selected_edit_instances_with_retained_PL_alias": 2,
+      "retained_row_indices": [
+        12,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": null,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        4,
+        12,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": null,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        4,
+        12,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.25,
+        "axis_deg": null,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        4,
+        12,
+        15,
+        17
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 15.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        15,
+        16,
+        20,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 15.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 5,
+      "selected_edit_instances_with_retained_PL_alias": 4,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 15.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 6,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 15.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 6,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 30.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 8,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 30.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 11,
+      "selected_edit_instances_with_retained_PL_alias": 8,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 30.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 12,
+      "selected_edit_instances_with_retained_PL_alias": 9,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 30.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 12,
+      "selected_edit_instances_with_retained_PL_alias": 9,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 60.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 12,
+      "selected_edit_instances_with_retained_PL_alias": 7,
+      "retained_row_indices": [
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 60.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 15,
+      "selected_edit_instances_with_retained_PL_alias": 10,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 60.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 17,
+      "selected_edit_instances_with_retained_PL_alias": 12,
+      "retained_row_indices": [
+        0,
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": 60.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 17,
+      "selected_edit_instances_with_retained_PL_alias": 12,
+      "retained_row_indices": [
+        0,
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": null,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 12,
+      "selected_edit_instances_with_retained_PL_alias": 7,
+      "retained_row_indices": [
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": null,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 15,
+      "selected_edit_instances_with_retained_PL_alias": 10,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": null,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 17,
+      "selected_edit_instances_with_retained_PL_alias": 12,
+      "retained_row_indices": [
+        0,
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.5,
+        "axis_deg": null,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 17,
+      "selected_edit_instances_with_retained_PL_alias": 12,
+      "retained_row_indices": [
+        0,
+        2,
+        3,
+        4,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 15.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        15,
+        16,
+        20,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 15.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 5,
+      "selected_edit_instances_with_retained_PL_alias": 4,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 15.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 6,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 15.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 6,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 30.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 8,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 30.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 11,
+      "selected_edit_instances_with_retained_PL_alias": 8,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 30.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 12,
+      "selected_edit_instances_with_retained_PL_alias": 9,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 30.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 12,
+      "selected_edit_instances_with_retained_PL_alias": 9,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 60.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 15,
+      "selected_edit_instances_with_retained_PL_alias": 7,
+      "retained_row_indices": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 60.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 18,
+      "selected_edit_instances_with_retained_PL_alias": 10,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 60.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 22,
+      "selected_edit_instances_with_retained_PL_alias": 13,
+      "retained_row_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": 60.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 22,
+      "selected_edit_instances_with_retained_PL_alias": 13,
+      "retained_row_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": null,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 15,
+      "selected_edit_instances_with_retained_PL_alias": 7,
+      "retained_row_indices": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": null,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 18,
+      "selected_edit_instances_with_retained_PL_alias": 10,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": null,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 22,
+      "selected_edit_instances_with_retained_PL_alias": 13,
+      "retained_row_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 0.75,
+        "axis_deg": null,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 23,
+      "selected_edit_instances_with_retained_PL_alias": 14,
+      "retained_row_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 15.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 4,
+      "selected_edit_instances_with_retained_PL_alias": 3,
+      "retained_row_indices": [
+        15,
+        16,
+        20,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 15.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 5,
+      "selected_edit_instances_with_retained_PL_alias": 4,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 15.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 6,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 15.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 6,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        3,
+        15,
+        16,
+        20,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 30.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 8,
+      "selected_edit_instances_with_retained_PL_alias": 5,
+      "retained_row_indices": [
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 30.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 11,
+      "selected_edit_instances_with_retained_PL_alias": 8,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 30.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 12,
+      "selected_edit_instances_with_retained_PL_alias": 9,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 30.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 12,
+      "selected_edit_instances_with_retained_PL_alias": 9,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 60.0,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 15,
+      "selected_edit_instances_with_retained_PL_alias": 7,
+      "retained_row_indices": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 60.0,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 18,
+      "selected_edit_instances_with_retained_PL_alias": 10,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 60.0,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 22,
+      "selected_edit_instances_with_retained_PL_alias": 13,
+      "retained_row_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": 60.0,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 22,
+      "selected_edit_instances_with_retained_PL_alias": 13,
+      "retained_row_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": null,
+        "plane_deg": 15.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 15,
+      "selected_edit_instances_with_retained_PL_alias": 7,
+      "retained_row_indices": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": null,
+        "plane_deg": 30.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 18,
+      "selected_edit_instances_with_retained_PL_alias": 10,
+      "retained_row_indices": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": null,
+        "plane_deg": 60.0
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 22,
+      "selected_edit_instances_with_retained_PL_alias": 13,
+      "retained_row_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "tolerances": {
+        "position_A": 1.0,
+        "axis_deg": null,
+        "plane_deg": null
+      },
+      "measured_typed_aliases": 23,
+      "retained_typed_aliases": 23,
+      "selected_edit_instances_with_retained_PL_alias": 14,
+      "retained_row_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    }
+  ]
+}

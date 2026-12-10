@@ -1,0 +1,197 @@
+{
+  "schema": "vdm_design.historical_calibration.v1",
+  "scope": "Historical pre-composition-4 evidence; no new-code or channel-ablation claim.",
+  "prediction_batches": [
+    {
+      "case": "gpcr",
+      "arm": "baseline",
+      "planned_proposals": 10,
+      "generated_sequences": 3,
+      "prediction_samples": 3,
+      "valid_sequences": 3,
+      "score_improved_sequences": 1,
+      "score_improved_but_mean_buns_worse": 0,
+      "score_improved_but_mean_repulsion_worse": 1,
+      "score_improved_with_neither_burden_worse": 0,
+      "all_sequences_with_new_unsatisfied": 2,
+      "original_evaluator_definition": "0.5 * (ligand_atom_bfactor / 100.0) + ligand_ipsae_min"
+    },
+    {
+      "case": "gpcr",
+      "arm": "candidate",
+      "planned_proposals": 10,
+      "generated_sequences": 10,
+      "prediction_samples": 10,
+      "valid_sequences": 10,
+      "score_improved_sequences": 4,
+      "score_improved_but_mean_buns_worse": 1,
+      "score_improved_but_mean_repulsion_worse": 1,
+      "score_improved_with_neither_burden_worse": 3,
+      "all_sequences_with_new_unsatisfied": 7,
+      "original_evaluator_definition": "0.5 * (ligand_atom_bfactor / 100.0) + ligand_ipsae_min"
+    },
+    {
+      "case": "zbv",
+      "arm": "baseline",
+      "planned_proposals": 10,
+      "generated_sequences": 3,
+      "prediction_samples": 15,
+      "valid_sequences": 3,
+      "score_improved_sequences": 1,
+      "score_improved_but_mean_buns_worse": 1,
+      "score_improved_but_mean_repulsion_worse": 1,
+      "score_improved_with_neither_burden_worse": 0,
+      "all_sequences_with_new_unsatisfied": 3,
+      "original_evaluator_definition": "mean of valid native RF3 ligand_sample_weighted_score"
+    },
+    {
+      "case": "zbv",
+      "arm": "candidate",
+      "planned_proposals": 10,
+      "generated_sequences": 10,
+      "prediction_samples": 50,
+      "valid_sequences": 10,
+      "score_improved_sequences": 7,
+      "score_improved_but_mean_buns_worse": 7,
+      "score_improved_but_mean_repulsion_worse": 7,
+      "score_improved_with_neither_burden_worse": 0,
+      "all_sequences_with_new_unsatisfied": 10,
+      "original_evaluator_definition": "mean of valid native RF3 ligand_sample_weighted_score"
+    }
+  ],
+  "mechanism_retention": [
+    {
+      "case": "gpcr",
+      "samples": 1,
+      "contacts": {
+        "direct_ligand": {
+          "preview_present": true,
+          "predicted_retained": 1
+        },
+        "second_shell": {
+          "preview_present": true,
+          "predicted_retained": 1
+        }
+      },
+      "preview_net_buns_reduction": 0,
+      "predicted_net_buns_reduction": [
+        0
+      ],
+      "preview_packing_A3": -15.609375,
+      "predicted_mean_packing_A3": 30.796875,
+      "scope": "Only the two explicitly retained contacts; trimmed audits do not support whole-contact retention."
+    },
+    {
+      "case": "zbv",
+      "samples": 5,
+      "contacts": {
+        "direct_ligand": {
+          "preview_present": true,
+          "predicted_retained": 5
+        },
+        "second_shell": {
+          "preview_present": true,
+          "predicted_retained": 0
+        }
+      },
+      "preview_net_buns_reduction": 2,
+      "predicted_net_buns_reduction": [
+        -7,
+        -7,
+        -7,
+        -5,
+        -10
+      ],
+      "preview_packing_A3": 0.84375,
+      "predicted_mean_packing_A3": 41.428125,
+      "scope": "Only the two explicitly retained contacts; trimmed audits do not support whole-contact retention."
+    }
+  ],
+  "preview_witness_calibration": [
+    {
+      "goal_kind": "cavity",
+      "proposals": 10,
+      "net_buns_improved": 2,
+      "new_unsatisfied_present": 3,
+      "ligand_hbond_repaired": 0,
+      "positive_packing": 10,
+      "short_range_energy_worse": 1
+    },
+    {
+      "goal_kind": "ligand",
+      "proposals": 13,
+      "net_buns_improved": 4,
+      "new_unsatisfied_present": 7,
+      "ligand_hbond_repaired": 3,
+      "positive_packing": 6,
+      "short_range_energy_worse": 7
+    },
+    {
+      "goal_kind": "pair",
+      "proposals": 9,
+      "net_buns_improved": 3,
+      "new_unsatisfied_present": 7,
+      "ligand_hbond_repaired": 4,
+      "positive_packing": 4,
+      "short_range_energy_worse": 7
+    },
+    {
+      "goal_kind": "protein",
+      "proposals": 12,
+      "net_buns_improved": 7,
+      "new_unsatisfied_present": 3,
+      "ligand_hbond_repaired": 0,
+      "positive_packing": 4,
+      "short_range_energy_worse": 6
+    },
+    {
+      "goal_kind": "protein_ligand",
+      "proposals": 6,
+      "net_buns_improved": 1,
+      "new_unsatisfied_present": 1,
+      "ligand_hbond_repaired": 0,
+      "positive_packing": 6,
+      "short_range_energy_worse": 2
+    }
+  ],
+  "polar_risk_proxy": {
+    "zero_debt_proposals": 41,
+    "zero_debt_but_new_audited_unsatisfied": 14,
+    "qualification": "Local geometric unmatched-center proxy cannot certify zero whole-preview polar burden."
+  },
+  "sources_sha256": {
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/throughput.csv": "814a98d978c9b2586dad1bd213209c02375349fcf90c3d77b4d24c9e435507be",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/baseline/paired.json": "da6e29e523c236e138adc890ae2ad756a6cb8f499278693158b6e5d41604cfa9",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/baseline/repulsion.json": "c6585cc485ac55990c95e225c7155aeeb9a3d16dd9e0e90bd67100a44fa914e8",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/baseline/quality.json": "e93e40ff0b8f12e0617f29e7d964b6b51b38838b89f484216debc64bbb4d7856",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/candidate/paired.json": "319699e29b0cecdf1e60be805dd4fdb86cf86b629b7ed739e8fa285946db7587",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/candidate/repulsion.json": "5d5ee43c50bcb7087bcf2f54ae424da62a158807166844a6b192a62ff8728d31",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/candidate/quality.json": "1fa3968b12c54b48bba17646f3731f7abfe1e3e1b4e0bf1490a35f57dd13c878",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/baseline/paired.json": "5a3bb351e67f1b5a105b32e8c5ba98ddb6faa9a1d11c3dc5c1948ab80ffe89e8",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/baseline/repulsion.json": "5a80513719b3a7ca228362f567c362083e52859f6b42f6d0663540403310aaf8",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/baseline/quality.json": "3214af2ad569f7e5d416c6a0edf3cdb6490b18116d16672197d5ce970fe618de",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/candidate/paired.json": "c37327088fd45b5c5385adb83bfc37d9ac9aac899dd196e9dd32d88685a494a5",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/candidate/repulsion.json": "3917919dc5fa4e3531260f31acd103250188179167d08747b80ab3b67b3094e6",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/candidate/quality.json": "4ec68864c042e488978e1777c2e2e1760e9bf4cff1da855dee53cddafc2d3ae0",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/ab.audit.json": "b051737afb25d09b88b555f0b0dfb4ed742d850cbabd0bb06e538402cae9a1a9",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/mechanism/paired.json": "1ad01c0d21b2c48679f54dffefa59bcccd15bd4855ec67950545fbff18b91c27",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/mechanism/03_seed-47205_sample-0.audit.json": "0d34b7ab592468b5b37de8f803b85735fdbb78f7e624a82d69ffb5edc111046f",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/ab.audit.json": "5ae18a195d5d55782b7252a9341679be9dd5928b56fee5e12ec85edd8c6bc664",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/mechanism/paired.json": "1cf27df8b2bd1f3b691337fd14ee84130c767979ba18a7e5f64f2a5e35e69f8c",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/mechanism/03_seed-20274993_sample-0.audit.json": "3f8c57c15a6df779f076dce0a7b4063fc8a93cc646fe08cce7e211f7e37a2da5",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/mechanism/03_seed-20274993_sample-1.audit.json": "7221a960efd817a8b83b59f1e908a6e81f22364105f46e16e04dc7b2dddeab53",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/mechanism/03_seed-20274993_sample-2.audit.json": "eaf7c698a37b6abde546eec3e1e9c75bdc25ab75adb56a8ea1ff7920c2302297",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/mechanism/03_seed-20274993_sample-3.audit.json": "2805de3f8e988e10ff7a1b15dad1804ab1716528bbd0fdbf3555d7d5ab7d756e",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/mechanism/03_seed-20274993_sample-4.audit.json": "bdb15a4b10e3125ac7f9d65a54cf08be6798e9f373f7340f389fe7309dff3f11",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/gpcr101-wave3risk/records.jsonl": "3d0b3ce689caacf7d8f1ea10966f31136e8291aa9c3cc7bb22f6ca255984ca43",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/gpcr101-wave3risk/quality/summary.json": "9c4bc1748659787cd0f0f11a6fd1988a8e188600e54c6eab15cf8456aca0f336",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/drd101-wave3risk/records.jsonl": "91827bc18eecd429ad7d88888205e7e177d19b3e8e699d6342da6107932e0363",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/drd101-wave3risk/quality/summary.json": "043df97470dad23caf61c0ca0a29228a9c0702b77e95a5703cdddb9f2497616f",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/zbv001-wave3risk/records.jsonl": "b6ded059b294ad85c0a05c79bc5f82c5d0ec21704508a13ad2c2f26a5e7394ee",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/zbv001-wave3risk/quality/summary.json": "13a077a5b928028b03ea769d65db20ae734aa822e38d658b151289da29d93116",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/zbv002-wave3risk/records.jsonl": "493fe8304ffc3b700066513b15e5609fe4247b5e37d879ccbfed5b30c279e4ff",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/zbv002-wave3risk/quality/summary.json": "3ae6216c012b729db37e6b803eec11bedb1df206d78ffc84df444c636c544162",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/zbv003-wave3risk/records.jsonl": "205094af4554ac59099b9a0d839611c4eaeb59d6acd4057be88a3b0907818317",
+    "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/trajectory/zbv003-wave3risk/quality/summary.json": "7ed92f99ee4911e3c1ffa2c8ffa4bd41ccee16355566b5c8e5ddf5589fb1f618"
+  }
+}

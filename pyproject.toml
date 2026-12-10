@@ -11,6 +11,9 @@ requires-python = ">=3.10"
 license = {file = "LICENSE"}
 dependencies = ["numpy", "scipy", "biopython>=1.79"]
 
+[project.optional-dependencies]
+test = ["pytest"]
+
 [project.scripts]
 vdm-design = "vdm_design.cli:main"
 

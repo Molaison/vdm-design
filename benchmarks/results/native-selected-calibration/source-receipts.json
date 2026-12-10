@@ -1,0 +1,114 @@
+[
+  {
+    "file": "6c7i-assembly4.cif.gz",
+    "bytes": 151725,
+    "sha256": "6696689bcdd6ddf756fcfd896b1132200a05c0e07f0d0b706d49eb18f3f4bf1e",
+    "expected": "6696689bcdd6ddf756fcfd896b1132200a05c0e07f0d0b706d49eb18f3f4bf1e",
+    "exact_match": true
+  },
+  {
+    "file": "4y2h-assembly1.cif.gz",
+    "bytes": 148257,
+    "sha256": "55b8d3fe9016fcdabc72e40fddbed2b16c6e99ca6eb937d681277d010b6c9b5e",
+    "expected": "55b8d3fe9016fcdabc72e40fddbed2b16c6e99ca6eb937d681277d010b6c9b5e",
+    "exact_match": true
+  },
+  {
+    "file": "3wwj-assembly2.cif.gz",
+    "bytes": 259042,
+    "sha256": "181bf20a69ce1c4904b7222111532d6ba3b9efa5db1bf906a4bee3579ef97bb9",
+    "expected": "181bf20a69ce1c4904b7222111532d6ba3b9efa5db1bf906a4bee3579ef97bb9",
+    "exact_match": true
+  },
+  {
+    "file": "5v2c-assembly1.cif.gz",
+    "bytes": 2960017,
+    "sha256": "d14ebe58a8be754cb3dcf10733b8ce5411abf23febb00fcd6a674f2bc92eb69a",
+    "expected": "d14ebe58a8be754cb3dcf10733b8ce5411abf23febb00fcd6a674f2bc92eb69a",
+    "exact_match": true
+  },
+  {
+    "file": "8bog-assembly1.cif.gz",
+    "bytes": 195948,
+    "sha256": "df7200cf734e87086d04bd51d6544ee7e526df6a6c7c5f6457a77762a2591307",
+    "expected": "df7200cf734e87086d04bd51d6544ee7e526df6a6c7c5f6457a77762a2591307",
+    "exact_match": true
+  },
+  {
+    "file": "1ho4-assembly3.cif.gz",
+    "bytes": 105354,
+    "sha256": "3197b49a1faa7900e00926f536bac869cc35be2d96f6e689df0a8e10140c23a8",
+    "expected": "3197b49a1faa7900e00926f536bac869cc35be2d96f6e689df0a8e10140c23a8",
+    "exact_match": true
+  },
+  {
+    "file": "1ho4-assembly1.cif.gz",
+    "bytes": 401633,
+    "sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+    "expected": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+    "exact_match": true
+  },
+  {
+    "file": "6dhf-assembly1.cif.gz",
+    "bytes": 2445679,
+    "sha256": "9d79a81af88e4453e6384add3c626df9c6c5cb26ea4288b10d4ad65b9f16868a",
+    "expected": "9d79a81af88e4453e6384add3c626df9c6c5cb26ea4288b10d4ad65b9f16868a",
+    "exact_match": true
+  },
+  {
+    "file": "6b6g-assembly1.cif.gz",
+    "bytes": 204995,
+    "sha256": "524b69233d5e2b10410ded8057bcfc8600f96f81c83da1b5b28ddeae6a263beb",
+    "expected": "524b69233d5e2b10410ded8057bcfc8600f96f81c83da1b5b28ddeae6a263beb",
+    "exact_match": true
+  },
+  {
+    "file": "32rd-assembly1.cif.gz",
+    "bytes": 43106,
+    "sha256": "2a01169be619179c0bd69dc99db9df2cd9ed12949089ce325f134de9f6aca76f",
+    "expected": "ace8433414ca3e15c14f9f8a4da8a71f95bd18cc756dce0e84aee06043e3ba7f",
+    "exact_match": false
+  },
+  {
+    "file": "4ntk-assembly1.cif.gz",
+    "bytes": 160332,
+    "sha256": "49b575058aa3da9ba9cea66465a1d90134fdc21fb996f6afdddaa56bd0c45d37",
+    "expected": "49b575058aa3da9ba9cea66465a1d90134fdc21fb996f6afdddaa56bd0c45d37",
+    "exact_match": true
+  },
+  {
+    "file": "1ha7-assembly2.cif.gz",
+    "bytes": 408897,
+    "sha256": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+    "expected": "10717c360254ce3ba3f0b87bbba6f029dc0e47da113d306bcc465639abe28f4d",
+    "exact_match": true
+  },
+  {
+    "file": "7mer-assembly1.cif.gz",
+    "bytes": 423551,
+    "sha256": "92230ba10ea838edcaa407e370e5f45f09b048b0ba11bacec5236ffdfb40d874",
+    "expected": "92230ba10ea838edcaa407e370e5f45f09b048b0ba11bacec5236ffdfb40d874",
+    "exact_match": true
+  },
+  {
+    "file": "8q4q-assembly2.cif.gz",
+    "bytes": 45579,
+    "sha256": "d4c558606d3edf2375075b12821cf0d9ebab9add754d2208c5e84b5132eb5460",
+    "expected": "d4c558606d3edf2375075b12821cf0d9ebab9add754d2208c5e84b5132eb5460",
+    "exact_match": true
+  },
+  {
+    "file": "4hoe-assembly2.cif.gz",
+    "bytes": 49798,
+    "sha256": "935ea763850e07cc81382602d375843fc8ca9851b641a0748ac2d5116186c629",
+    "expected": "935ea763850e07cc81382602d375843fc8ca9851b641a0748ac2d5116186c629",
+    "exact_match": true
+  },
+  {
+    "file": "1le6-assembly2.cif.gz",
+    "bytes": 31939,
+    "sha256": "05b12f7fa54f030463306257c9408378ac8e43621e60507413f4c0cd8e8048b6",
+    "expected": "05b12f7fa54f030463306257c9408378ac8e43621e60507413f4c0cd8e8048b6",
+    "exact_match": true
+  }
+]

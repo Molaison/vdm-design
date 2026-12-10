@@ -1,0 +1,1353 @@
+diff --git a/tests/test_compact_noop.py b/tests/test_compact_noop.py
+new file mode 100644
+index 0000000..8ce2459
+--- /dev/null
++++ b/tests/test_compact_noop.py
+@@ -0,0 +1,139 @@
++"""Real compact PL transforms/publication; optional frozen-backend comparison."""
++import importlib.util
++import json
++import os
++from pathlib import Path
++import sqlite3
++import sys
++from types import ModuleType, SimpleNamespace
++import numpy as np
++import pytest
++
++# The small source-only review snapshot omits the sink and its Polars import.
++# Only these immutable constants are needed; no filtering/transform is mocked.
++try:
++    import vdm_core.placement_bank
++except ModuleNotFoundError as error:
++    if error.name not in {"vdm_core.placement_bank", "polars"}:
++        raise
++    shim = ModuleType("vdm_core.placement_bank")
++    shim.CANONICAL = frozenset("ACDEFGHIKLMNPQRSTVWY")
++    shim.RADII = {"C": 1.70, "N": 1.55, "O": 1.52, "S": 1.80, "P": 1.80}
++    sys.modules[shim.__name__] = shim
++from vdm_core import compact_pl
++
++
++def inputs(tmp_path, *, invalid_noop=False):
++    db = sqlite3.connect(":memory:")
++    db.executescript("""
++        CREATE TABLE placements(path TEXT PRIMARY KEY,pos INTEGER,residue INTEGER,
++            aa TEXT,score REAL,coords BLOB,source_id INTEGER);
++        CREATE TABLE source_records(source_id INTEGER PRIMARY KEY,details TEXT);
++        CREATE TABLE placement_sources(path TEXT,source_id INTEGER,PRIMARY KEY(path,source_id));
++        CREATE TABLE aa_atoms(aa TEXT PRIMARY KEY,names TEXT,radii BLOB);
++    """)
++    sink = SimpleNamespace(db=db, positions={1: 0, 2: 1}, chain="A", sequence="AS",
++                           path=tmp_path / "bank.sqlite", log="designer.log", compact_aa={},
++                           skipped=dict(unmapped=0, no_op_or_noncanonical=0, incomplete_sidechain=0),
++                           next_source_record=-1, pl_paths=set(), count=0,
++                           source_counts={"protein_ligand": 0}, merged_geometry_matches=0)
++    xyz = np.array([0., 0., 0., 2., 3., 4., 2., 4., 4., 1., 1., 1., 0., 0., 0.], dtype='<f4')
++    if invalid_noop:
++        xyz[:3] = np.nan
++    observations = np.zeros(4, dtype=[("key", "V16")])
++    for i in range(4):
++        observations[i]["key"] = bytes([i + 1]) * 16
++    index = SimpleNamespace(
++        manifest={"sidechain_layouts": [("A", ["CB"]), ("S", ["CB", "OG"]),
++                                         ("S", ["CB"]), ("X", ["CB"])],
++                  "entries": {"echem": {"support": {"S": 12}}, "racceptor": {"support": {"S": 12}}}},
++        sidechain_types=np.array([0, 1, 2, 3]), sidechain_offsets=np.array([0, 3, 9, 12]),
++        sidechain_xyz=xyz, observations=observations)
++    residues = [{"chain": "A", "resnum": 1, "resname": "ALA"},
++                {"chain": "A", "resnum": 2, "resname": "SER"},
++                {"chain": "C", "resnum": 3, "resname": "ALA"}]
++    frames = [(np.array([10., 20., 30.]), np.eye(3)) for _ in residues]
++    group = dict(atom_names=["O1"], center_atom="O1", chemistry_signature="chem", atom_types=[], bonds=[])
++    role = dict(descriptor_kind="point", center_atom="O1")
++    matched = {0: {
++        ("echem", 0, 0, 0): (.1, 0, [0], 1),
++        ("echem", 0, 0, 1): (.2, 0, [0], 2),
++        ("echem", 0, 0, 2): (.3, 0, [0], 1),
++        ("echem", 0, 0, 3): (.3, 0, [0], 1),
++        ("echem", 1, 0, 1): (.2, 0, [0], 1),
++        ("echem", 2, 0, 1): (.2, 0, [0], 1),
++        ("racceptor", 0, 0, 1): (.15, 7, role, 1),
++    }}
++    return (sink, tmp_path, {"parts": [{"file": "part.sqlite", "sha256": "a" * 64}]},
++            index, {"groups": [group]}, residues, frames,
++            {"compiler_id": "fixture", "snapshot_id": "fixture"}, matched, .5, .5)
++
++
++def rows(sink):
++    return {name: sink.db.execute("SELECT * FROM " + name + " ORDER BY 1,2").fetchall()
++            for name in ("placements", "placement_sources", "source_records")}
++
++
++def test_early_identity_filter_preserves_counts_aliases_and_coordinates(tmp_path, monkeypatch):
++    args = inputs(tmp_path)
++    transformed = []
++    original = compact_pl._transforms
++
++    def observe(index, obs, sites, frames, sink):
++        transformed.extend(zip(obs.tolist(), sites.tolist()))
++        return original(index, obs, sites, frames, sink)
++
++    monkeypatch.setattr(compact_pl, "_transforms", observe)
++    assert compact_pl.insert(*args) == (6, 1)
++    sink = args[0]
++    assert transformed == [(1, 0), (2, 0), (1, 0)]
++    assert sink.pl_materialization_statistics == dict(
++        matched_jobs=7, eligible_jobs=3, noop_jobs=2, unmapped_jobs=1,
++        noncanonical_jobs=1, transformed_rows=2)
++    assert sink.skipped == dict(unmapped=1, no_op_or_noncanonical=3, incomplete_sidechain=1)
++    assert sink.count == 1 and sink.merged_geometry_matches == 1
++    result = rows(sink)
++    assert len(result["placements"]) == 1
++    assert len(result["placement_sources"]) == len(result["source_records"]) == 2
++    coords = np.frombuffer(result["placements"][0][5], dtype='<f8').reshape(-1, 3)
++    np.testing.assert_array_equal(coords, [[12., 23., 34.], [12., 24., 34.]])
++    assert {json.loads(row[1])["provenance"]["search_channel"] for row in result["source_records"]} == {
++        "exact_radius2", "typed_contact_frame"}
++    sink.db.close()
++
++
++def test_noop_coordinates_are_never_evaluated(tmp_path):
++    args = inputs(tmp_path, invalid_noop=True)
++    assert compact_pl.insert(*args) == (6, 1)
++    assert args[0].count == 1
++    args[0].db.close()
++
++
++def test_eligible_output_matches_frozen_backend(tmp_path, monkeypatch):
++    baseline = os.environ.get("VDM_BASELINE_BACKEND")
++    if not baseline:
++        pytest.skip("set VDM_BASELINE_BACKEND to the frozen checkout for independent comparison")
++    source = Path(baseline) / "vdm_core" / "compact_pl.py"
++    spec = importlib.util.spec_from_file_location("vdm_core._baseline_compact", source)
++    previous = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(previous)
++    observed = {}
++
++    def instrument(module, key):
++        transform = module._transforms
++
++        def record(*args):
++            values = transform(*args)
++            observed[key] = sum(value is not None for value in values)
++            return values
++
++        monkeypatch.setattr(module, "_transforms", record)
++
++    instrument(previous, "baseline")
++    instrument(compact_pl, "early_filter")
++    before, after = inputs(tmp_path), inputs(tmp_path)
++    assert previous.insert(*before) == compact_pl.insert(*after) == (6, 1)
++    assert rows(before[0]) == rows(after[0])
++    assert observed == {"baseline": 5, "early_filter": 2}
++    before[0].db.close()
++    after[0].db.close()
+diff --git a/tests/test_typed_batch.py b/tests/test_typed_batch.py
+new file mode 100644
+index 0000000..3d020bd
+--- /dev/null
++++ b/tests/test_typed_batch.py
+@@ -0,0 +1,61 @@
++"""The production batch query and compiled C++ kernel versus a dense oracle."""
++import ctypes
++import importlib.util
++from pathlib import Path
++import subprocess
++import sys
++from types import ModuleType
++from unittest.mock import patch
++
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++# Review-only source snapshots may omit the generic build loader. The actual
++# descriptor.cpp is still compiled and called below; no search is mocked.
++try:
++    import vdm_core.native_kernels
++except ModuleNotFoundError as error:
++    if error.name != "vdm_core.native_kernels":
++        raise
++    module = ModuleType("vdm_core.native_kernels")
++    module.load_kernel = None
++    sys.modules[module.__name__] = module
++
++from vdm_core import batch_pl
++from vdm_core.typed_geometry import validate_tolerances
++
++path = Path(__file__).parents[1] / "verification/verify_typed_geometry.py"
++spec = importlib.util.spec_from_file_location("typed_oracle", path)
++independent = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(independent)
++
++
++def test_native_batch_exhaustive_recall(tmp_path):
++    source_file = Path(batch_pl.__file__).with_name("descriptor.cpp")
++    library = tmp_path / "descriptor.so"
++    subprocess.run(["g++", "-O3", "-std=c++17", "-shared", "-fPIC", "-fopenmp", str(source_file),
++                    "-o", str(library)], check=True)
++    native = ctypes.CDLL(str(library))
++    rng = np.random.default_rng(105)
++    comparisons = 0
++    with patch.object(batch_pl, "load_kernel", return_value=native):
++        batch_pl._screen.cache_clear()
++        for width in (1,2,3):
++            centers = rng.uniform(-1,1,(900,3))
++            rotations = Rotation.random(len(centers),random_state=rng).as_matrix()
++            values = np.stack([centers]+[centers+rotations[:,:,i] for i in range(width-1)],axis=1).astype(np.float32)
++            values += np.array([100.125,-30.5,8.25],dtype=np.float32)
++            queries = values[rng.choice(len(values),8,replace=False)].astype(float)
++            for policy in ({"position_A":0.}, {"position_A":.5,"axis_deg":30.,"plane_deg":30.},
++                           {"position_A":.75,"axis_deg":70.,"plane_deg":50.}, {"position_A":1.}):
++                policy=validate_tolerances(policy)
++                expected={(q,i) for q,query in enumerate(queries) for i,frame in enumerate(values)
++                          if independent.oracle(frame.astype(float),query,policy)}
++                for centroid in (False,True):
++                    index=independent.make_index(values,centroid)
++                    observed=batch_pl.search(index,"rtest",queries,.5,4,typed_tolerances=policy)
++                    actual=set() if observed is None else set(zip(observed[0].tolist(),observed[1].tolist()))
++                    assert actual==expected
++                    comparisons+=len(values)*len(queries)
++        batch_pl._screen.cache_clear()
++    assert comparisons==172800
+diff --git a/vdm_core/batch_pl.py b/vdm_core/batch_pl.py
+index 8fb3b27..f6cfafc 100644
+--- a/vdm_core/batch_pl.py
++++ b/vdm_core/batch_pl.py
+@@ -34,7 +34,7 @@ def cell_ranges(cells, centers, delta, spacing):
+     return spans
+ 
+ 
+-def search(index, key, targets, cutoff, workers):
++def search(index, key, targets, cutoff, workers, typed_tolerances=None):
+     """One batch, any number of spatial cells and hits, no candidate truncation."""
+     if workers < 1:
+         raise ValueError("PL thread count must be positive")
+@@ -42,6 +42,16 @@ def search(index, key, targets, cutoff, workers):
+     width = entry["width"]
+     if width != targets.shape[1] * 3 or not np.isfinite(targets).all() or not np.isfinite(cutoff) or cutoff < 0:
+         raise ValueError("Invalid PL batch or descriptor width")
++    at = entry["xyz_start"]
++    xyz = np.asarray(index.coordinates[at:at+entry["count"]*width]).reshape(-1, width)
++    shaped = xyz.reshape(-1, width // 3, 3)
++    if typed_tolerances is not None:
++        from .typed_geometry import conservative_rmsd, scale_bounds
++        if not hasattr(index, "typed_scale_bounds"):
++            index.typed_scale_bounds = {}
++        if key not in index.typed_scale_bounds:
++            index.typed_scale_bounds[key] = scale_bounds(shaped)
++        cutoff = conservative_rmsd(targets, typed_tolerances, index.typed_scale_bounds[key])
+     radius = np.sqrt(width // 3) * cutoff
+     centers = targets.mean(axis=1) if index.centroid else targets[:, 0]
+     delta = (cutoff if index.centroid else radius) + 1.e-8
+@@ -55,8 +65,7 @@ def search(index, key, targets, cutoff, workers):
+     if not pairs:
+         return None
+     # Explicit contiguous native buffers. The source is the original float32 mmap.
+-    at = entry["xyz_start"]
+-    xyz = np.asarray(index.coordinates[at:at+entry["count"]*width]).reshape(-1, width)
++    target_frames = targets
+     targets = np.ascontiguousarray(targets.reshape(-1, width), dtype=np.float64)
+     if xyz.dtype != np.float32 or not xyz.flags.c_contiguous:
+         raise ValueError("Compiled PL kernel requires contiguous float32 source rows")
+@@ -76,11 +85,15 @@ def search(index, key, targets, cutoff, workers):
+     difference = xyz[ids].astype(np.float64) - targets[q]
+     distance = np.sqrt(np.einsum("ij,ij->i", difference, difference))
+     inside = distance <= radius
++    if typed_tolerances is not None:
++        from .typed_geometry import accepted
++        inside &= accepted(shaped[ids], target_frames[q], typed_tolerances)
+     rows = np.asarray(index.rows)[entry["row_start"] + ids[inside]]
+     return q[inside], rows["obs"], rows["frame"], distance[inside] / np.sqrt(width // 3)
+ 
+ 
+-def matches(index, groups, coordinates, frames, rmsd, frame_rmsd, stats, workers):
++def matches(index, groups, coordinates, frames, rmsd, frame_rmsd, stats, workers,
++            typed_tolerances=None, source_channels="all"):
+     """Resolve equivalent probes by minimum distance, frame ID and stable definition order."""
+     from .pl_catalog import descriptor_points
+     if not frames:
+@@ -93,7 +106,9 @@ def matches(index, groups, coordinates, frames, rmsd, frame_rmsd, stats, workers
+             fragment = np.asarray([coordinates[atom] for atom in group["atom_names"]])
+             for perm in group["automorphisms"]:
+                 families[signature].append((gid, perm, fragment[np.asarray(perm, dtype=int)]))
+-        for spec in group["role_frames"]:
++        for spec in group["role_frames"] if source_channels == "all" else ():
++            if typed_tolerances is not None:
++                spec = dict(spec, matching_tolerances=typed_tolerances)
+             signature = "r" + spec["role_signature"]
+             if signature in index.manifest["entries"]:
+                 families[signature].append((gid, spec, descriptor_points(spec, coordinates)))
+@@ -114,7 +129,8 @@ def matches(index, groups, coordinates, frames, rmsd, frame_rmsd, stats, workers
+             stats["source_observations"] += entry["count"]
+         points = np.stack([p[2] for p in probes])
+         targets = (points[:, None] - origins[None, :, None]) @ rotations
+-        raw = search(index, key, targets.reshape(-1, points.shape[1], 3), frame_rmsd if is_role else rmsd, workers)
++        raw = search(index, key, targets.reshape(-1, points.shape[1], 3), frame_rmsd if is_role else rmsd,
++                     workers, typed_tolerances=typed_tolerances if is_role else None)
+         if raw is None:
+             continue
+         q, oid, fid, dist = raw
+diff --git a/vdm_core/compact_pl.py b/vdm_core/compact_pl.py
+index 044625c..2eb4844 100644
+--- a/vdm_core/compact_pl.py
++++ b/vdm_core/compact_pl.py
+@@ -59,6 +59,8 @@ def _transforms(index, obs, sites, frames, sink):
+         elif sink.compact_aa[aa][0] != ordered or not np.array_equal(sink.compact_aa[aa][1], radii):
+             raise ValueError("PL sidechain layout differs from COMBS")
+         at = offsets[positions].astype(np.int64)
++        if hasattr(sink, "pl_materialization_statistics"):
++            sink.pl_materialization_statistics["transformed_rows"] += len(positions)
+         xyz = np.asarray(index.sidechain_xyz)[at[:, None] + np.arange(3*len(names))].reshape(len(at), len(names), 3)
+         site = sites[positions]
+         world = xyz @ rotations[site] + origins[site, None]
+@@ -78,12 +80,11 @@ def insert(sink, catalog, build, index, groups, residues, frames, provenance, ma
+     _sources(db)
+     jobs = [(part, key, site, gid, oid, *value) for part, winners in sorted(matched.items())
+             for (key, site, gid, oid), value in sorted(winners.items())]
++    statistics = dict(matched_jobs=len(jobs), eligible_jobs=0, noop_jobs=0,
++                      unmapped_jobs=0, noncanonical_jobs=0, transformed_rows=0)
++    sink.pl_materialization_statistics = statistics
+     if not jobs:
+         return 0, 0
+-    obs = np.fromiter((j[4] for j in jobs), dtype=np.int64)
+-    sites = np.fromiter((j[2] for j in jobs), dtype=np.int64)
+-    geometry = _transforms(index, obs, sites, frames, sink)
+-    identifiers = np.asarray(index.observations)["key"][obs]
+     locations = []
+     for residue in residues:
+         number = residue["resnum"]
+@@ -92,10 +93,37 @@ def insert(sink, catalog, build, index, groups, residues, frames, provenance, ma
+         if pos is not None and original != sink.sequence[pos]:
+             raise ValueError("PL placement target does not match receptor sequence")
+         locations.append((pos, number, original))
++    # AA identity is packed independently of sidechain coordinates. Reject
++    # unchanged sequences before gathering offsets, coordinates or provenance.
++    # Source/descriptor counts still describe the complete pre-filter hit set.
++    roles = sum(job[1][0] == "r" for job in jobs)
++    exact = len(jobs) - roles
++    layouts = index.manifest["sidechain_layouts"]
++    types = np.asarray(index.sidechain_types)
++    eligible = []
++    for job in jobs:
++        pos, _number, original = locations[job[2]]
++        if pos is None:
++            statistics["unmapped_jobs"] += 1
++            sink.skipped["unmapped"] += 1
++            continue
++        aa = layouts[types[job[4]]][0]
++        if aa not in CANONICAL or aa == original:
++            statistics["noop_jobs" if aa == original else "noncanonical_jobs"] += 1
++            sink.skipped["no_op_or_noncanonical"] += 1
++            continue
++        eligible.append(job)
++    jobs = eligible
++    statistics["eligible_jobs"] = len(jobs)
++    if not jobs:
++        return exact, roles
++    obs = np.fromiter((j[4] for j in jobs), dtype=np.int64)
++    sites = np.fromiter((j[2] for j in jobs), dtype=np.int64)
++    geometry = _transforms(index, obs, sites, frames, sink)
++    identifiers = np.asarray(index.observations)["key"][obs]
+     records, aliases, placements = [], [], {}
+     templates, destinations = {}, {}
+     uri = sink.path.as_uri() + "#"
+-    exact = roles = 0
+     for part in matched:
+         source = _part_provenance(provenance, build["parts"][part])
+         db.execute("INSERT INTO pl_parts VALUES(?,?)", (part, fields(**source,
+@@ -103,18 +131,10 @@ def insert(sink, catalog, build, index, groups, residues, frames, provenance, ma
+                    score_domain="unscored_pl", sampling_prior=0., coordinate_frame="CA-origin-orthonormal-NCA-C")))
+     for i, (part, key, site, gid, oid, distance, frame, definition, multiplicity) in enumerate(jobs):
+         is_role = key[0] == "r"
+-        exact += not is_role
+-        roles += is_role
+         pos, number, original = locations[site]
+-        if pos is None:
+-            sink.skipped["unmapped"] += 1
+-            continue
+         if geometry[i] is None:
+             continue
+         aa, blob = geometry[i]
+-        if aa == original:
+-            sink.skipped["no_op_or_noncanonical"] += 1
+-            continue
+         location = destinations.get((site, aa))
+         if location is None:
+             prefix = f"{sink.chain}:{number:08d}:{aa}:"
+diff --git a/vdm_core/pl_backbone.py b/vdm_core/pl_backbone.py
+new file mode 100644
+index 0000000..22fe1e7
+--- /dev/null
++++ b/vdm_core/pl_backbone.py
+@@ -0,0 +1,299 @@
++"""Optional PL backbone tests derived from the original structures, with receipts.
++
++Missing measurements pass and are counted. A missing measurement is never
++invented from the N--CA--C frame, nor silently classified as a loop.
++"""
++from __future__ import annotations
++
++from collections import Counter, defaultdict
++from functools import lru_cache
++import gzip
++import hashlib
++import io
++import json
++from pathlib import Path
++import re
++import shutil
++import subprocess
++from tempfile import TemporaryDirectory
++
++import numpy as np
++
++
++def _key(model, chain, number, insertion=""):
++    return json.dumps([str(model), str(chain), int(number), str(insertion).strip()], separators=(",", ":"))
++
++
++def _dihedral(*atoms):
++    from Bio.PDB.vectors import calc_dihedral
++    with np.errstate(divide="ignore",invalid="ignore"):
++        value = float(np.degrees(calc_dihedral(*(atom.get_vector() for atom in atoms))))
++    return value if np.isfinite(value) else None
++
++
++@lru_cache(maxsize=4)
++def dssp_version(executable):
++    result = subprocess.run([executable, "--version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
++                            text=True, timeout=10)
++    match = re.search(r"\b(\d+)\.(\d+)(?:\.(\d+))?", result.stdout + result.stderr)
++    if result.returncode or match is None:
++        raise OSError("DSSP version could not be established")
++    return match.group(0)
++
++
++def dssp_command(executable, path):
++    version = dssp_version(executable)
++    options = ["--output-format=mmcif"] if int(version.split(".")[0]) >= 4 else []
++    return [executable, *options, str(path)]
++
++
++def _dssp_cif_input(data):
++    """Protein-only DSSP input, retaining original atom columns verbatim.
++
++    Custom ligand identifiers need not exist in DSSP's CCD. This projection
++    removes only non-protein records; it never rounds or rebuilds coordinates.
++    Protein entity declarations preserve modified residues when available.
++    """
++    from Bio.PDB import MMCIFIO, is_aa
++    polymers = {identity for identity, kind in zip(data.get("_entity_poly.entity_id", ()),
++                data.get("_entity_poly.type", ())) if kind.startswith("polypeptide")}
++    components = data["_atom_site.label_comp_id"]
++    if polymers:
++        keep = [i for i, identity in enumerate(data["_atom_site.label_entity_id"]) if identity in polymers]
++    else:
++        keep = [i for i, component in enumerate(components) if is_aa(component)]
++    # Preserve polymer sequence/assembly metadata. Reconstructing it from just
++    # atom_site can fail for valid native structures with discontinuities.
++    projected = dict(data)
++    projected.update({key: [values[i] for i in keep] for key, values in data.items() if key.startswith("_atom_site.")})
++    used_components = {components[i] for i in keep}
++    for prefix, identity_key in (("_chem_comp.", "_chem_comp.id"),
++            ("_chem_comp_atom.", "_chem_comp_atom.comp_id"), ("_chem_comp_bond.", "_chem_comp_bond.comp_id")):
++        if identity_key in data:
++            selected = [i for i, identity in enumerate(data[identity_key]) if identity in used_components]
++            for key, values in data.items():
++                if key.startswith(prefix):
++                    projected[key] = [values[i] for i in selected]
++    output = io.StringIO()
++    writer = MMCIFIO(); writer.set_dict(projected); writer.save(output)
++    return output.getvalue()
++
++
++def measure_structure(path, *, expected_sha256=None, with_ss=False):
++    """Read true peptide neighbors; DSSP is evaluated once per entire structure."""
++    from Bio.PDB import MMCIFParser, PDBParser, is_aa
++    from Bio.PDB.MMCIF2Dict import MMCIF2Dict
++    path = Path(path)
++    raw = path.read_bytes()
++    digest = hashlib.sha256(raw).hexdigest()
++    if expected_sha256 is not None and digest != expected_sha256:
++        raise ValueError("PL native source bytes differ from the pinned observation: " + str(path))
++    text = (gzip.decompress(raw) if path.suffix == ".gz" else raw).decode()
++    cif = path.name.endswith((".cif", ".mmcif", ".cif.gz", ".mmcif.gz"))
++    parser = MMCIFParser(QUIET=True, auth_chains=False, auth_residues=True) if cif else PDBParser(QUIET=True)
++    structure = parser.get_structure("backbone", io.StringIO(text))
++    first_model = next(iter(structure))
++    first_serial = str(first_model.serial_num or first_model.id + 1)
++    auth = {}
++    if cif:
++        data = MMCIF2Dict(io.StringIO(text))
++        auth = dict(zip(data.get("_atom_site.label_asym_id", []), data.get("_atom_site.auth_asym_id", [])))
++    records, auth_keys = {}, defaultdict(list)
++    for model in structure:
++        serial = str(model.serial_num or model.id + 1)
++        for chain in model:
++            residues = [r for r in chain if is_aa(r, standard=True)]
++            for i, residue in enumerate(residues):
++                key = _key(serial, chain.id, residue.id[1], residue.id[2])
++                item = {"phi": None, "psi": None, "sse": None, "dssp": None,
++                        "component": residue.resname, "phi_psi_basis": "native_peptide_neighbors"}
++                if all(name in residue for name in ("N", "CA", "C")):
++                    if i and "C" in residues[i-1] and np.linalg.norm(residues[i-1]["C"].coord-residue["N"].coord) <= 2.0:
++                        item["phi"] = _dihedral(residues[i-1]["C"], residue["N"], residue["CA"], residue["C"])
++                    if i+1 < len(residues) and "N" in residues[i+1] and np.linalg.norm(residue["C"].coord-residues[i+1]["N"].coord) <= 2.0:
++                        item["psi"] = _dihedral(residue["N"], residue["CA"], residue["C"], residues[i+1]["N"])
++                records[key] = item
++                if model.id == 0:
++                    auth_keys[(auth.get(chain.id, chain.id), residue.id[1], residue.id[2])].append(key)
++    reason, version, error = "not_requested", None, None
++    input_basis, input_digest = None, None
++    annotation_counts = Counter()
++    if with_ss:
++        executable = shutil.which("mkdssp") or shutil.which("dssp")
++        if executable is None:
++            reason = "dssp_unavailable"
++        else:
++            from Bio.PDB.DSSP import make_dssp_dict
++            with TemporaryDirectory(prefix="vdm-backbone-") as temporary:
++                input_path = Path(temporary) / ("input.cif" if cif else "input.pdb")
++                output_path = Path(temporary) / "output.dssp"
++                if cif:
++                    text = _dssp_cif_input(data)
++                    input_basis = "protein_atom_site_columns_unchanged_metadata_preserved"
++                else:
++                    input_basis = "original_pdb_atom_records"
++                if not cif and not text.startswith("HEADER"):
++                    text = "HEADER    VDM SCIENTIFIC BACKBONE\n" + text
++                input_path.write_text(text)
++                input_digest = hashlib.sha256(text.encode()).hexdigest()
++                try:
++                    version = dssp_version(executable)
++                    result = subprocess.run(dssp_command(executable, input_path),
++                                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=30)
++                    if result.returncode == 0 and result.stdout.strip():
++                        if int(version.split(".")[0]) >= 4:
++                            output = MMCIF2Dict(io.StringIO(result.stdout))
++                            label_keys = defaultdict(set)
++                            columns = [output["_atom_site."+name] for name in ("label_asym_id", "label_seq_id",
++                                "auth_asym_id", "auth_seq_id", "pdbx_PDB_ins_code", "pdbx_PDB_model_num")]
++                            for chain, sequence, auth_chain, number, insertion, model in zip(*columns):
++                                if model != first_serial or number in {".", "?"}:
++                                    continue
++                                key = _key(model, chain if cif else auth_chain, int(number),
++                                           "" if insertion in {".", "?"} else insertion)
++                                if key in records:
++                                    label_keys[(chain, sequence)].add(key)
++                            names = ["label_asym_id", "label_seq_id", "secondary_structure"]
++                            assignments = [(label_keys.get((chain, sequence), ()), symbol) for chain, sequence, symbol
++                                in zip(*(output["_dssp_struct_summary."+name] for name in names))]
++                        else:
++                            output_path.write_text(result.stdout)
++                            annotation, _ = make_dssp_dict(str(output_path))
++                            assignments = [(auth_keys.get((chain, residue_id[1], residue_id[2]), ()), values[1])
++                                           for (chain, residue_id), values in annotation.items()]
++                        for keys, symbol in assignments:
++                            if len(keys) != 1:
++                                annotation_counts["ambiguous" if keys else "unmapped"] += 1
++                                continue
++                            if symbol == "?":
++                                annotation_counts["unknown_symbol"] += 1
++                                continue
++                            records[next(iter(keys))].update(dssp=symbol, sse=("H" if symbol in "HGI" else
++                                "E" if symbol in "EB" else "L"), ss_basis="mkdssp")
++                            annotation_counts["mapped"] += 1
++                        reason = "measured"
++                    else:
++                        reason = "dssp_failed"
++                        error = "return_code=" + str(result.returncode) + ": " + result.stderr.strip()[:300]
++                except subprocess.TimeoutExpired:
++                    reason = "dssp_timeout"
++                except OSError:
++                    reason = "dssp_unavailable_or_version_unknown"
++                except (ValueError, IndexError, KeyError) as failure:
++                    reason, error = "dssp_parse_failed", type(failure).__name__
++    return {"schema": "vdm_native_backbone_v5", "source_sha256": digest,
++            "first_model": first_serial, "dssp_status": reason,
++            "dssp_version": version, "dssp_error": error, "dssp_annotation_counts": dict(annotation_counts),
++            "dssp_input_basis": input_basis, "dssp_input_sha256": input_digest,
++            "records": records}
++
++
++class BackboneFilter:
++    def __init__(self, mode, target_path, residues, cache_dir=None, tolerance=35.):
++        if mode not in {"phi_psi", "phi_psi_ss"}:
++            raise ValueError("unsupported experimental PL backbone mode")
++        self.mode, self.residues, self.tolerance = mode, residues, float(tolerance)
++        self.cache_dir = Path(cache_dir) if cache_dir is not None else None
++        if self.cache_dir is not None:
++            self.cache_dir.mkdir(parents=True, exist_ok=True)
++        self.loaded = {}
++        self.counts = Counter()
++        self.dssp_runtime = None
++        if self.mode == "phi_psi_ss":
++            executable = shutil.which("mkdssp") or shutil.which("dssp")
++            try:
++                version = dssp_version(executable) if executable is not None else None
++            except (OSError, subprocess.TimeoutExpired):
++                version = None
++            self.dssp_runtime = {"executable": executable, "version": version}
++        self.target = self._load(target_path, None)
++
++    def _load(self, path, digest):
++        identity = str(Path(path).resolve()), digest
++        if identity in self.loaded:
++            return self.loaded[identity]
++        path = Path(path)
++        try:
++            stat = path.stat()
++        except OSError:
++            result = {"records": {}, "reason": "source_missing"}
++        else:
++            cache_key = hashlib.sha256(json.dumps(["vdm_native_backbone_v5", identity, self.mode,
++                self.dssp_runtime, stat.st_size, stat.st_mtime_ns]).encode()).hexdigest()
++            cache_path = self.cache_dir / (cache_key + ".json") if self.cache_dir is not None else None
++            if cache_path is not None and cache_path.is_file():
++                result = json.loads(cache_path.read_text())
++                self.counts["structure_cache_hits"] += 1
++            else:
++                try:
++                    result = measure_structure(path, expected_sha256=digest, with_ss=self.mode == "phi_psi_ss")
++                except ValueError as error:
++                    if "pinned observation" in str(error):
++                        raise
++                    result = {"records": {}, "reason": "source_parse_failed", "error": type(error).__name__}
++                except (OSError, KeyError) as error:
++                    result = {"records": {}, "reason": "source_parse_failed", "error": type(error).__name__}
++                # Runtime failures are recoverable (e.g. a missing CCD file).
++                # Do not turn a temporarily unavailable annotation into a
++                # permanent unknown when the source bytes remain unchanged.
++                if cache_path is not None and result.get("dssp_status") in {"not_requested", "measured"}:
++                    cache_path.write_text(json.dumps(result, allow_nan=False))
++                self.counts["structures_measured"] += 1
++        self.loaded[identity] = result
++        return result
++
++    def _target_record(self, residue):
++        # The existing ProDy caller uses its first coordinate set, label chain
++        # IDs (unite_chains=False) and author residue numbers. It excludes sites
++        # with duplicate N/CA/C atoms at one chain/number. Resolve a unique
++        # insertion code here without guessing or assuming model serial 1.
++        if not hasattr(self, "target_lookup"):
++            self.target_lookup = defaultdict(list)
++            first = self.target.get("first_model", "1")
++            for key, record in self.target["records"].items():
++                model, chain, number, insertion = json.loads(key)
++                if model == first:
++                    self.target_lookup[(chain, number)].append((insertion, record))
++        matches = self.target_lookup.get((str(residue["chain"]), int(residue["resnum"])), ())
++        if "insertion_code" in residue:
++            matches = [row for row in matches if row[0] == residue["insertion_code"].strip()]
++        if len(matches) == 1:
++            return matches[0][1]
++        self.counts["target_identity_unknown"] += 1
++        return {}
++
++    def accepts(self, source, residue_id):
++        protein = source["protein"]
++        model = protein.get("model", "1")
++        document = self._load(source["path"], source["sha256"])
++        native = document["records"].get(_key(model, protein["label_asym_id"],
++            protein["auth_seq_id"], protein.get("insertion_code", "")), {})
++        residue = self.residues[residue_id]
++        target = self._target_record(residue)
++        self.counts["tested_hits"] += 1
++        unknown, reject = False, False
++        for name in ("phi", "psi"):
++            observed, desired = native.get(name), target.get(name)
++            if observed is None or desired is None:
++                unknown = True
++                self.counts[name + "_unknown"] += 1
++            elif abs((observed-desired+180.) % 360.-180.) > self.tolerance:
++                reject = True
++        if self.mode == "phi_psi_ss":
++            observed, desired = native.get("sse"), target.get("sse")
++            if observed is None or desired is None:
++                unknown = True
++                self.counts["ss_unknown"] += 1
++            elif observed != desired:
++                reject = True
++        self.counts["rejected_hits" if reject else "retained_hits"] += 1
++        if unknown and not reject:
++            self.counts["unknown_retained_hits"] += 1
++        return not reject
++
++    def report(self):
++        return {"mode": self.mode, "phi_psi_tolerance_deg": self.tolerance,
++                "status": "experimental_uncalibrated", "unknown_policy": "retain_and_count",
++                "ss_basis": "mkdssp" if self.mode == "phi_psi_ss" else None,
++                "dssp_runtime": getattr(self, "dssp_runtime", None),
++                **dict(self.counts)}
+diff --git a/vdm_core/pl_catalog.py b/vdm_core/pl_catalog.py
+index 1f05752..cce6389 100644
+--- a/vdm_core/pl_catalog.py
++++ b/vdm_core/pl_catalog.py
+@@ -28,9 +28,22 @@ def _connect(path):
+ 
+ 
+ def query_catalog(catalog_dir, query_groups_path, residues, ligand, sink, workers=4, rmsd=.50,
+-                  frame_rmsd=.50, compiled_pl_catalog=None, structure_path=None):
++                  frame_rmsd=.50, compiled_pl_catalog=None, structure_path=None,
++                  source_channels="all", typed_tolerances=None, pl_backbone_gate="none", backbone_cache=None):
+     """Query all source shards and every true chemical automorphism; no top-k."""
+     started = perf_counter()
++    from .typed_geometry import validate_tolerances
++    typed_tolerances = validate_tolerances(typed_tolerances)
++    if source_channels not in {"all", "combs_exact"}:
++        raise ValueError("PL query requires all or combs_exact channels")
++    if pl_backbone_gate not in {"none", "phi_psi", "phi_psi_ss"}:
++        raise ValueError("invalid PL backbone gate")
++    backbone = None
++    if pl_backbone_gate != "none":
++        if structure_path is None:
++            raise ValueError("experimental PL backbone gate requires the parent structure")
++        from .pl_backbone import BackboneFilter
++        backbone = BackboneFilter(pl_backbone_gate, structure_path, residues, backbone_cache)
+     catalog = Path(catalog_dir)
+     build_path = catalog / "build.json"
+     build = json.loads(build_path.read_text())
+@@ -48,11 +61,12 @@ def query_catalog(catalog_dir, query_groups_path, residues, ligand, sink, worker
+         from .compile_pl_index import FORMAT
+         from .pl_spatial import SpatialPL
+         keys = {"e" + group["chemistry_signature"] for group in groups["groups"]}
+-        keys.update("r" + spec["role_signature"] for group in groups["groups"] for spec in group["role_frames"])
++        if source_channels == "all":
++            keys.update("r" + spec["role_signature"] for group in groups["groups"] for spec in group["role_frames"])
+         index = SpatialPL(compiled_pl_catalog, catalog, build, FORMAT, tuple(sorted(keys)))
+         provenance["compiled_pl_catalog_sha"] = index.manifest_sha
+         publish = _indexed(catalog, build, groups, coordinates, residues, provenance,
+-                           index, rmsd, frame_rmsd, workers)
++                           index, rmsd, frame_rmsd, workers, typed_tolerances, source_channels, backbone)
+         probe_seconds = perf_counter() - started
+ 
+         def finish(destination):
+@@ -116,6 +130,8 @@ def query_catalog(catalog_dir, query_groups_path, residues, ligand, sink, worker
+                                 value[0], value[1] = float(distance), permutation_id
+                 for (residue_id, group_id, observation_id), (distance, permutation_id, multiplicity, group) in unique.items():
+                     row = db.execute("SELECT * FROM observations WHERE observation_id=?", (observation_id,)).fetchone()
++                    if backbone is not None and not backbone.accepts(json.loads(row["source"]), residue_id):
++                        continue
+                     origin, rotation = frames[residue_id]
+                     local = np.frombuffer(row["sidechain_xyz"], dtype="<f4").reshape(-1, 3)
+                     observation = {"protein_aa": row["aa"],
+@@ -134,14 +150,17 @@ def query_catalog(catalog_dir, query_groups_path, residues, ligand, sink, worker
+                     sink.add_pl(group_id, group, residues[residue_id], distance, observation)
+                     count += 1
+     statistics["exact_radius2_native_hits"] = count
+-    if "typed_contact_frame" in build.get("channels", []):
++    if source_channels == "all" and "typed_contact_frame" in build.get("channels", []):
+         role = query_role_frames(catalog, build, groups, residues, coordinates, sink, provenance,
+-                                 workers=workers, rmsd=frame_rmsd)
++                                 workers=workers, rmsd=frame_rmsd, typed_tolerances=typed_tolerances,
++                                 backbone=backbone)
+         statistics["typed_contact_frame"] = role
+         statistics["queries"] += role["queries"]
+         statistics["schemas"] += role["schemas"]
+         count += role["native_hits"]
+     statistics["native_hits"] = count
++    if backbone is not None:
++        statistics["backbone_conditioning"] = backbone.report()
+     statistics["seconds"] = perf_counter() - started
+     return statistics
+ 
+@@ -165,12 +184,15 @@ def descriptor_points(definition, coordinates):
+     return result
+ 
+ 
+-def query_role_frames(catalog, build, groups, residues, coordinates, sink, provenance, workers=4, rmsd=.50):
++def query_role_frames(catalog, build, groups, residues, coordinates, sink, provenance, workers=4, rmsd=.50,
++                      typed_tolerances=None, backbone=None):
+     if build["role_frame_schema"]["version"] != "typed-contact-frame-v1":
+         raise ValueError("unsupported typed contact-frame schema")
+     grouped = defaultdict(list)
+     for group_id, group in enumerate(groups["groups"]):
+         for definition in group["role_frames"]:
++            if typed_tolerances is not None:
++                definition = dict(definition, matching_tolerances=typed_tolerances)
+             grouped[definition["role_signature"]].append((group_id, group, definition))
+     frames = [backbone_frame(residue) for residue in residues]
+     statistics = dict(queries=0, schemas=0, native_hits=0, source_frames=0,
+@@ -189,13 +211,15 @@ def query_role_frames(catalog, build, groups, residues, coordinates, sink, prove
+                     support[row["aa"]].add(row["pdb"])
+         for part in build["parts"]:
+             result = _query_role_part(catalog / part["file"], signature, queries, frames, residues,
+-                                      sink, _part_provenance(provenance, part), support, workers, rmsd)
++                                      sink, _part_provenance(provenance, part), support, workers, rmsd,
++                                      typed_tolerances, backbone)
+             for key in ("queries", "schemas", "native_hits", "source_frames"):
+                 statistics[key] += result[key]
+     return statistics
+ 
+ 
+-def _query_role_part(path, signature, queries, frames, residues, sink, provenance, support, workers, rmsd):
++def _query_role_part(path, signature, queries, frames, residues, sink, provenance, support, workers, rmsd,
++                     typed_tolerances=None, backbone=None):
+     statistics = dict(queries=0, schemas=0, native_hits=0, source_frames=0)
+     with closing(_connect(path)) as db:
+         rows = db.execute("SELECT observation_id,frame_id,descriptor_xyz,definition FROM role_frames "
+@@ -203,18 +227,28 @@ def _query_role_part(path, signature, queries, frames, residues, sink, provenanc
+         if not rows:
+             return statistics
+         values = np.stack([np.frombuffer(row["descriptor_xyz"], dtype="<f4").reshape(-1, 3) for row in rows])
+-        hits = ExactRadiusIndex(values).query(np.stack([query[-1] for query in queries]), rmsd, workers=workers)
++        targets = np.stack([query[-1] for query in queries])
++        if typed_tolerances is not None:
++            from .typed_geometry import conservative_rmsd, scale_bounds, accepted
++            cutoff = conservative_rmsd(targets, typed_tolerances, scale_bounds(values))
++        else:
++            cutoff = rmsd
++        hits = ExactRadiusIndex(values).query(targets, cutoff, workers=workers)
+         statistics.update(queries=len(queries), schemas=1, source_frames=len(rows))
+         unique = {}
+         for query, match in zip(queries, hits):
+             residue_id, group_id, group, definition, _points = query
+-            for index, distance in zip(match.ids, match.rmsds):
++            valid = (accepted(values[match.ids], _points, typed_tolerances) if typed_tolerances is not None
++                     else np.ones(len(match.ids), dtype=bool))
++            for index, distance in zip(match.ids[valid], match.rmsds[valid]):
+                 source = rows[int(index)]
+                 key = (residue_id, group_id, source["observation_id"])
+                 if key not in unique or distance < unique[key][0]:
+                     unique[key] = (float(distance), group, definition, source)
+         for (residue_id, group_id, observation_id), (distance, group, definition, source) in unique.items():
+             row = db.execute("SELECT * FROM observations WHERE observation_id=?", (observation_id,)).fetchone()
++            if backbone is not None and not backbone.accepts(json.loads(row["source"]), residue_id):
++                continue
+             observation = _role_observation(row, source, signature, group, definition,
+                                              frames[residue_id], provenance, len(support[row["aa"]]), rmsd)
+             mapping = dict(group, chemistry_signature=signature)
+@@ -224,6 +258,7 @@ def _query_role_part(path, signature, queries, frames, residues, sink, provenanc
+ 
+ 
+ def _role_observation(row, frame, signature, group, definition, transform, provenance, support_count, rmsd):
++    from .typed_geometry import descriptor_evidence
+     origin, rotation = transform
+     local = np.frombuffer(row["sidechain_xyz"], dtype="<f4").reshape(-1, 3)
+     details = {**provenance, "source_type": "protein_ligand", "catalog_source_type": "PL",
+@@ -238,6 +273,7 @@ def _role_observation(row, frame, signature, group, definition, transform, prove
+         "support_id": row["support_id"], "observation_id": row["observation_id"],
+         "source": json.loads(row["source"]), "quality": json.loads(row["quality"]),
+         "source_contacts": json.loads(row["contacts"]), "coordinate_frame": "CA-origin-orthonormal-NCA-C"}
++    details.update(descriptor_evidence(definition))
+     return {"protein_aa": row["aa"], "sidechain_names": json.loads(row["sidechain_names"]),
+             "world_xyz": local @ rotation.T + origin, "provenance": details}
+ 
+@@ -312,19 +348,21 @@ def materialize_pl_source(provenance):
+ def _descriptor(key, gid, group, definition, rmsd, frame_rmsd):
+     signature = key[1:]
+     if key[0] == "r":
++        from .typed_geometry import descriptor_evidence
+         return "role_" + str(gid) + "_" + signature, dict(
+             search_channel="typed_contact_frame", max_frame_rmsd_A=frame_rmsd,
+             distance_metric="RMSD over virtual frame points", role_signature=signature,
+             descriptor_kind=definition["descriptor_kind"], query_frame_definition=definition,
+             query_context_signature=group["chemistry_signature"], interaction_center_atom=definition["center_atom"],
+-            support_unit="distinct_PDB_per_role_and_AA")
++            support_unit="distinct_PDB_per_role_and_AA") | descriptor_evidence(definition)
+     return gid, dict(search_channel="exact_radius2", max_atom_rmsd_A=rmsd,
+                      interaction_center_atom=group["center_atom"],
+                      support_unit="distinct_PDB_per_chemistry_and_AA", chemistry_signature=signature,
+                      atom_types=group["atom_types"], bonds=group["bonds"], matched_automorphism=definition)
+ 
+ 
+-def _indexed(catalog, build, groups, coordinates, residues, provenance, index, rmsd, frame_rmsd, workers):
++def _indexed(catalog, build, groups, coordinates, residues, provenance, index, rmsd, frame_rmsd, workers,
++             typed_tolerances=None, source_channels="all", backbone=None):
+     """Gather exact and typed hits, then map only matching sidechain coordinates."""
+     started = perf_counter()
+     catalog = catalog.resolve()
+@@ -337,7 +375,28 @@ def _indexed(catalog, build, groups, coordinates, residues, provenance, index, r
+     stats = dict(queries=0, schemas=0, native_hits=0, source_observations=0, parts=len(build["parts"]),
+                  provenance=provenance, typed_contact_frame=role_stats)
+     from .batch_pl import matches
+-    matched = matches(index, groups, coordinates, frames, rmsd, frame_rmsd, stats, workers)
++    matched = matches(index, groups, coordinates, frames, rmsd, frame_rmsd, stats, workers,
++                      typed_tolerances=typed_tolerances, source_channels=source_channels)
++    if typed_tolerances is not None:
++        role_stats.update(typed_tolerances=typed_tolerances, max_frame_rmsd_A=None,
++                          distance_metric="virtual_frame_point_RMSD_diagnostic_only")
++    if backbone is not None:
++        decisions = {}
++        for part_no, winners in matched.items():
++            with closing(_connect(catalog / build["parts"][part_no]["file"])) as db:
++                sources = {}
++                for key in list(winners):
++                    _, rid, _, oid = key
++                    identity = part_no, rid, oid
++                    if identity not in decisions:
++                        if oid not in sources:
++                            observation = index.observations[oid]["key"].tobytes().hex()
++                            raw, = db.execute("SELECT source FROM observations WHERE observation_id=?", (observation,)).fetchone()
++                            sources[oid] = json.loads(raw)
++                        decisions[identity] = backbone.accepts(sources[oid], rid)
++                    if not decisions[identity]:
++                        del winners[key]
++        stats["backbone_conditioning"] = backbone.report()
+     stats["probe_seconds"] = perf_counter() - started
+     from functools import partial
+     return partial(_publish, catalog, build, groups, residues, provenance, index, rmsd, frame_rmsd,
+@@ -354,6 +413,8 @@ def _publish(catalog, build, groups, residues, provenance, index, rmsd, frame_rm
+         from .compact_pl import insert
+         count, role_stats["native_hits"] = insert(sink, catalog, build, index, groups, residues, frames,
+                                                    provenance, matched, rmsd, frame_rmsd)
++        if hasattr(sink, "pl_materialization_statistics"):
++            stats["materialization"] = sink.pl_materialization_statistics
+     else:
+         for part_no, winners in sorted(matched.items()):
+             part = build["parts"][part_no]
+diff --git a/vdm_core/pl_spatial.py b/vdm_core/pl_spatial.py
+index ac63da1..2c177ea 100644
+--- a/vdm_core/pl_spatial.py
++++ b/vdm_core/pl_spatial.py
+@@ -203,7 +203,7 @@ class SpatialPL:
+         begin, end = self.sidechain_offsets[oid:oid+2]
+         return aa, names, self.sidechain_xyz[int(begin):int(end)].reshape(-1, 3)
+ 
+-    def query(self, channel, signature, query, cutoff):
++    def query(self, channel, signature, query, cutoff, typed_tolerances=None):
+         """Yield all (observation index, frame, RMSD). No nearest-k cutoff."""
+         entry = self.manifest["entries"].get(channel + signature)
+         if entry is None:
+@@ -213,6 +213,18 @@ class SpatialPL:
+             raise ValueError("PL query does not match the source descriptor dimensionality")
+         if not np.isfinite(target).all() or not np.isfinite(cutoff) or cutoff < 0:
+             raise ValueError("PL queries require finite coordinates and nonnegative cutoffs")
++        if typed_tolerances is not None:
++            from .typed_geometry import conservative_rmsd, scale_bounds
++            if channel != "r":
++                raise ValueError("independent typed tolerances require the role channel")
++            if not hasattr(self, "typed_scale_bounds"):
++                self.typed_scale_bounds = {}
++            key = channel + signature
++            if key not in self.typed_scale_bounds:
++                start = entry["xyz_start"]
++                values = self.coordinates[start:start+entry["count"]*entry["width"]].reshape(-1, len(target), 3)
++                self.typed_scale_bounds[key] = scale_bounds(values)
++            cutoff = conservative_rmsd(target, typed_tolerances, self.typed_scale_bounds[key])
+         exact_radius = np.sqrt(len(target)) * cutoff
+         point = target.mean(axis=0) if self.centroid else target[0]
+         radius = (cutoff if self.centroid else exact_radius) + 1.e-8
+@@ -236,6 +248,10 @@ class SpatialPL:
+                 delta = (raw.astype(np.float64) - target).reshape(n, -1)
+                 distance = np.sqrt(np.einsum("ij,ij->i", delta, delta))
+                 self.counters["narrow_pairs"] += n
+-                for i in np.flatnonzero(distance <= exact_radius):
++                inside = distance <= exact_radius
++                if typed_tolerances is not None:
++                    from .typed_geometry import accepted
++                    inside &= accepted(raw, target, typed_tolerances)
++                for i in np.flatnonzero(inside):
+                     row = self.rows[entry["row_start"] + first + i]
+                     yield int(row["obs"]), int(row["frame"]), float(distance[i] / np.sqrt(len(target)))
+diff --git a/vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py b/vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py
+index 47a8744..51050ce 100644
+--- a/vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py
++++ b/vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py
+@@ -728,7 +728,8 @@ def process_structure_cg_first_polars(
+     if config.compiled_catalog is None or not getattr(config, "placement_bank_sink", None):
+         from .rvrsprot_gpu.combs import __search_cg_vdms_polars as search_cg_vdms_polars
+         extract = search_cg_vdms_polars.get_vdm_labels_coords_polars
+-    if getattr(config, "pl_catalog", None):
++    pl_enabled = bool(getattr(config, "pl_catalog", None)) and getattr(config, "source_channels", "all") != "combs"
++    if pl_enabled:
+         from .pl_catalog import query_catalog
+         pl_residues = residue_data
+         if goal_context is not None:
+@@ -744,11 +745,15 @@ def process_structure_cg_first_polars(
+             return query_catalog(config.pl_catalog, config.pl_query_groups, pl_residues, ligand, destination,
+                                  workers=workers, frame_rmsd=config.pl_frame_rmsd,
+                                  compiled_pl_catalog=getattr(config, "compiled_pl_catalog", None),
+-                                 structure_path=structure_path)
++                                 structure_path=structure_path,
++                                 source_channels=getattr(config, "source_channels", "all"),
++                                 typed_tolerances=getattr(config, "pl_typed_tolerances", None),
++                                 pl_backbone_gate=getattr(config, "pl_backbone_gate", "none"),
++                                 backbone_cache=getattr(config, "pl_backbone_cache", None))
+ 
+     with ExitStack() as queries:
+         pending = None
+-        if (goal_context is not None and getattr(config, "compiled_pl_catalog", None)
++        if (pl_enabled and goal_context is not None and getattr(config, "compiled_pl_catalog", None)
+                 and config.indexed_workers > 1):
+             from concurrent.futures import ThreadPoolExecutor
+             pool = queries.enter_context(ThreadPoolExecutor(max_workers=1))
+@@ -825,7 +830,7 @@ def process_structure_cg_first_polars(
+             if config.compiled_catalog is None:
+                 gc.collect()
+ 
+-    if getattr(config, "pl_catalog", None):
++    if pl_enabled:
+         pl_result = (pending.result()(config.placement_bank_sink) if pending is not None else
+                      probe(ligand_sel, config.placement_bank_sink, config.indexed_workers))
+         indexed_metrics["protein_ligand"] = pl_result
+@@ -914,6 +919,12 @@ def main(argv=None):
+     parser.add_argument("--goal_context", help="Parent-bound atomic goals and full conformer catalog references")
+     parser.add_argument("--pl_frame_rmsd", type=float, default=0.50,
+                         help="Maximum virtual contact-frame point RMSD in Angstroms")
++    parser.add_argument("--source_channels", choices=["all", "combs", "combs_exact"], default="all",
++                        help="Controlled source ablation; all preserves the original candidate domain")
++    parser.add_argument("--pl_typed_tolerances", type=str, default=None,
++                        help="Experimental JSON position_A, axis_deg, plane_deg tolerances; absent uses legacy RMSD")
++    parser.add_argument("--pl_backbone_gate", choices=["none", "phi_psi", "phi_psi_ss"], default="none",
++                        help="Experimental native-source backbone conditioning; missing measurements pass and are counted")
+     parser.add_argument("--indexed_backbone_gate", choices=["legacy", "query_any", "exact"], default="exact",
+                         help="exact uses query phi/psi and source X10; legacy/query_any are diagnostic domains")
+     args = parser.parse_args(argv)
+@@ -954,6 +965,12 @@ def main(argv=None):
+     config.pl_catalog, config.pl_query_groups = args.pl_catalog, args.pl_query_groups
+     config.compiled_pl_catalog = args.compiled_pl_catalog
+     config.pl_frame_rmsd = args.pl_frame_rmsd
++    config.source_channels = args.source_channels
++    from .typed_geometry import validate_tolerances
++    import json
++    config.pl_typed_tolerances = validate_tolerances(json.loads(args.pl_typed_tolerances)) if args.pl_typed_tolerances else None
++    config.pl_backbone_gate = args.pl_backbone_gate
++    config.pl_backbone_cache = str(Path(args.output_dir) / "pl_backbone_cache")
+     config.goal_context_path = args.goal_context
+     if config.defer_clashes:
+         logger.info("Deferring ligand and template clash checks to combination assembly")
+diff --git a/vdm_core/typed_geometry.py b/vdm_core/typed_geometry.py
+new file mode 100644
+index 0000000..c76ec0d
+--- /dev/null
++++ b/vdm_core/typed_geometry.py
+@@ -0,0 +1,125 @@
++"""Independent physical tolerances for the existing typed contact frames.
++
++Chemical compatibility remains exact equality of the published role signature.
++These tests constrain transfer error, not donor--acceptor interaction distances.
++The legacy virtual-point RMSD path is unchanged unless a policy is supplied.
++"""
++from __future__ import annotations
++
++import math
++import numpy as np
++
++
++def validate_tolerances(value):
++    if value is None:
++        return None
++    if not isinstance(value, dict) or set(value) - {"position_A", "axis_deg", "plane_deg"}:
++        raise ValueError("typed tolerances require position_A and optional axis_deg/plane_deg")
++    result = {"position_A": value.get("position_A"),
++              "axis_deg": value.get("axis_deg"), "plane_deg": value.get("plane_deg")}
++    for key, limit in (("position_A", math.inf), ("axis_deg", 180.), ("plane_deg", 90.)):
++        item = result[key]
++        if item is None and key != "position_A":
++            continue
++        if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item) or not 0 <= item <= limit:
++            raise ValueError("invalid typed tolerance " + key)
++        result[key] = float(item)
++    return result
++
++
++def metrics(source, target):
++    """Vectorized center, directed axis and unsigned plane-normal errors.
++
++    ``target`` may be one frame or one frame per source. Planes are unoriented:
++    both signs describe the same physical plane. An axis-only frame deliberately
++    imposes no rotation about its axis. Undefined/degenerate angles are NaN.
++    """
++    source, target = np.asarray(source, dtype=float), np.asarray(target, dtype=float)
++    if source.ndim != 3 or source.shape[1] not in (1, 2, 3) or source.shape[-1] != 3:
++        raise ValueError("typed frames need one, two or three 3D points")
++    if target.shape != source.shape and target.shape != source.shape[1:]:
++        raise ValueError("typed frame shape mismatch")
++    if target.ndim == 2:
++        target = np.broadcast_to(target, source.shape)
++    position = np.linalg.norm(source[:, 0] - target[:, 0], axis=-1)
++    axis = np.full(len(source), np.nan)
++    plane = np.full(len(source), np.nan)
++    if source.shape[1] >= 2:
++        a, b = source[:, 1] - source[:, 0], target[:, 1] - target[:, 0]
++        norms = np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1)
++        valid = norms > 1.e-12
++        # atan2 is exact at an identical non-axis-aligned frame; acos of a
++        # rounded normalized dot product can spuriously reject a zero tolerance.
++        axis = np.where(valid, np.degrees(np.arctan2(np.linalg.norm(np.cross(a,b),axis=1),
++                        np.einsum("ij,ij->i",a,b))), np.nan)
++        if source.shape[1] == 3:
++            a = np.cross(a, source[:, 2] - source[:, 0])
++            b = np.cross(b, target[:, 2] - target[:, 0])
++            norms = np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1)
++            valid = norms > 1.e-12
++            plane = np.where(valid, np.degrees(np.arctan2(np.linalg.norm(np.cross(a,b),axis=1),
++                             np.abs(np.einsum("ij,ij->i",a,b)))), np.nan)
++    return {"position_A": position, "axis_deg": axis, "plane_deg": plane}
++
++
++def accepted(source, target, tolerances, *, return_metrics=False):
++    source = np.asarray(source)
++    values = metrics(source, target)
++    mask = np.isfinite(values["position_A"]) & (values["position_A"] <= tolerances["position_A"])
++    if source.shape[1] >= 2:
++        mask &= np.isfinite(values["axis_deg"])
++        if tolerances["axis_deg"] is not None:
++            mask &= values["axis_deg"] <= tolerances["axis_deg"]
++    if source.shape[1] == 3:
++        mask &= np.isfinite(values["plane_deg"])
++        if tolerances["plane_deg"] is not None:
++            mask &= values["plane_deg"] <= tolerances["plane_deg"]
++    return (mask, values) if return_metrics else mask
++
++
++def scale_bounds(source):
++    """Measured source lengths avoid assuming float32 virtual points are exact."""
++    result = []
++    for i in range(1, source.shape[1]):
++        norms = np.linalg.norm(source[:, i].astype(float) - source[:, 0].astype(float), axis=1)
++        result.append((float(norms.min()), float(norms.max())))
++    return result
++
++
++def conservative_rmsd(targets, tolerances, source_bounds):
++    """A proven outer radius for the old centroid grid and Euclidean kernel.
++
++    If center error <= e and axis angle <= a, the axis-point displacement is
++    bounded by e + |r-s| + 2 min(r,s) sin(a/2). The in-plane point is bounded
++    by e + r+s, since its sign is physically arbitrary. The RMS of these
++    point bounds encloses every accepted frame; the old centroid inequality
++    therefore remains valid. Bounds use measured source lengths, not an
++    assumed unit length. The plane tolerance refines only the exact test.
++    """
++    targets = np.asarray(targets, dtype=float)
++    if targets.ndim == 2:
++        targets = targets[None]
++    e = tolerances["position_A"]
++    squares = e * e
++    if targets.shape[1] >= 2:
++        lengths = np.linalg.norm(targets[:, 1] - targets[:, 0], axis=1)
++        qmin, qmax = float(lengths.min()), float(lengths.max())
++        smin, smax = source_bounds[0]
++        angle = 180. if tolerances["axis_deg"] is None else tolerances["axis_deg"]
++        displacement = max(abs(smax-qmin), abs(qmax-smin)) + 2*min(smax, qmax)*math.sin(math.radians(angle)/2)
++        squares += (e + displacement) ** 2
++    if targets.shape[1] == 3:
++        qmax = float(np.linalg.norm(targets[:, 2] - targets[:, 0], axis=1).max())
++        squares += (e + source_bounds[1][1] + qmax) ** 2
++    return float(np.nextafter(math.sqrt(squares / targets.shape[1]), math.inf))
++
++
++def descriptor_evidence(definition):
++    policy = definition.get("matching_tolerances")
++    evidence = {}
++    if policy is not None:
++        evidence.update(chemical_compatibility={"predicate": "exact_role_signature", "passed": True},
++                        typed_tolerances=policy, max_frame_rmsd_A=None,
++                        distance_metric="virtual_frame_point_RMSD_diagnostic_only",
++                        matching_predicate="center_distance_and_directed_axis_and_unsigned_plane_normal")
++    return evidence
+diff --git a/verification/verify_typed_geometry.py b/verification/verify_typed_geometry.py
+new file mode 100644
+index 0000000..f81953f
+--- /dev/null
++++ b/verification/verify_typed_geometry.py
+@@ -0,0 +1,206 @@
++"""Independent semantic and exhaustive-search tests for typed tolerances.
++
++Run from this Designer checkout with ``PYTHONPATH=. python verification/verify_typed_geometry.py``.
++The randomized oracle checks every source frame; it never uses the spatial index.
++"""
++from collections import defaultdict
++import io
++import json
++import math
++from pathlib import Path
++import tempfile
++import unittest
++from unittest.mock import patch
++from types import SimpleNamespace
++
++import numpy as np
++from scipy.spatial.transform import Rotation
++
++from vdm_core.typed_geometry import (accepted, conservative_rmsd, metrics,
++                                     scale_bounds, validate_tolerances)
++from vdm_core.pl_spatial import SpatialPL, cell_code
++from vdm_core.pl_backbone import BackboneFilter, _key, measure_structure, dssp_command, dssp_version, _dssp_cif_input
++
++
++def oracle(source, query, policy):
++    def angle(a, b, unsigned=False):
++        denominator = math.sqrt(float(a@a)*float(b@b))
++        if denominator < 1.e-12:
++            return None
++        numerator = math.sqrt(float(np.cross(a,b)@np.cross(a,b)))
++        dot = abs(float(a@b)) if unsigned else float(a@b)
++        return math.degrees(math.atan2(numerator,dot))
++    if np.linalg.norm(source[0]-query[0]) > policy["position_A"]:
++        return False
++    if len(source) > 1:
++        a, b = source[1]-source[0], query[1]-query[0]
++        error = angle(a, b)
++        if error is None or (policy["axis_deg"] is not None and error > policy["axis_deg"]):
++            return False
++    if len(source) > 2:
++        error = angle(np.cross(a, source[2]-source[0]), np.cross(b, query[2]-query[0]), True)
++        if error is None or (policy["plane_deg"] is not None and error > policy["plane_deg"]):
++            return False
++    return True
++
++
++def make_index(values, centroid=True):
++    index = SpatialPL.__new__(SpatialPL)
++    index.centroid, index.cell_size = centroid, .5 if centroid else 2.
++    codes = cell_code(np.floor((values.mean(axis=1,dtype=np.float64) if centroid else values[:, 0])/index.cell_size))
++    order = np.argsort(codes, kind="stable")
++    values, codes = values[order], codes[order]
++    starts = np.r_[0, np.flatnonzero(np.diff(codes))+1]
++    index.cells = np.column_stack((codes[starts], starts, np.r_[starts[1:], len(codes)]))
++    index.coordinates = values.reshape(-1)
++    index.rows = np.empty(len(values), dtype=[("obs", "i8"), ("frame", "i8")])
++    index.rows["obs"], index.rows["frame"] = order, 0
++    index.manifest = {"entries": {"rtest": {"width": values.shape[1]*3, "count": len(values),
++        "xyz_start": 0, "row_start": 0, "cell_start": 0, "cell_count": len(starts)}}}
++    index.counters = defaultdict(int)
++    return index
++
++
++class TypedGeometryTests(unittest.TestCase):
++    def test_zero_tolerance_is_reflexive_for_non_aligned_float32_frames(self):
++        rng=np.random.default_rng(904)
++        centers=rng.uniform(-20,20,(1000,3))
++        rotations=Rotation.random(1000,random_state=rng).as_matrix()
++        values=np.stack([centers,centers+rotations[:,:,0],centers+rotations[:,:,1]],axis=1).astype(np.float32)
++        policy=validate_tolerances({"position_A":0.,"axis_deg":0.,"plane_deg":0.})
++        self.assertTrue(accepted(values,values,policy).all())
++        for result in metrics(values,values).values():
++            np.testing.assert_array_equal(result,np.zeros(len(values)))
++
++    def test_independent_axes_and_plane_symmetry(self):
++        query = np.array([[0.,0,0],[1,0,0],[0,1,0]])
++        flip = query.copy(); flip[2] *= -1
++        policy = validate_tolerances({"position_A": 0., "axis_deg": 0., "plane_deg": 0.})
++        self.assertTrue(accepted(flip[None], query, policy)[0])
++        self.assertGreater(np.sqrt(np.mean(np.sum((flip-query)**2, axis=1))), .5)
++        reverse = query.copy(); reverse[1] *= -1
++        self.assertFalse(accepted(reverse[None], query, policy)[0])
++        rotation = Rotation.from_rotvec([math.pi/3, 0, 0]).as_matrix()
++        turned = query @ rotation.T
++        self.assertFalse(accepted(turned[None], query, validate_tolerances({"position_A": 0., "plane_deg": 30.}))[0])
++        self.assertTrue(accepted(turned[:2][None], query[:2], validate_tolerances({"position_A": 0., "plane_deg": 0.}))[0])
++
++    def test_dense_oracle_and_grid_recall(self):
++        rng = np.random.default_rng(71)
++        total = 0
++        for width in (1,2,3):
++            centers = rng.uniform(-2, 2, (800, 3))
++            rotation = Rotation.random(len(centers), random_state=rng).as_matrix()
++            source = np.stack([centers]+[centers+rotation[:,:,i] for i in range(width-1)], axis=1).astype(np.float32)
++            # Shared large offsets exercise float32 frame-length differences.
++            source += np.array([30.125,-20.75,11.5], dtype=np.float32)
++            queries = source[rng.choice(len(source), 8, replace=False)].astype(float)
++            policies = [validate_tolerances(p) for p in (
++                {"position_A": .5, "axis_deg": 25., "plane_deg": 20.},
++                {"position_A": 1., "axis_deg": 65., "plane_deg": 70.},
++                {"position_A": .25}, {"position_A": 0.})]
++            for policy in policies:
++                bound = conservative_rmsd(queries, policy, scale_bounds(source))
++                for centroid in (False, True):
++                    index = make_index(source, centroid)
++                    for query in queries:
++                        dense = {i for i, frame in enumerate(source) if oracle(frame.astype(float), query, policy)}
++                        vectorized = set(np.flatnonzero(accepted(source, query, policy)))
++                        self.assertEqual(dense, vectorized)
++                        result = {row[0] for row in index.query("r", "test", query, .5, typed_tolerances=policy)}
++                        self.assertEqual(dense, result)
++                        if dense:
++                            distances = np.sqrt(np.mean(np.sum((source[list(dense)].astype(float)-query)**2, axis=-1), axis=-1))
++                            self.assertTrue(np.all(distances <= bound))
++                        total += len(source)
++        self.assertEqual(total, 153600)
++
++    def test_invalid_and_degenerate_inputs(self):
++        for policy in ({}, {"position_A": float("nan")}, {"position_A": -1},
++                       {"position_A": .5,"plane_deg": 91}, {"position_A": .5,"foo": 1}):
++            with self.assertRaises(ValueError):
++                validate_tolerances(policy)
++        frame = np.zeros((1,3,3))
++        self.assertFalse(accepted(frame, frame[0], validate_tolerances({"position_A": .5}))[0])
++
++
++class BackboneTests(unittest.TestCase):
++    def test_mmcif_label_chain_and_first_model_identity(self):
++        from Bio.PDB import Structure, Model, Chain, Residue, Atom, MMCIFIO
++        from Bio.PDB.MMCIF2Dict import MMCIF2Dict
++        structure = Structure.Structure("identity")
++        model = Model.Model(0, serial_num=7)
++        structure.add(model)
++        chain = Chain.Chain("Z")
++        model.add(chain)
++        residue = Residue.Residue((" ", 101, "B"), "ALA", "")
++        chain.add(residue)
++        for i, (name, xyz) in enumerate(zip(("N","CA","C"), ((0,0,0),(1.4,0,0),(2,1.2,0)))):
++            residue.add(Atom.Atom(name, np.asarray(xyz,dtype=float), 10., 1., " ", name, i+1, element=name[0]))
++        ligand_chain = Chain.Chain("Q"); model.add(ligand_chain)
++        ligand = Residue.Residue(("H_ZZZ", 1, " "), "ZZZ", ""); ligand_chain.add(ligand)
++        ligand.add(Atom.Atom("C1", np.asarray([3.12345,0,0]), 10., 1., " ", "C1", 4, element="C"))
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory)/"identity.cif"
++            writer = MMCIFIO(); writer.set_structure(structure); writer.save(str(path))
++            # MMCIFIO assigns label chain A and preserves author chain Z.
++            measured = measure_structure(path)
++            self.assertEqual(measured["first_model"], "7")
++            self.assertIn(_key("7","A",101,"B"), measured["records"])
++            self.assertNotIn(_key("7","Z",101,"B"), measured["records"])
++            original = MMCIF2Dict(str(path))
++            projected = MMCIF2Dict(io.StringIO(_dssp_cif_input(original)))
++            keep = [i for i, name in enumerate(original["_atom_site.label_comp_id"]) if name == "ALA"]
++            for key, values in original.items():
++                if key.startswith("_atom_site."):
++                    self.assertEqual(projected[key], [values[i] for i in keep])
++            gate = BackboneFilter("phi_psi", path, [{"chain":"A", "resnum":101}])
++            self.assertEqual(gate._target_record(gate.residues[0])["component"], "ALA")
++            self.assertEqual(gate._target_record({"chain":"Z", "resnum":101}), {})
++            self.assertEqual(gate.counts["target_identity_unknown"], 1)
++
++    def test_dssp_version_specific_cli(self):
++        for version, expected in (("3.1.2", ["mkdssp", "input.cif"]),
++                                  ("4.5.8", ["mkdssp", "--output-format=mmcif", "input.cif"])):
++            dssp_version.cache_clear()
++            with patch("vdm_core.pl_backbone.subprocess.run", return_value=SimpleNamespace(
++                    returncode=0,stdout="mkdssp version "+version,stderr="")):
++                self.assertEqual(dssp_command("mkdssp","input.cif"),expected)
++        dssp_version.cache_clear()
++
++    def test_unknown_is_counted_and_known_circular_angles_are_used(self):
++        gate = BackboneFilter.__new__(BackboneFilter)
++        gate.mode, gate.tolerance = "phi_psi_ss", 35.
++        gate.residues = [{"chain":"A", "resnum":5}]
++        from collections import Counter
++        gate.counts = Counter()
++        gate.target = {"records": {_key("1","A",5): {"phi":179., "psi":-40., "sse":"H"}}}
++        source = {"path":"unused", "sha256":"x", "protein": {"label_asym_id":"B","auth_seq_id":9}}
++        gate._load = lambda *args: {"records": {_key("1","B",9): {"phi":-179.,"psi":-42.,"sse":None}}}
++        self.assertTrue(gate.accepts(source,0))
++        self.assertEqual(gate.report()["unknown_retained_hits"],1)
++        gate._load = lambda *args: {"records": {_key("1","B",9): {"phi":-100.,"psi":-42.,"sse":"H"}}}
++        self.assertFalse(gate.accepts(source,0))
++
++    def test_chain_break_and_source_digest(self):
++        lines = []
++        xyz = [((0,0,0),(1.4,0,0),(2,1.2,0)), ((3.1,1.4,0),(3.7,2.6,.1),(5.1,2.5,.3)),
++               ((20,1,0),(21.4,1,0),(22,2.2,0))]
++        serial = 1
++        for number, atoms in enumerate(xyz,1):
++            for name, point in zip(("N","CA","C"),atoms):
++                x,y,z=point
++                lines.append(f"ATOM  {serial:5d} {name:^4s} ALA A{number:4d}    {x:8.3f}{y:8.3f}{z:8.3f}{1:6.2f}{10:6.2f}          {name[0]:>2s}")
++                serial += 1
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory)/"parent.pdb"; path.write_text("\n".join(lines)+"\nEND\n")
++            measured = measure_structure(path)
++            self.assertIsNotNone(measured["records"][_key("1","A",2)]["phi"])
++            self.assertIsNone(measured["records"][_key("1","A",2)]["psi"])
++            self.assertIsNone(measured["records"][_key("1","A",3)]["phi"])
++            with self.assertRaises(ValueError):
++                measure_structure(path,expected_sha256="changed")
++
++
++if __name__ == "__main__":
++    unittest.main()

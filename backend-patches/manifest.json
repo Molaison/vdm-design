@@ -1,0 +1,91 @@
+{
+  "schema": "vdm_design.backend_patch.v1",
+  "base_commit": "a5408891cc6f0b9327d313adcc45400b68b76821",
+  "patch": "a540889-scientific-refinement.patch",
+  "patch_sha256": "d90178371803bc4389034828fab4b227cbbf9922df85e04397be3bb70bcd28fa",
+  "retrieved_base_source_files": 13,
+  "base_source_sha256": {
+    "vdm_core/batch_pl.py": "5f2a517456a715476acba6cd117a308cd8ea962679cd87844f747b7312801523",
+    "vdm_core/compact_pl.py": "b920e386e0a0fa9832234d066895482df82bf34538b8dc650a5ceb6f3349d3f7",
+    "vdm_core/compiled_catalog.py": "533c489cbae907f81ff48842192caf94a18f94cb735f99683ae9badcd65ccb4e",
+    "vdm_core/descriptor.cpp": "865d9c0cc1bb6f86f4c64889a991f018556530505519102cc7b7737fff3cec88",
+    "vdm_core/exact_radius.py": "a8f4365f114fe156f879e33bb122972357b5394d79f3d0ebec741149b9327239",
+    "vdm_core/fast_vdm_loader_polars.py": "1354c433c454f95250fdd9284853bfb729c16740345460b4a572faedee6aef83",
+    "vdm_core/goal_domains.py": "984a0ef8e82c36062aaaa1248b596f4ae232c049d57c8e07c45ea99e4d671038",
+    "vdm_core/indexed_cg.py": "af058b3f205e8cba7f4973a193d8c3e0df16528c702ea864c144ef03d0b55189",
+    "vdm_core/pl_catalog.py": "f01a3fa05030feb9840f8a91cf4cbf2f1f7d20fa513e8be282850ed865055fdb",
+    "vdm_core/pl_geometry.py": "ed94b52929ea0a0f34e4575bd2514c14459900bb77099c5776c72144fa33ce2b",
+    "vdm_core/pl_spatial.py": "c80ec2926570f6a977f4f1aa66cd2b6dc5f07e0f788e50184cf950879706d413",
+    "vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py": "eede8315769ce93314f1dcc1c512816c361632c4f8486892f9a522926bb92ad9",
+    "vdm_core/sampler_config.py": "e62ca70fcbbfd57779f497d36acde6d376509aed1e2a8f70371ed58e86c6ebeb"
+  },
+  "files": [
+    {
+      "path": "tests/test_compact_noop.py",
+      "base_sha256": null,
+      "result_sha256": "ce94d3f7639f1b6d8634e24e8e6681ffcc96b2cbc231f8ac5aafe7078a52aa99",
+      "change": "add"
+    },
+    {
+      "path": "tests/test_typed_batch.py",
+      "base_sha256": null,
+      "result_sha256": "4d843c6abf161537580068e2ed5389e9abcb9c08474f78ea61289845ac796176",
+      "change": "add"
+    },
+    {
+      "path": "vdm_core/batch_pl.py",
+      "base_sha256": "5f2a517456a715476acba6cd117a308cd8ea962679cd87844f747b7312801523",
+      "result_sha256": "5fa9d882d1211cfc677cf3df8224f36604cfd314f8c1b1721c95a328f35b7b66",
+      "change": "modify"
+    },
+    {
+      "path": "vdm_core/compact_pl.py",
+      "base_sha256": "b920e386e0a0fa9832234d066895482df82bf34538b8dc650a5ceb6f3349d3f7",
+      "result_sha256": "92754a3cef5fc35d49ef0e193597898b5f56a96e8f3bdd7ea3445a900db12b06",
+      "change": "modify"
+    },
+    {
+      "path": "vdm_core/pl_backbone.py",
+      "base_sha256": null,
+      "result_sha256": "514f15bc68d880d8c59723f7bb13ca5e0a71cec4214c19cef157333eeefba15c",
+      "change": "add"
+    },
+    {
+      "path": "vdm_core/pl_catalog.py",
+      "base_sha256": "f01a3fa05030feb9840f8a91cf4cbf2f1f7d20fa513e8be282850ed865055fdb",
+      "result_sha256": "c944056fbef82723ede7385cf9f61b363d798765b4f4e02759f53637187d0749",
+      "change": "modify"
+    },
+    {
+      "path": "vdm_core/pl_spatial.py",
+      "base_sha256": "c80ec2926570f6a977f4f1aa66cd2b6dc5f07e0f788e50184cf950879706d413",
+      "result_sha256": "f4dac50b432e7ff04cdd336ba869e335201ceffa7eaf22e127f037ac6192e84f",
+      "change": "modify"
+    },
+    {
+      "path": "vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py",
+      "base_sha256": "eede8315769ce93314f1dcc1c512816c361632c4f8486892f9a522926bb92ad9",
+      "result_sha256": "4bf174504e1b12ec3447d097930999cd965c1a2161141614aa67188d8912a23f",
+      "change": "modify"
+    },
+    {
+      "path": "vdm_core/typed_geometry.py",
+      "base_sha256": null,
+      "result_sha256": "9b7d3b166bbaeedf2cdaa41361816dde8e045942cb0f07eff6775eaa2269b31e",
+      "change": "add"
+    },
+    {
+      "path": "verification/verify_typed_geometry.py",
+      "base_sha256": null,
+      "result_sha256": "0c1735ce9d1d17aec6e277c66183c339a52feca407e3207a90e0153aa69543bf",
+      "change": "add"
+    }
+  ],
+  "checks": {
+    "diff_whitespace": "passed",
+    "reverse_apply_on_result": "passed",
+    "forward_apply_on_retrieved_base_subset": "passed",
+    "result_files_match_working_sources": "passed"
+  },
+  "scope": "Retrieved clean a540889 source subset, not a complete Designer checkout. New tests/verification path absence in the full upstream tree is unverified; run git apply --check on the real isolated backend before applying. Full native asset and Astrolabe acceptance remain pending."
+}

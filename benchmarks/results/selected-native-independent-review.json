@@ -1,0 +1,34 @@
+{
+  "calibration_sha256": "e6ead00870f474400d0891a85c57454221f22012c5270b28e8cb2089b4cb21ac",
+  "selection_sha256": "c41f2fd4884967a8ccf879d52b4165ade3a5ba9a3d61b5c9bdd4c5680f0909f1",
+  "source_file_count": 15,
+  "measured_aliases": 24,
+  "measured_observations": 22,
+  "measured_pdb_ids": 14,
+  "selected_edit_instances": 14,
+  "typed_aliases_reconstructed": 23,
+  "grid_memberships_verified": 1472,
+  "native_dihedral_measurements_verified": 96,
+  "max_phi_psi_error_deg": 2.842170943040401e-14,
+  "max_geometry_error_A_or_deg": 1.2079226507921703e-13,
+  "summary_checked": {
+    "aliases": 25,
+    "measured": 24,
+    "typed_measured": 23,
+    "native_files_sha_verified": 15,
+    "source_snapshot_mismatch": 1,
+    "phi_psi": {
+      "retain": 10,
+      "reject": 14
+    },
+    "phi_psi_ss": {
+      "retain": 10,
+      "reject": 14
+    },
+    "max_typed_rmsd_reconstruction_error_A": 2.1994867375196847e-05,
+    "seconds": 100.62493065499984,
+    "source_ss_unknown_aliases": 1,
+    "target_ss_unknown_aliases": 0
+  },
+  "note": "Independent NumPy dihedral and local-frame reconstruction and scalar acos geometry; no science module imports. Selected finite angle errors are away from zero. DSSP values themselves require independent runtime output."
+}

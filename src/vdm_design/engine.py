@@ -215,9 +215,35 @@ class DesignEngine:
                  output_dir, asset_root=None, require_index=False, multi_site=True,
                  binder_chain=None, ligand_chain=None, scan_workers=None,
                  compiled_catalog=None, pl_catalog=None, pl_query_groups=None,
-                 indexed_backbone_gate="exact", goal_context=None, compiled_pl_catalog=None):
+                 indexed_backbone_gate="exact", goal_context=None, compiled_pl_catalog=None,
+                 rotamer_policy="random", source_channels="all", pl_backbone_gate="none",
+                 typed_tolerances=None):
         if type(multi_site) is not bool:
             raise ValueError("vdm_ligand.multi_site must be a boolean.")
+        if rotamer_policy not in {"random", "representatives_first"}:
+            raise ValueError("rotamer_policy must be random or representatives_first")
+        if source_channels not in {"all", "combs", "combs_exact"}:
+            raise ValueError("source_channels must be all, combs or combs_exact")
+        if pl_backbone_gate not in {"none", "phi_psi", "phi_psi_ss"}:
+            raise ValueError("pl_backbone_gate must be none, phi_psi or phi_psi_ss")
+        if typed_tolerances is not None:
+            limits = {"position_A": float("inf"), "axis_deg": 180., "plane_deg": 90.}
+            if (not isinstance(typed_tolerances, dict) or "position_A" not in typed_tolerances
+                    or set(typed_tolerances) - limits.keys()):
+                raise ValueError("typed_tolerances requires position_A and optional axis_deg/plane_deg")
+            typed_tolerances = {name: typed_tolerances.get(name) for name in limits}
+            for name, limit in limits.items():
+                value = typed_tolerances[name]
+                if value is None and name != "position_A":
+                    continue
+                if (type(value) not in (int, float) or not math.isfinite(value)
+                        or not 0 <= value <= limit):
+                    raise ValueError(f"Invalid typed_tolerances.{name}")
+                typed_tolerances[name] = float(value)
+        self.rotamer_policy = rotamer_policy
+        self.source_channels = source_channels
+        self.pl_backbone_gate = pl_backbone_gate
+        self.typed_tolerances = typed_tolerances
         self.python_bin = Path(python_bin).expanduser().absolute()
         if not self.python_bin.is_file():
             raise ValueError("vdm_ligand python_bin must identify the Designer interpreter")
@@ -332,6 +358,12 @@ class DesignEngine:
         goals = live["context"] if live else self.library_references.get("goal_context")
         groups = live["groups"]["path"] if live else self.pl_query_groups
         bank_args = ["--indexed_backbone_gate", self.indexed_backbone_gate]
+        if self.source_channels != "all":
+            bank_args += ["--source_channels", self.source_channels]
+        if self.pl_backbone_gate != "none":
+            bank_args += ["--pl_backbone_gate", self.pl_backbone_gate]
+        if self.typed_tolerances is not None:
+            bank_args += ["--pl_typed_tolerances", json.dumps(self.typed_tolerances, allow_nan=False)]
         if self.compiled_catalog is not None:
             bank_args += ["--compiled_catalog", str(self.compiled_catalog)]
         if self.pl_catalog is not None:
@@ -489,7 +521,8 @@ class DesignEngine:
 
             def view(bank):
                 if bank.path not in views:
-                    sampler = WeightedSites(bank, features["positions"].keys(), features["excluded_aas"])
+                    sampler = WeightedSites(bank, features["positions"].keys(), features["excluded_aas"],
+                                            rotamer_policy=self.rotamer_policy)
                     resources.callback(sampler.close)
                     kernel = CompatibleSites(sampler, pool, features["ligand_chain"], sequence)
                     resources.callback(kernel.close)
@@ -560,6 +593,7 @@ class DesignEngine:
                     "sampling_draws": 1, "requested_edit_count": edit_count,
                     "constraint_search": dict(compatible.stats),
                     "repair_witness": compatible.goal_evidence,
+                    "rotamer_policy": self.rotamer_policy,
                     "placements_in_pool": sampler.count, "clash_radius_scale": CLASH_SCALE,
                     "displaced_old_sidechain_contacts": [[a+1, b+1] for a,b in displaced],
                 }
@@ -634,13 +668,20 @@ class DesignEngine:
         return pool, restored
 
     def _state_identity(self, binding):
+        options = {}
+        for name, default in (("rotamer_policy", "random"), ("source_channels", "all"),
+                              ("pl_backbone_gate", "none"), ("typed_tolerances", None)):
+            value = getattr(self, name)
+            if value != default:
+                options[name] = value
         return {"binding": binding, "database": str(self.database_path), "groups": self.groups,
                 "designer": str(self.repo_path), "multi_site": self.multi_site,
                 **({"sampling_policy": "compositional-partitions-v1"} if self.multi_site else {}),
                 "binder_chain": self.binder_chain, "ligand_chain": self.ligand_chain,
                 "library_references": self.library_references,
                 **({"backend_source_sha256": self.backend_source_sha256} if self.index else {}),
-                "indexed_backbone_gate": self.indexed_backbone_gate}
+                "indexed_backbone_gate": self.indexed_backbone_gate,
+                **({"experimental_options": options} if options else {})}
 
     def snapshot_state(self, *, binding):
         active = self._restored_binding if self._restored_binding is not None else self._standalone_run
@@ -679,7 +720,8 @@ class DesignEngine:
 
     @classmethod
     def open(cls, *, asset_root, cg_atommap, python_bin, output_dir, library_version=None,
-             scan_workers=None, binder_chain=None, ligand_chain=None):
+             scan_workers=None, binder_chain=None, ligand_chain=None, rotamer_policy="random",
+             source_channels="all", pl_backbone_gate="none", typed_tolerances=None):
         """Open the indexed installation; library_version pins its manifest SHA-256."""
         index, ref = load_index(asset_root, cg_atommap)
         if library_version is not None and ref["sha256"] != library_version:
@@ -687,7 +729,9 @@ class DesignEngine:
         return cls(asset_root=asset_root, require_index=True, database_path=index["database_path"],
                    repo_path=index["repo_path"], cg_atommap=cg_atommap, python_bin=python_bin,
                    output_dir=output_dir, scan_workers=scan_workers, multi_site=True,
-                   binder_chain=binder_chain, ligand_chain=ligand_chain)
+                   binder_chain=binder_chain, ligand_chain=ligand_chain, rotamer_policy=rotamer_policy,
+                   source_channels=source_channels, pl_backbone_gate=pl_backbone_gate,
+                   typed_tolerances=typed_tolerances)
 
     def __enter__(self):
         return self

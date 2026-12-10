@@ -1,0 +1,864 @@
+{
+  "schema": "vdm_design.selected_source_support.v1",
+  "scope": "Original full-1 selected PL placements only. No inference about the unsampled candidate domain.",
+  "selected_aliases": 25,
+  "unique_observations": 23,
+  "distinct_structure_support": 15,
+  "distinct_assembly_support": 16,
+  "source_residue_ligand_pairs": 17,
+  "independent_source_support": null,
+  "counts": {
+    "typed_contact_frame": 24,
+    "contact:packing_proximity": 55,
+    "exact_radius2": 1
+  },
+  "rows": [
+    {
+      "position": 11,
+      "aa": "K",
+      "stratum": {
+        "case": "zbv",
+        "channel": "exact_radius2",
+        "chemical_signature": "95d35de48167b4466c81ee36df0be8aa27bd2b657ebea5b25a16d74b6ddf9ed0",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "1ha7"
+      ]
+    },
+    {
+      "position": 11,
+      "aa": "K",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+        "backbone_condition": "none"
+      },
+      "input_rows": 2,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 2,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "1ha7"
+      ]
+    },
+    {
+      "position": 11,
+      "aa": "K",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "c04cd1c9d01ab5e33dc7c42cc2a967ce15f0d4341c9b708e1c38f701153ca1cd",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "1ha7"
+      ]
+    },
+    {
+      "position": 11,
+      "aa": "K",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "c85e53a1c27aa2681f7c2bb3be948d3b5a8e36e345f30fe75f221964442f86c2",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "1ha7"
+      ]
+    },
+    {
+      "position": 16,
+      "aa": "R",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "57e3f4d8e36917e63a0ba3ddeabb955f5a7d4080e337d694854fcda6121212c6",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "32rd"
+      ]
+    },
+    {
+      "position": 82,
+      "aa": "K",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "7783b9329d16ee11ed318ba6728cb396ea7577769eb3c660c87acfce796d6f60",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "4ntk"
+      ]
+    },
+    {
+      "position": 86,
+      "aa": "K",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "7783b9329d16ee11ed318ba6728cb396ea7577769eb3c660c87acfce796d6f60",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "6b6g"
+      ]
+    },
+    {
+      "position": 88,
+      "aa": "M",
+      "stratum": {
+        "case": "gpcr",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "270d97547e60a2018206b0cd299caedc8fb1c20e0f7bdc07308dc2a116265e14",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "4y2h"
+      ]
+    },
+    {
+      "position": 89,
+      "aa": "K",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "d523f3441dfe4f9ac93268ef626cd9aeaf0d3bdc52cba35702f0c16b29552506",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "7mer"
+      ]
+    },
+    {
+      "position": 134,
+      "aa": "E",
+      "stratum": {
+        "case": "gpcr",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "270d97547e60a2018206b0cd299caedc8fb1c20e0f7bdc07308dc2a116265e14",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "8bog"
+      ]
+    },
+    {
+      "position": 178,
+      "aa": "T",
+      "stratum": {
+        "case": "gpcr",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "5v2c"
+      ]
+    },
+    {
+      "position": 181,
+      "aa": "I",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+        "backbone_condition": "none"
+      },
+      "input_rows": 2,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 2,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "4hoe"
+      ]
+    },
+    {
+      "position": 182,
+      "aa": "I",
+      "stratum": {
+        "case": "gpcr",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "6437f0271d879a284c838f803243829e9dc6e74ea4a749e632e42a85fa19c1d6",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "6c7i"
+      ]
+    },
+    {
+      "position": 184,
+      "aa": "D",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "378b97b63d7cb2e77a0a5378b918bc5d296b80c8eb94758724f82f75e916a360",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "8q4q"
+      ]
+    },
+    {
+      "position": 200,
+      "aa": "W",
+      "stratum": {
+        "case": "zbv",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "dd5974ea1794bc926cde9e5a3002c857895508c5f122e6b8ce4cb24e550fb1bc",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "1le6"
+      ]
+    },
+    {
+      "position": 268,
+      "aa": "F",
+      "stratum": {
+        "case": "gpcr",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "6dhf"
+      ]
+    },
+    {
+      "position": 272,
+      "aa": "E",
+      "stratum": {
+        "case": "gpcr",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "c04cd1c9d01ab5e33dc7c42cc2a967ce15f0d4341c9b708e1c38f701153ca1cd",
+        "backbone_condition": "none"
+      },
+      "input_rows": 3,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 3,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "1ho4"
+      ]
+    },
+    {
+      "position": 272,
+      "aa": "E",
+      "stratum": {
+        "case": "gpcr",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "c85e53a1c27aa2681f7c2bb3be948d3b5a8e36e345f30fe75f221964442f86c2",
+        "backbone_condition": "none"
+      },
+      "input_rows": 3,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 3,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "1ho4"
+      ]
+    },
+    {
+      "position": 297,
+      "aa": "K",
+      "stratum": {
+        "case": "gpcr",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+        "backbone_condition": "none"
+      },
+      "input_rows": 1,
+      "input_row_unit": "placement_source_alias",
+      "descriptor_hits": null,
+      "observation_frequency": 1,
+      "structure_support": 1,
+      "missing_source_observations": 0,
+      "independent_source_support": null,
+      "clustered_sources": 0,
+      "unclustered_sources": 1,
+      "source_ids": [
+        "3wwj"
+      ]
+    }
+  ],
+  "selected_evidence": [
+    {
+      "case": "gpcr",
+      "proposal": "03",
+      "edit": "A183I",
+      "observation": "a15af81de8a13fdbbfb8089d04d96d3f2cab42315700e6968dc7669160beca4a",
+      "pdb_id": "6c7i",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "6437f0271d879a284c838f803243829e9dc6e74ea4a749e632e42a85fa19c1d6",
+      "source_frame_id": 4,
+      "query_atoms": [
+        "N3",
+        "C4",
+        "C2"
+      ],
+      "library_support_count": 7986,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "05",
+      "edit": "T89M",
+      "observation": "8c2838c5004ce6a45f8fc8419cd1112f8dcb0a758559937188dac02ec7a8c8fc",
+      "pdb_id": "4y2h",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "270d97547e60a2018206b0cd299caedc8fb1c20e0f7bdc07308dc2a116265e14",
+      "source_frame_id": 4,
+      "query_atoms": [
+        "C4",
+        "C5",
+        "N3"
+      ],
+      "library_support_count": 7228,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "06",
+      "edit": "V298K",
+      "observation": "d82694675294f41a16dabbf21d8bd3f7a49e2d182c991c340c6970aea45208c6",
+      "pdb_id": "3wwj",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+      "source_frame_id": 13,
+      "query_atoms": [
+        "C15",
+        "C10",
+        "C9"
+      ],
+      "library_support_count": 7675,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "07",
+      "edit": "S179T",
+      "observation": "4777f097fdb56cc56fff84c4e0297f5bb409c0785131b0f3edbcac0c9edb5777",
+      "pdb_id": "5v2c",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+      "source_frame_id": 6,
+      "query_atoms": [
+        "C6",
+        "C7",
+        "N8"
+      ],
+      "library_support_count": 11063,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "08",
+      "edit": "I135E",
+      "observation": "601b381a6672ce967d3586de1c86563e67cc90a9bbc75c8988b8fefcd65d45db",
+      "pdb_id": "8bog",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "270d97547e60a2018206b0cd299caedc8fb1c20e0f7bdc07308dc2a116265e14",
+      "source_frame_id": 5,
+      "query_atoms": [
+        "C5",
+        "C6",
+        "CD"
+      ],
+      "library_support_count": 5494,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation": "92f9016d66959d1b49aa48362f46e42ad512f9fe93d73cfc0cbd05a95180d6e4",
+      "pdb_id": "1ho4",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "c85e53a1c27aa2681f7c2bb3be948d3b5a8e36e345f30fe75f221964442f86c2",
+      "source_frame_id": 6,
+      "query_atoms": [
+        "C6",
+        "CD"
+      ],
+      "library_support_count": 2524,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation": "064cd3c2734c429c69f24ae2cb14d028c889aaff14ff0d545e50efbb04a3808f",
+      "pdb_id": "1ho4",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "c85e53a1c27aa2681f7c2bb3be948d3b5a8e36e345f30fe75f221964442f86c2",
+      "source_frame_id": 6,
+      "query_atoms": [
+        "C6",
+        "CD"
+      ],
+      "library_support_count": 2524,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation": "02770fc7e51a515ec58cf5ae9cfcc7579edec0dcd5b00fec16b3b60b1cc48e3c",
+      "pdb_id": "1ho4",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "c85e53a1c27aa2681f7c2bb3be948d3b5a8e36e345f30fe75f221964442f86c2",
+      "source_frame_id": 6,
+      "query_atoms": [
+        "C6",
+        "CD"
+      ],
+      "library_support_count": 2524,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation": "f9cefbee1247b834cf770b858cc2471a97a21257bcbc627310bdd26c36484287",
+      "pdb_id": "1ho4",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "c04cd1c9d01ab5e33dc7c42cc2a967ce15f0d4341c9b708e1c38f701153ca1cd",
+      "source_frame_id": 0,
+      "query_atoms": [
+        "CD",
+        "C6"
+      ],
+      "library_support_count": 2445,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation": "e4eee61bf5c8f9aee65fff81389c9fbc72f08545bb826de5b2ec4bedb0939237",
+      "pdb_id": "1ho4",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "c04cd1c9d01ab5e33dc7c42cc2a967ce15f0d4341c9b708e1c38f701153ca1cd",
+      "source_frame_id": 0,
+      "query_atoms": [
+        "CD",
+        "C6"
+      ],
+      "library_support_count": 2445,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "observation": "da5c5db222ff07abaf17ace1035ebc38032dc2f85d0805fc107333cc52c202f2",
+      "pdb_id": "1ho4",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "c04cd1c9d01ab5e33dc7c42cc2a967ce15f0d4341c9b708e1c38f701153ca1cd",
+      "source_frame_id": 0,
+      "query_atoms": [
+        "CD",
+        "C6"
+      ],
+      "library_support_count": 2445,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "gpcr",
+      "proposal": "10",
+      "edit": "L269F",
+      "observation": "4c1c603da15de9e20cf0d3accda336eeec8715e6bc91845c536b3b9f3b43437e",
+      "pdb_id": "6dhf",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+      "source_frame_id": 5,
+      "query_atoms": [
+        "C10",
+        "C15",
+        "C9"
+      ],
+      "library_support_count": 17569,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "01",
+      "edit": "I87K",
+      "observation": "eac075d28bc2f2308b4937c107fb9f9e558608a3785dc35cb984dea985a5b0fa",
+      "pdb_id": "6b6g",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "7783b9329d16ee11ed318ba6728cb396ea7577769eb3c660c87acfce796d6f60",
+      "source_frame_id": 1,
+      "query_atoms": [
+        "C1C",
+        "C2C"
+      ],
+      "library_support_count": 6834,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "03",
+      "edit": "K17R",
+      "observation": "1a7969d2d4373f3fe21b11c1943e4c93025a39f4906f6bc868a02f36b29ea57f",
+      "pdb_id": "32rd",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "57e3f4d8e36917e63a0ba3ddeabb955f5a7d4080e337d694854fcda6121212c6",
+      "source_frame_id": 0,
+      "query_atoms": [
+        "CAB",
+        "CBB"
+      ],
+      "library_support_count": 16753,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "04",
+      "edit": "H83K",
+      "observation": "5cf6d3f283ce3d275b5cd9083830d6d8176bbcdeee0c6ef6ec8d079578dbcb72",
+      "pdb_id": "4ntk",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "7783b9329d16ee11ed318ba6728cb396ea7577769eb3c660c87acfce796d6f60",
+      "source_frame_id": 8,
+      "query_atoms": [
+        "C4C",
+        "CHD"
+      ],
+      "library_support_count": 6834,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation": "6c37e7d709304549fabca4bb743d615502f51c6bcb2146a14b5fb206e3bacee1",
+      "pdb_id": "1ha7",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "c85e53a1c27aa2681f7c2bb3be948d3b5a8e36e345f30fe75f221964442f86c2",
+      "source_frame_id": 16,
+      "query_atoms": [
+        "C3A",
+        "CMA"
+      ],
+      "library_support_count": 1755,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation": "be9f393f93787ed2cd72870bc03d2b1be37e714114c55de895a45d1eeaf62b6f",
+      "pdb_id": "1ha7",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "c04cd1c9d01ab5e33dc7c42cc2a967ce15f0d4341c9b708e1c38f701153ca1cd",
+      "source_frame_id": 0,
+      "query_atoms": [
+        "CMA",
+        "C3A"
+      ],
+      "library_support_count": 1553,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation": "6c37e7d709304549fabca4bb743d615502f51c6bcb2146a14b5fb206e3bacee1",
+      "pdb_id": "1ha7",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+      "source_frame_id": 8,
+      "query_atoms": [
+        "C3A",
+        "C2A",
+        "C4A"
+      ],
+      "library_support_count": 7675,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation": "10c4525a87489b372c9fcd1588f0aae7a9b1fc2720b3fe0950004ea9564594ad",
+      "pdb_id": "1ha7",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+      "source_frame_id": 7,
+      "query_atoms": [
+        "C2A",
+        "C3A",
+        "C1A"
+      ],
+      "library_support_count": 7675,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "observation": "be9f393f93787ed2cd72870bc03d2b1be37e714114c55de895a45d1eeaf62b6f",
+      "pdb_id": "1ha7",
+      "channel": "exact_radius2",
+      "chemical_signature": "95d35de48167b4466c81ee36df0be8aa27bd2b657ebea5b25a16d74b6ddf9ed0",
+      "source_frame_id": null,
+      "query_atoms": [
+        "CMA",
+        "C2A",
+        "C4A",
+        "C3A"
+      ],
+      "library_support_count": 762,
+      "library_support_unit": "distinct_PDB_per_chemistry_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "06",
+      "edit": "L90K",
+      "observation": "3f14796da6f44a4e448eb354072ddeffd612b9932199c942df714d14c88f12a6",
+      "pdb_id": "7mer",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "d523f3441dfe4f9ac93268ef626cd9aeaf0d3bdc52cba35702f0c16b29552506",
+      "source_frame_id": 0,
+      "query_atoms": [
+        "CBA",
+        "CAA"
+      ],
+      "library_support_count": 19395,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "07",
+      "edit": "T185D",
+      "observation": "594305a26ad369c11f0879faa9d8d59f06515ada8e8a9339db78a36a3ad9c019",
+      "pdb_id": "8q4q",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "378b97b63d7cb2e77a0a5378b918bc5d296b80c8eb94758724f82f75e916a360",
+      "source_frame_id": 0,
+      "query_atoms": [
+        "CAD",
+        "C3D"
+      ],
+      "library_support_count": 1886,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "08",
+      "edit": "A182I",
+      "observation": "0c0197352d563eadfb5d7314e9412253b77abb3359737051fe46e2159770eb3d",
+      "pdb_id": "4hoe",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+      "source_frame_id": 9,
+      "query_atoms": [
+        "C4D",
+        "C3D",
+        "ND"
+      ],
+      "library_support_count": 14534,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "08",
+      "edit": "A182I",
+      "observation": "43110a1e3da1e68ef3c7be4e9500d25ab18b3a9b23e52c97914b9118d38d7194",
+      "pdb_id": "4hoe",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+      "source_frame_id": 18,
+      "query_atoms": [
+        "C2D",
+        "C3D",
+        "C1D"
+      ],
+      "library_support_count": 14534,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    },
+    {
+      "case": "zbv",
+      "proposal": "10",
+      "edit": "E201W",
+      "observation": "6e8b6d1aac484355822cde8083a981f85d84d155f4c8b3a274ad24f42301c6f4",
+      "pdb_id": "1le6",
+      "channel": "typed_contact_frame",
+      "chemical_signature": "dd5974ea1794bc926cde9e5a3002c857895508c5f122e6b8ce4cb24e550fb1bc",
+      "source_frame_id": 0,
+      "query_atoms": [
+        "CBB",
+        "CAB"
+      ],
+      "library_support_count": 3521,
+      "library_support_unit": "distinct_PDB_per_role_and_AA"
+    }
+  ],
+  "sources": [
+    {
+      "path": "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/library/selected-full1-chemistry.json",
+      "sha256": "c41f2fd4884967a8ccf879d52b4165ade3a5ba9a3d61b5c9bdd4c5680f0909f1"
+    },
+    {
+      "path": "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/gpcr/candidate/source-comparison.json",
+      "sha256": "e5e883ae47f4a56a1e16c95f47606186d7885756d4aeddb203b5ab0764cf49d5"
+    },
+    {
+      "path": "/workspace/scratch/874f3ae4259d/previous-evidence/extracted/zbv/candidate/source-comparison.json",
+      "sha256": "2714421eb733a4fe8f8a161fe1738a35145ff9adad60d37e9ba9e1e780645d6f"
+    }
+  ],
+  "decision": "Keep uniform sequence priors. These selected-source counts cannot estimate an unbiased natural prior; PDB support is available, homology-independent support and a matched background are not."
+}

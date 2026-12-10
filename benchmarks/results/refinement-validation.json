@@ -1,0 +1,112 @@
+{
+  "schema": "vdm_design.refinement_validation.v1",
+  "base_core_commit": "3739a12f36812669a74ba9d0c936ca4fd1b31a3e",
+  "base_backend_commit": "a5408891cc6f0b9327d313adcc45400b68b76821",
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "biopython": "1.88",
+    "pytest": "9.2.0"
+  },
+  "test_runs": [
+    {
+      "name": "core_and_cli_contract",
+      "cwd": "/workspace/scratch/874f3ae4259d/vdm-design",
+      "command": "VDM_BACKEND_SOURCE=/workspace/scratch/874f3ae4259d/backend_work python -m pytest -q",
+      "result": {
+        "chunk_id": "0213ac",
+        "wall_time_seconds": 1.511925777,
+        "exit_code": 0,
+        "original_token_count": 201,
+        "output": ".........................................                                [100%]\n=============================== warnings summary ===============================\n../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14\n  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n41 passed, 1 warning in 0.92s\n"
+      }
+    },
+    {
+      "name": "backend_geometry_native_and_differential",
+      "cwd": "/workspace/scratch/874f3ae4259d/backend_work",
+      "command": "PYTHONPATH=. VDM_BASELINE_BACKEND=/workspace/scratch/874f3ae4259d/backend_science python -m pytest -q verification/verify_typed_geometry.py tests/test_typed_batch.py tests/test_compact_noop.py",
+      "result": {
+        "chunk_id": "28ddd9",
+        "wall_time_seconds": 5.47740695,
+        "exit_code": 0,
+        "original_token_count": 201,
+        "output": "............                                                             [100%]\n=============================== warnings summary ===============================\n../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14\n  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.\n  The CallSpec2 alias will be removed in pytest 10.\n  Update imports to use CallSpec instead.\n  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed\n    from _pytest.python import CallSpec2\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n12 passed, 1 warning in 4.77s\n"
+      }
+    }
+  ],
+  "passed_tests": {
+    "core": 41,
+    "backend": 12,
+    "total": 53
+  },
+  "core_and_benchmark_source_sha256": {
+    "src/vdm_design/assets.py": "0bc449be51de3e7fb13473922d6677cb985198ec79b944d3adfef20e77f454c4",
+    "src/vdm_design/bank.py": "04780cfb310bab1ffef4db36aae4f28f84f608f5e297b5f4ebb9394b0793a70e",
+    "src/vdm_design/files.py": "90349f00564e41ca4c76f8ea41100af0e49d40b26203e0417822d6f6312c1e3f",
+    "src/vdm_design/engine.py": "d6df77444eca652ad804c5a9e5e0ec336686f4ae8c6fc1cf6d02a2d99e3bdbfa",
+    "src/vdm_design/constraints.py": "bacc6b232af7a9f871f7f2e0e1d4fffe78a4090447675d7124f723914a05f7b8",
+    "src/vdm_design/cli.py": "eba7d16e23573b0a38cd951aed7eeebac31c51dd4bab4239f0319e5e0f9a69a5",
+    "src/vdm_design/state.py": "164c51baaa76d2e0dbdd85f83348fe436d169d1b4e86a960d8a242d5091d1a21",
+    "src/vdm_design/__init__.py": "186efa0342a026c96d33dea4066d5224809a51e8ae8beea1ea60b047d4155e97",
+    "src/vdm_design/priors.py": "313fe31c9179e627c30a738ebea8b5058923efbba6bd2d69eaeeab16ba61f746",
+    "src/vdm_design/goal_order.py": "e8a40197694cf5e794a6555806a39a575eb84e78e9898aca65cd06a3e5481909",
+    "src/vdm_design/preview.py": "7dfb938b0411acd38713719b8a7f609c5cc1404176f1bfbf351127b10a60d213",
+    "src/vdm_design/request.py": "0527896976fa4ca27903041019f1846d6655e8dcbeaa8bd033bf7ff15823058a",
+    "src/vdm_design/polar_geometry.py": "0fec5e72f25e22ac6c070a6b5ab6710a14c5ff2d1dc371541e9fd625dc3daf56",
+    "src/vdm_design/benchmarking.py": "a8633c22e3dbeb8d458ae35d918503766254a7a2b76027ef9cefd5cc735c8336",
+    "src/vdm_design/diagnostics.py": "01cc4bf792e72233b218201f621704f2b1230acfc00aba78354c91107b45d88e",
+    "src/vdm_design/live.py": "fa43bc6ce2ede5a6bd99fb88d8f264b5204863004b4c4166fcd409a0080dcd16",
+    "src/vdm_design/geometry.py": "3fc71944e6b208f88985f30dfe5555a58d0da9b21339fe9344934f075d49a66c",
+    "src/vdm_design/packing.py": "be291242312c18081d3cce8dbc7d63e286dac7b48e1442138c3671562ef86672",
+    "tests/01_replay.py": "e7fd7cdef0e95a4abc5c5ef11ab293246a9aabf56dfb4d6e7e00e23ebb1bdcb4",
+    "tests/test_priors.py": "f29e4a2a0ca060253cb0a6921e42baa9e546aa9ac4b18f29364d1767a2476196",
+    "tests/test_integration_contract.py": "e076737f9ee67cc45cfeda4057b7f86a8442fbda7dae4b2020bf780df793f716",
+    "tests/test_diagnostics.py": "0b83786a1c37b6fa02a3641c3b521ca6cd01ae833c97b12d59ee374940c4dd7e",
+    "tests/test_benchmark.py": "8eb3c8957672df83f0455c93091926a69d89556ae6e32b777a8e3aec59254958",
+    "tests/test_sequence_sampling.py": "1acb4d1c09ebac0c9cc1336f1346a59607fc5bd3646ad4617bc3505e5ea7a151",
+    "benchmarks/replay.py": "c6b65f13268fc80b09d5c9313bf44d70def288eb737b8c7c6823ef8b6de1ad01",
+    "benchmarks/verify_selected_calibration.py": "8984f016830389c634e0e46469c7f4f5ce0fb93fce0027e5f6455150195d874a",
+    "benchmarks/calibrate_selected_contacts.py": "a7f91ba87276af570694c1fe2a9adf4d8c613dece80a42b16ea9d4a9a6ccbb67",
+    "benchmarks/support_evidence.py": "a63e4bf5ebc7a89abe132a904a6a97e17b648661ea727ab3edbe9a251596b0be",
+    "benchmarks/retrospective.py": "f9a09e1c55b3e70e9021764a2bb9491f4f8e96289c8b7939abc7e018a554ccf4",
+    "benchmarks/audit_replay.py": "1a7f60466fd57cdceab2cc0692acc35551ec3dae2f332fba40a4a1212b2f642a"
+  },
+  "backend_patch_sha256": "d90178371803bc4389034828fab4b227cbbf9922df85e04397be3bb70bcd28fa",
+  "backend_patch_checks": {
+    "diff_whitespace": "passed",
+    "reverse_apply_on_result": "passed",
+    "forward_apply_on_retrieved_base_subset": "passed",
+    "result_files_match_working_sources": "passed"
+  },
+  "historical_recalculation": "root rerun byte-identical for summary.json, prediction_rows.jsonl and witness_rows.jsonl",
+  "selected_native_calibration": {
+    "result_sha256": "e6ead00870f474400d0891a85c57454221f22012c5270b28e8cb2089b4cb21ac",
+    "source_assemblies_byte_matching": 15,
+    "source_assemblies_excluded_sha_mismatch": 1,
+    "measured_aliases": 24,
+    "typed_aliases": 23,
+    "independent_phi_psi_values": 96,
+    "independent_grid_memberships": 1472,
+    "backbone_retained": {
+      "none": 24,
+      "phi_psi": 10,
+      "phi_psi_ss": 10
+    }
+  },
+  "independent_reviews": [
+    "docs/reviews/evidence-review-of-science.md",
+    "docs/reviews/integration-contract-review.md",
+    "docs/reviews/sampling-review-of-evidence.md",
+    "docs/reviews/science-review-of-sampling.md"
+  ],
+  "limitations": [
+    "Local tests are not new full-library performance, new design ablation or new prediction acceptance.",
+    "The actual native C++ kernel is compiled/tested; import fixtures and source-subset limitations are documented.",
+    "Full native empty-PL-bank and Astrolabe integration acceptance remain blocked by remote connectivity.",
+    "Beads template weighting remains unverified from actual implementation.",
+    "Source support counts are selected evidence, not a homology-independent background."
+  ],
+  "remote_state": "See docs/REMOTE_RECOVERY.md; do not resubmit unknown jobs."
+}

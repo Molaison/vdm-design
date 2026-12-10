@@ -1,0 +1,253 @@
+{
+  "calibration_sha256": "e6ead00870f474400d0891a85c57454221f22012c5270b28e8cb2089b4cb21ac",
+  "observations": [
+    {
+      "case": "target:gpcr",
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 573
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "54c33ff4386207683ad879329e9f440f8eccf9541fe36e75d4a79d79978881a3",
+      "independent_assignment_matches": 573
+    },
+    {
+      "case": "target:zbv",
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "749d5dba62809ccd843cbfad41b2edac62c07b0c0029f420641b65880d4cfe20",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 238
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "87982ec583a01466d91923e0c06d570b4e88a2fc8cfe9e80f8d43e789dcc31bd",
+      "independent_assignment_matches": 238
+    },
+    {
+      "case": "source:1ho4-assembly1",
+      "schema": "vdm_native_backbone_v5",
+      "source_sha256": "81fb10f0b6fd4f9d80bd879e02b679bd8c86928672ffba618cc881ab18096573",
+      "first_model": "1",
+      "dssp_status": "measured",
+      "dssp_version": "4.4.10",
+      "dssp_error": null,
+      "dssp_annotation_counts": {
+        "mapped": 1936
+      },
+      "dssp_input_basis": "protein_atom_site_columns_unchanged_metadata_preserved",
+      "dssp_input_sha256": "8fe097a0fbf866665088f217ebe0ef4c7509e81da1dc7043c59aab95b6a58375",
+      "independent_assignment_matches": 1936
+    }
+  ],
+  "selected_alias_checks": [
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "03",
+      "edit": "A183I",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "05",
+      "edit": "T89M",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "06",
+      "edit": "V298K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "07",
+      "edit": "S179T",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "08",
+      "edit": "I135E",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "sse": "H"
+    },
+    {
+      "side": "source",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "chain": "B-2",
+      "sse": "E"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "sse": "H"
+    },
+    {
+      "side": "source",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "chain": "B",
+      "sse": "E"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "sse": "H"
+    },
+    {
+      "side": "source",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "chain": "B",
+      "sse": "E"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "sse": "H"
+    },
+    {
+      "side": "source",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "chain": "B-2",
+      "sse": "E"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "09",
+      "edit": "D273E",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "gpcr",
+      "proposal": "10",
+      "edit": "L269F",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "01",
+      "edit": "I87K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "04",
+      "edit": "H83K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "05",
+      "edit": "A12K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "06",
+      "edit": "L90K",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "07",
+      "edit": "T185D",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "08",
+      "edit": "A182I",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "08",
+      "edit": "A182I",
+      "sse": "H"
+    },
+    {
+      "side": "target",
+      "case": "zbv",
+      "proposal": "10",
+      "edit": "E201W",
+      "sse": "H"
+    }
+  ],
+  "qualification": "Direct native DSSP mmCIF output was independently parsed. Target protein projection atom columns checked against original parent; 1ho4 used original full native assembly. Counts are assignments/aliases, not independent structures."
+}

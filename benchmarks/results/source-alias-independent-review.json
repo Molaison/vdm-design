@@ -1,0 +1,54 @@
+{
+  "support_result_sha256": "71ab33b3a0385be88bd90fe7a932fdd600a6ea3db58e12ac7735d35e303f4109",
+  "archive_comparison_sha256": "2714421eb733a4fe8f8a161fe1738a35145ff9adad60d37e9ba9e1e780645d6f",
+  "full_recount_equals_saved": true,
+  "selected_aliases": 25,
+  "unique_observations": 23,
+  "distinct_assemblies": 16,
+  "distinct_pdb_ids": 15,
+  "source_residue_ligand_pairs": 17,
+  "packing_proximity_contacts": 55,
+  "regression": {
+    "case": "zbv",
+    "proposal": "05",
+    "edit": "A12K",
+    "observation": "6c37e7d709304549fabca4bb743d615502f51c6bcb2146a14b5fb206e3bacee1",
+    "distinct_typed_signatures": 2,
+    "preserved_aliases": [
+      {
+        "case": "zbv",
+        "proposal": "05",
+        "edit": "A12K",
+        "observation": "6c37e7d709304549fabca4bb743d615502f51c6bcb2146a14b5fb206e3bacee1",
+        "pdb_id": "1ha7",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "c85e53a1c27aa2681f7c2bb3be948d3b5a8e36e345f30fe75f221964442f86c2",
+        "source_frame_id": 16,
+        "query_atoms": [
+          "C3A",
+          "CMA"
+        ],
+        "library_support_count": 1755,
+        "library_support_unit": "distinct_PDB_per_role_and_AA"
+      },
+      {
+        "case": "zbv",
+        "proposal": "05",
+        "edit": "A12K",
+        "observation": "6c37e7d709304549fabca4bb743d615502f51c6bcb2146a14b5fb206e3bacee1",
+        "pdb_id": "1ha7",
+        "channel": "typed_contact_frame",
+        "chemical_signature": "aa7ae2f8c7aece2d2a1bfc4b743d835188bfebc215bd7e9a647dee5535f73f3e",
+        "source_frame_id": 8,
+        "query_atoms": [
+          "C3A",
+          "C2A",
+          "C4A"
+        ],
+        "library_support_count": 7675,
+        "library_support_unit": "distinct_PDB_per_role_and_AA"
+      }
+    ]
+  },
+  "interpretation": "Descriptor aliases of one observation remain distinct chemical strata. RMSD equality pairs archived records only; it is not a matching threshold or independent source count."
+}

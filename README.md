@@ -51,6 +51,21 @@ Keep the native `_type: vdm_ligand`, `VDMLigand` alias, selectors, `multi_site: 
 
 `python -I tests/01_replay.py REQUEST.json TRAJECTORY_DIR` runs the installed public API against real `workload.json` and `records.jsonl`, following their parent schedule and seeds. `--cli-result PATH` also checks the first CLI proposal. The comparison covers the actual edits, placement row and source provenance, witnesses, cache/expansion behavior and full preview file bytes. Working directories and covalent connection receipt locations are resolved before comparing the underlying records. Use a fresh writable output directory and the source version's referenced files.
 
-The mainline uses the task 260 compositional sampler. VDM-02..08 (early no-op filtering, lazy rotamers, PL backbone, independent typed tolerances, popularity, delta and ablations) remain outside this extraction. CPU replay verifies preservation of the supplied sampling behavior. Independent biological validation, GPU inference and deployment on a second host were outside this run.
+The original extraction was frozen at `3739a12`. This scientific-refinement branch preserves its compositional sampler and adds early PL no-op filtering, an optional representative-first rotamer traversal, optional PL backbone and Typed geometry predicates, source-support accounting, proposal diagnostics and a controlled replay harness. The full implementation and acceptance status are recorded in [docs/SCIENTIFIC_REFINEMENT.md](docs/SCIENTIFIC_REFINEMENT.md). New scientific defaults have not been selected from a small or selected-only calibration sample.
+
+### Scientific experiment options
+
+Pass these through the existing installation settings in the Python API, CLI request or Astrolabe adapter. The backend options require the reviewed patch described in [backend-patches/README.md](backend-patches/README.md). Both callers still use one installed Designer backend and one `vdm_design` core.
+
+| Option | Default | Experimental comparison |
+|---|---|---|
+| `rotamer_policy` | `"random"` | `"representatives_first"` tries existing goal representatives before the complete original conformer domain. |
+| `source_channels` | `"all"` | `"combs"`, `"combs_exact"`, `"all"` separate COMBS, PL Exact and PL Typed contributions. |
+| `pl_backbone_gate` | `"none"` | `"phi_psi"` and `"phi_psi_ss"` use source and target peptide geometry; the latter also uses DSSP. Missing dimensions do not reject a hit and are counted; measured incompatibilities still reject it. |
+| `typed_tolerances` | `null` | A mapping with required `position_A` and optional `axis_deg`, `plane_deg` applies independent geometric tests. Omitted or `null` angular values leave that angular dimension unconstrained. Chemical role signatures remain exact. |
+
+Typed thresholds describe transfer errors between existing contact frames, not donor–acceptor distances. No new angular or positional values are recommended as universal defaults. PL backbone filtering currently uses an experimental 35° circular tolerance for each of φ and ψ; selected-contact retention alone does not establish its design value. Nondefault options bind the checkpoint. Changing backend source also changes its existing source identity, so a checkpoint from the old backend is not silently resumed with the new one.
+
+Install the test environment with `python -m pip install -e '.[test]'` before running `python -m pytest -q`. Supply `VDM_BACKEND_SOURCE` as described in the backend patch instructions to include the actual parser-contract tests. [benchmarks/README.md](benchmarks/README.md) explains matched actual-edit controls, full candidate identities, timing boundaries and physical deltas. [docs/CURRENT_IMPLEMENTATION_MAP.md](docs/CURRENT_IMPLEMENTATION_MAP.md) separates existing capabilities from changes in this branch. [docs/REMOTE_RECOVERY.md](docs/REMOTE_RECOVERY.md) records the interrupted real runs and the commands needed to resume validation without duplicating jobs. New whole-trajectory performance, three-channel design ablation and post-prediction improvement remain unverified until those runs finish.
 
 See [01_acceptance.md](01_acceptance.md) for the CPU replay results, source commits, alternative repair-graph boundary and local evidence layout.

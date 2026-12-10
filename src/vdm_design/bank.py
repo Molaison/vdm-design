@@ -92,12 +92,19 @@ class WeightedSites:
     banks use uniform AA identity priors because COMBS and PL source scores have
     not been calibrated against each other; geometry multiplicity adds no weight.
     """
-    def __init__(self, bank, positions, excluded):
+    def __init__(self, bank, positions, excluded, *, rotamer_policy="random"):
+        if rotamer_policy not in {"random", "representatives_first"}:
+            raise ValueError("rotamer_policy must be random or representatives_first")
         self.bank = bank
+        self.rotamer_policy = rotamer_policy
         self.db = bank.connect()
         try:
             bank.prepare(self.db)
             self._index(positions, excluded)
+            self.preferred_paths = {}
+            if self.rotamer_policy == "representatives_first":
+                for pos, aa, _kind, _target, path in self.representatives:
+                    self.preferred_paths.setdefault((pos, aa), {})[path] = None
         except BaseException:
             self.close()
             raise
@@ -181,7 +188,15 @@ class WeightedSites:
         return self.bank.materialize(self.db, path)
 
     def values(self, pos, aa, rng):
-        """A random circular traversal of the complete indexed identity domain."""
+        """Try retained goal witnesses, then traverse the complete identity domain.
+
+        Representatives change traversal order only. Different target and
+        displacement witnesses remain available, as does every other conformer.
+        The legacy random policy retains its original RNG consumption and order.
+        """
+        preferred = (self.preferred_paths.get((pos, aa), {})
+                     if self.rotamer_policy == "representatives_first" else {})
+        yield from preferred
         offset = rng.randrange(self.identity_counts[pos, aa])
         pivot, = self.db.execute(
             "SELECT path FROM placements WHERE pos=? AND aa=? ORDER BY path LIMIT 1 OFFSET ?",
@@ -191,7 +206,8 @@ class WeightedSites:
             for path, in self.db.execute(
                     f"SELECT path FROM placements WHERE pos=? AND aa=? AND path{operator}? ORDER BY path",
                     (pos, aa, pivot)):
-                yield path
+                if path not in preferred:
+                    yield path
 
     def close(self):
         self.db.close()

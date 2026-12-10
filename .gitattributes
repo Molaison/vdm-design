@@ -1,0 +1,2 @@
+# Unified diffs encode an unchanged empty source line as one literal space.
+backend-patches/*.patch -whitespace
