@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vdm-design"
+version = "0.1.0"
+description = "Task 260 ligand vdM proposals from native COMBS and PL placement banks"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["numpy", "scipy", "biopython>=1.79"]
+
+[project.scripts]
+vdm-design = "vdm_design.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,31 @@
+{
+  "baseline": "composition-4",
+  "components": {
+    "NVP": {
+      "map_sha256": "bcaf02967309b79ebb429c9d66fb7b74e0720446f303ae9b22a6aa933f879e4e",
+      "backend_source_sha256": "145893c7160c4b4506cee2d85f025ee785364007f66281c04169a8e2e2a4493c",
+      "manifest_sha256": {
+        "compiled_catalog": "e6cc443d03e56b6666a75bea58cf9c34bcdaac13d18dc066ac96ddd3128fbba5",
+        "compiled_pl_catalog": "e9e2ee9e8e2720511b6f61cc738983d105c19d0102454d80f81c45698ea7dfd2",
+        "conformers": "9c925242f12f26b8a0d233d3ff1ae3e5857eafb49bc4392920ea7c42e6dd107c",
+        "installation": "5d9e05c00faf5ed613a11f52b65552d2f6eb3bb98ffed608ac99daf50551bf5a",
+        "pl_catalog": "6b0bfb85d7e30912e4e76bece415d86797de4f6244290e73742cb1b37729d24b",
+        "pl_query_groups": "bd172449bb12a2cd0ce64f73c080d5f6a3e0c7c7cbd1fdd4b35d277c8df223df",
+        "protein_roles": "a776c4a30214c4a4037a29f0f5d63ecf7216019a8b3d55e0807e63c38423cb31"
+      }
+    },
+    "ZBV": {
+      "map_sha256": "bc520d1dcacd3a7c1b696762566e1a20c3c9cdb662333bab7d84ba30c09085e8",
+      "backend_source_sha256": "145893c7160c4b4506cee2d85f025ee785364007f66281c04169a8e2e2a4493c",
+      "manifest_sha256": {
+        "compiled_catalog": "8b11a0f174cf536b33b905cdabaff645b6ce8d1767d4ceb5e1a8335a4c1efc8e",
+        "compiled_pl_catalog": "e9e2ee9e8e2720511b6f61cc738983d105c19d0102454d80f81c45698ea7dfd2",
+        "conformers": "9c925242f12f26b8a0d233d3ff1ae3e5857eafb49bc4392920ea7c42e6dd107c",
+        "installation": "06b788965052af84ec8f82c7d877d5f3ab2bc9205f4337be92c790e940835be7",
+        "pl_catalog": "6b0bfb85d7e30912e4e76bece415d86797de4f6244290e73742cb1b37729d24b",
+        "pl_query_groups": "0b0491ccbf70976f4039e39375279f349267d6f7715a0c53d48b6f31e8102b76",
+        "protein_roles": "a776c4a30214c4a4037a29f0f5d63ecf7216019a8b3d55e0807e63c38423cb31"
+      }
+    }
+  }
+}

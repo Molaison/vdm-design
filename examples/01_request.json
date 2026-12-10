@@ -1,0 +1,21 @@
+{
+  "installation": {
+    "asset_root": "assets/native-assets",
+    "cg_atommap": "inputs/nvp_groups.json",
+    "python_bin": "envs/designer/bin/python",
+    "output_dir": "work/vdm",
+    "scan_workers": 4,
+    "library_version": "5d9e05c00faf5ed613a11f52b65552d2f6eb3bb98ffed608ac99daf50551bf5a"
+  },
+  "request": {
+    "structure": "inputs/adrb2-nvp.cif",
+    "receptor_chain": "A",
+    "ligand_chain": "B",
+    "ligand_ccd": "NVP",
+    "seed": 3706692381,
+    "edit_budget": 4,
+    "mutable_sites": [64,65,80,81,84,85,88,89,135,170,171,172,174,175,178,257,260,261,264,268,276,279,280,283,287],
+    "step": 1,
+    "assembly": "AB"
+  }
+}
