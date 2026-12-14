@@ -1,0 +1,40 @@
+{
+  "schema": "vdm.native_candidate_repair.summary.v1",
+  "termination": "walltime_budget",
+  "wall_seconds": 901.7464202039409,
+  "phases": [
+    {
+      "budget": 1,
+      "delivered": 1,
+      "matching_edit_count": 1,
+      "attempts": 1,
+      "status": "target_met"
+    },
+    {
+      "budget": 2,
+      "delivered": 1,
+      "matching_edit_count": 1,
+      "attempts": 1,
+      "status": "target_met"
+    },
+    {
+      "budget": 4,
+      "delivered": 0,
+      "matching_edit_count": 0,
+      "attempts": 1,
+      "status": "walltime_budget"
+    }
+  ],
+  "attempts": 3,
+  "accepted": 2,
+  "unique_sequences": 2,
+  "scientific_exhaustions": 0,
+  "snapshot_resume": {
+    "requested": true,
+    "status": "not_started"
+  },
+  "error": null,
+  "all_phase_targets_met": false,
+  "parent_unchanged": true,
+  "qualification_stage": "Intermediate HB/BUN-only evidence; historical acceptance is not final energy qualification."
+}

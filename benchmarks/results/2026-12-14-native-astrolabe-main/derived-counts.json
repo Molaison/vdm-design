@@ -1,0 +1,24 @@
+{
+  "schema": "vdm.proposal_category_counts.v1",
+  "derivation": "Post hoc classification of existing final accepted receipts; no new native computation. Categories are mutually exclusive. claimed_hbonds or joint_packing means interaction; polar_removal is tracked separately.",
+  "source": "proposal-evidence.json.gz",
+  "accepted_total": 1,
+  "accepted_counts_by_category": {
+    "interaction_only": 1,
+    "polar_removal_only": 0,
+    "mixed_interaction_and_polar_removal": 0
+  },
+  "accepted": [
+    {
+      "candidate_structure_sha256": "5c9fff1161a3f5e211038219089a42cc4e87dfe44797430b5bf305d3eb7d523f",
+      "objectives": [
+        "claimed_hbonds"
+      ],
+      "category": "interaction_only",
+      "declared_edges": 1,
+      "verified_edges": 1,
+      "new_complex_buns": 0,
+      "complex_buns_reduction": 0
+    }
+  ]
+}

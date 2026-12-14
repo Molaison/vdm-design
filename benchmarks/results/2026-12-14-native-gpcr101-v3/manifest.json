@@ -1,0 +1,149 @@
+{
+  "schema": "vdm.native_candidate_repair.v1",
+  "core_entry": {
+    "path": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/src/vdm_design/engine.py",
+    "sha256": "19d933bee95a3049253508a9c832a614045f91a8ad4c99dc59dc1f2e1f13ee98"
+  },
+  "core_sources": {
+    "__init__.py": "186efa0342a026c96d33dea4066d5224809a51e8ae8beea1ea60b047d4155e97",
+    "admission.py": "916014047e419420a59025ddb79d85354bc052ee7cc130bb7c17a94e26f8a911",
+    "assets.py": "0bc449be51de3e7fb13473922d6677cb985198ec79b944d3adfef20e77f454c4",
+    "bank.py": "04780cfb310bab1ffef4db36aae4f28f84f608f5e297b5f4ebb9394b0793a70e",
+    "benchmarking.py": "a8633c22e3dbeb8d458ae35d918503766254a7a2b76027ef9cefd5cc735c8336",
+    "cli.py": "eba7d16e23573b0a38cd951aed7eeebac31c51dd4bab4239f0319e5e0f9a69a5",
+    "constraints.py": "fe85963cbef4994c77b4ef6d394d99053ee14900d8c37609de7c03aabe936cb7",
+    "diagnostics.py": "01cc4bf792e72233b218201f621704f2b1230acfc00aba78354c91107b45d88e",
+    "eligibility.py": "dd996dcd427a8976439ac1caafeb468ef131b873e6905b65134509c2e9926087",
+    "engine.py": "19d933bee95a3049253508a9c832a614045f91a8ad4c99dc59dc1f2e1f13ee98",
+    "files.py": "90349f00564e41ca4c76f8ea41100af0e49d40b26203e0417822d6f6312c1e3f",
+    "geometry.py": "3fc71944e6b208f88985f30dfe5555a58d0da9b21339fe9344934f075d49a66c",
+    "goal_order.py": "44ca9d9ccbc5b8effea118cec4a48517b8ed2666156dcece4e32100bc5da208b",
+    "interaction_client.py": "dfc238400264d161af04213e2e32258313ed999101fd8bfd34f42487fb62be7b",
+    "interaction_contract.py": "896c2002f974e758548c3f220817dd6cc41c13a3f68d7269c2a0a38acba24b6c",
+    "live.py": "d54bff795ee735796213ee9bc15ef877039c8c3ecc787f0447988befbcae2981",
+    "native_worker.py": "0cd8897e5ed4bb0228da831b7ff8198770d1d650aae1e59a6368e28d2af6149f",
+    "packing.py": "be291242312c18081d3cce8dbc7d63e286dac7b48e1442138c3671562ef86672",
+    "polar_geometry.py": "16a7fbc1bf96457e41e5198f72bf0257980105b0f1fa9b427324bf1e323fe7d9",
+    "preview.py": "7dfb938b0411acd38713719b8a7f609c5cc1404176f1bfbf351127b10a60d213",
+    "priors.py": "313fe31c9179e627c30a738ebea8b5058923efbba6bd2d69eaeeab16ba61f746",
+    "request.py": "0527896976fa4ca27903041019f1846d6655e8dcbeaa8bd033bf7ff15823058a",
+    "state.py": "164c51baaa76d2e0dbdd85f83348fe436d169d1b4e86a960d8a242d5091d1a21"
+  },
+  "core_sources_sha256": "46ed2996a6cd5cb7fc48eeb824d861bfa10ab6f793b54069970ca557f030d707",
+  "core_commit": "c99bee0240e37a838ea57873728df94d8abfbeba",
+  "driver": {
+    "path": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/benchmarks/native_candidate_repair.py",
+    "sha256": "7f58dafe5321f9a850552e63ce4828380b17fdfb2c2563de5cdda08f474e564f"
+  },
+  "job": {
+    "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/config/gpcr101-job.json",
+    "sha256": "0a94d86c1e3e8032553f53b52efa35869844f183b9e35523872141e097ede255"
+  },
+  "observer": {
+    "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/config/gpcr101-observer.json",
+    "sha256": "56fdaf2b5972eca5a3b2794355b73e7653d2f5ab73ba701a1664b9bb69972a4c"
+  },
+  "parent": {
+    "path": "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/runs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/20_adrb2_nvp_ty_ligand_vdm/ty/adrb2_nvp/001_run/.native_refinement/measurement-input_evaluate_0/AB-step_000_AB_model.cif",
+    "sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b"
+  },
+  "installation": {
+    "asset_root": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-assets",
+    "python_bin": "/xcf26/zpzeng/miniconda/bin/python",
+    "cg_atommap": "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/inputs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/20_adrb2_nvp_ty_ligand_vdm/01_nvp_cg.json",
+    "scan_workers": 4,
+    "output_dir": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v3/core",
+    "interaction_validation": {
+      "command": [
+        "taskset",
+        "-c",
+        "4,5",
+        "/xcf26/zpzeng/.gh_container/envs/_gh_apptainer/bin/apptainer",
+        "exec",
+        "--bind",
+        "/xcf26:/xcf26:ro,/xcfhome:/xcfhome:ro,/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214:/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214",
+        "/xcf26/zpzeng/.gh_container/images/Astrolabe_a13_schema_runtime_20261118.sif",
+        "/alphafold3_venv/bin/python",
+        "-m",
+        "vdm_design.native_worker",
+        "--work-dir",
+        "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-worker-gpcr101"
+      ],
+      "env": {
+        "APPTAINERENV_PYTHONPATH": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/src:/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/Astrolabe-interaction-audit:/xcf26/zpzeng/.gh_container/envs/astrolabe-startup-deps-20261106:/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/runs/control/test-deps",
+        "APPTAINERENV_PYTHONDONTWRITEBYTECODE": "1",
+        "APPTAINERENV_CUDA_VISIBLE_DEVICES": "",
+        "APPTAINERENV_OMP_NUM_THREADS": "1",
+        "APPTAINERENV_OPENBLAS_NUM_THREADS": "1",
+        "APPTAINERENV_MKL_NUM_THREADS": "1",
+        "APPTAINERENV_NUMEXPR_NUM_THREADS": "1"
+      },
+      "config": {
+        "task_config": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/config/gpcr101-task.yaml",
+        "binder_chains": [
+          "A"
+        ],
+        "target_chains": [
+          "B"
+        ],
+        "extra_residue_params": [
+          "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/config/NVP.params"
+        ],
+        "hbond_energy_cutoff": 0.0,
+        "interface_distance": 5.0,
+        "buried_sasa_cutoff": 1.0,
+        "sasa_probe_radius": 1.4
+      },
+      "timeout_seconds": 120.0
+    }
+  },
+  "budgets": [
+    1,
+    2,
+    4
+  ],
+  "target_per_budget": 1,
+  "max_attempts_per_budget": 3,
+  "walltime_seconds": 900.0,
+  "seed_schedule": "Increment from recorded job seed; select seeds whose native first randint(1,budget) equals budget. No sampler override.",
+  "run_id": "native-gpcr101-repair-v3",
+  "host": "f102.hn.org",
+  "python": "3.11.13",
+  "affinity": [
+    4,
+    5
+  ],
+  "timing": "Public prepare/sample/materialize plus native audit; no OS cache clearing. Snapshot/resume timing reported separately.",
+  "engine_open_seconds": 0.09682619199156761,
+  "backend_source_sha256": "145893c7160c4b4506cee2d85f025ee785364007f66281c04169a8e2e2a4493c",
+  "library_references": {
+    "installation": {
+      "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-assets/bcaf02967309b79ebb429c9d66fb7b74e0720446f303ae9b22a6aa933f879e4e.json",
+      "sha256": "5d9e05c00faf5ed613a11f52b65552d2f6eb3bb98ffed608ac99daf50551bf5a"
+    },
+    "protein_roles": {
+      "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-assets/protein-roles.json",
+      "sha256": "a776c4a30214c4a4037a29f0f5d63ecf7216019a8b3d55e0807e63c38423cb31"
+    },
+    "conformers": {
+      "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/compiled-conformers/conformers.json",
+      "sha256": "9c925242f12f26b8a0d233d3ff1ae3e5857eafb49bc4392920ea7c42e6dd107c"
+    },
+    "compiled_catalog": {
+      "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/compiled-combs-nvp/catalog.json",
+      "sha256": "e6cc443d03e56b6666a75bea58cf9c34bcdaac13d18dc066ac96ddd3128fbba5"
+    },
+    "pl_catalog": {
+      "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/library/full_catalog_v5/build.json",
+      "sha256": "6b0bfb85d7e30912e4e76bece415d86797de4f6244290e73742cb1b37729d24b"
+    },
+    "pl_query_groups": {
+      "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-assets/NVP.json",
+      "sha256": "bd172449bb12a2cd0ce64f73c080d5f6a3e0c7c7cbd1fdd4b35d277c8df223df"
+    },
+    "compiled_pl_catalog": {
+      "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/compiled-pl/catalog.json",
+      "sha256": "e9e2ee9e8e2720511b6f61cc738983d105c19d0102454d80f81c45698ea7dfd2"
+    }
+  }
+}

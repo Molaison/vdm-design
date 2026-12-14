@@ -1,5 +1,7 @@
 # f102 本地验收 · 2026-12-10
 
+本页记录 0.1.0 对旧归档输出的字节重放结果；当前 0.2.0 的 interaction/能量验收与实际启用情况见[本轮修复报告](docs/CANDIDATE_REPAIR_20261214.md)。
+
 独立包 `vdm-design==0.1.0` 的科学代码提交为 `23a979bbd2afb7a9118d92967c6f6585a7f59e1c`。Astrolabe 集成分支 `feat/vdm-design-core` 的提交为 `4f5de2ce5f17048473a0578d5d3494b4afcf6daf`，直接父提交为 `1e9f6bf77d219e6da8dcb5c6b894e9c2eb422828`。这两个提交都保留在本地。下文的 `.local/evidence/` 是本机证据目录，Git 仅跟踪验收说明和可复用的重放程序。
 
 ## 实际入口和结果

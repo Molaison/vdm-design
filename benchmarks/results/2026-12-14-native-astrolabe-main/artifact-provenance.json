@@ -1,0 +1,93 @@
+{
+  "summary.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/summary.json",
+    "source_sha256": "004a805f8484f21f7351797057b8f2fc4ae6ca90a2dabc48f405084fe43f11dd",
+    "archive_sha256": "5348bb48a407991aae1e5cf427f6a7a785981cbf0be634f9d4fd09ad02d3c1b2",
+    "derivation": "Original measured summary with primary-decision counts, objective category and same-coordinate cross-run accounting added. Source summary preserved unchanged at original path."
+  },
+  "command.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/command.json",
+    "source_sha256": "ed7231c56c14f8e0360d6cb549b54e655a27289e54f82b83865feb157ce6d3bc",
+    "archive_sha256": "ed7231c56c14f8e0360d6cb549b54e655a27289e54f82b83865feb157ce6d3bc"
+  },
+  "input.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/input.json",
+    "source_sha256": "883b5d641c068f2f409b209eb84a6cf220d15fcd7f9883bb472db671079f00a4",
+    "archive_sha256": "883b5d641c068f2f409b209eb84a6cf220d15fcd7f9883bb472db671079f00a4"
+  },
+  "runtime.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/runtime.json",
+    "source_sha256": "2fe8d83b7d047eafedf63c89accc2498864efc64ab4276194fcf4de544d6a592",
+    "archive_sha256": "2fe8d83b7d047eafedf63c89accc2498864efc64ab4276194fcf4de544d6a592"
+  },
+  "configuration-provenance.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/configuration-provenance.json",
+    "source_sha256": "b4fc88af971f83ad99c4fb4f747b03477d6f65747def6620745fe84f6bbfa157",
+    "archive_sha256": "b4fc88af971f83ad99c4fb4f747b03477d6f65747def6620745fe84f6bbfa157"
+  },
+  "run-result.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/run-result.json",
+    "source_sha256": "57e9161dd497b98621517283e8156f3710b806a470051cab30d541f3c4e25e89",
+    "archive_sha256": "57e9161dd497b98621517283e8156f3710b806a470051cab30d541f3c4e25e89"
+  },
+  "astrolabe-sources.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/astrolabe-sources.json",
+    "source_sha256": "754d299fc9bf2edb36560f895fedc75d3174b7ee3f334cc34fffd6a72ad00b15",
+    "archive_sha256": "754d299fc9bf2edb36560f895fedc75d3174b7ee3f334cc34fffd6a72ad00b15"
+  },
+  "proposal-evidence.json.gz": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/proposal-evidence.json",
+    "source_sha256": "95b29d4ddb38c34a01bcb488afa0e1f47e1d1e0fa8a9f5ceb742af54f8c1a5e1",
+    "archive_sha256": "457742acd9437b5555ab6af3e70e0c58ceb32985a18159dd066b8cf6e9c5c660"
+  },
+  "cli.log.gz": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/cli.log",
+    "source_sha256": "f7caf5636060bc3e1b5875a18cf7060bf66fc55518c7ca1d8322d06093793e93",
+    "archive_sha256": "21b706488a78aaf75bda727153ff8a69435a15764105f6ad19fb4a5d799904e1"
+  },
+  "main-port-sif-checks.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/main-port-sif-checks.json",
+    "source_sha256": "2bff3557aa5b37e3a8f9b8edd55998b6503aa823cdbde245441cd6e69dd7234c",
+    "archive_sha256": "2bff3557aa5b37e3a8f9b8edd55998b6503aa823cdbde245441cd6e69dd7234c"
+  },
+  "main-port-sif-checks-command.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/main-port-sif-checks-command.json",
+    "source_sha256": "bb5471e78ba1407fcf925c8d7307b5b25a94cb48d43303cf6e43e55dbe9f3558",
+    "archive_sha256": "bb5471e78ba1407fcf925c8d7307b5b25a94cb48d43303cf6e43e55dbe9f3558"
+  },
+  "main-port-lazy-sif.log": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/main-port-lazy-sif.log",
+    "source_sha256": "92a5e4fe37095142250948cd28ced06bcf94e5f97a998506b93a6e8ec07c32cb",
+    "archive_sha256": "92a5e4fe37095142250948cd28ced06bcf94e5f97a998506b93a6e8ec07c32cb"
+  },
+  "main-port-resources-sif.log": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/main-port-resources-sif.log",
+    "source_sha256": "3a63291ffe560409f9e0b1ad81c57b8804e89952052d150488e4c5005afa0827",
+    "archive_sha256": "3a63291ffe560409f9e0b1ad81c57b8804e89952052d150488e4c5005afa0827"
+  },
+  "wheel-install-owned.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/wheel-install-owned.json",
+    "source_sha256": "1ced97f7b2bc9e925d0445c40960e2cd56b1fe50f2924df8d8b32d4df2230210",
+    "archive_sha256": "1ced97f7b2bc9e925d0445c40960e2cd56b1fe50f2924df8d8b32d4df2230210"
+  },
+  "main-port-delivery-receipt.json": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/main-port-delivery-receipt.json",
+    "source_sha256": "e6d4622d1397ba1035333d94ee58cb3bfc47c3779f95207ca3eecaf4132daabd",
+    "archive_sha256": "e6d4622d1397ba1035333d94ee58cb3bfc47c3779f95207ca3eecaf4132daabd"
+  },
+  "admissions.jsonl.gz": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/raw/repeat_001/vdm_ligand/VDMLigand/interaction-validation/admissions.jsonl",
+    "source_sha256": "0d91da5779c5bbbe35ab8a95731efa769c4e78bd4326a4ea6c83e1414083d269",
+    "archive_sha256": "385b9935b43e3be8da68b4eb9e1129edb0d0fb7c8f42b932f184ce6dfc7a91b2"
+  },
+  "candidate-preview.cif.gz": {
+    "source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/out/gpcr47205_baseline_fixed_parent_10/001_run/structures/vdm_ligand/step-1-a8009bc1552a4d65a4cd31146ebaf29f-preview.cif",
+    "source_sha256": "5c9fff1161a3f5e211038219089a42cc4e87dfe44797430b5bf305d3eb7d523f",
+    "archive_sha256": "c9cb4831a6d36fa2b46a19b3e32bff2cf1fbde45f980cea937a00b03e4a62dc6"
+  },
+  "parent.cif.gz": {
+    "source": "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/runs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/33_b3489095_pocket_and_template_validation/03_47205_exact_parent/results/12_47205_exact_parent__drd1_nvp_v19_47205_step009_legacy_exact_root__001_run__structures__by-sha256__c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f.cif",
+    "source_sha256": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f",
+    "archive_sha256": "5c0d6ad429b19fb3f178d0aac974347bf3b6d5209cfed796c21decec541ab24a"
+  }
+}

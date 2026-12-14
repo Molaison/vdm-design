@@ -1,0 +1,24 @@
+{
+  "exit_code": 0,
+  "wall_seconds": 3.2609751224517822,
+  "summary": "........................................................................ [ 35%]\n........................................................................ [ 70%]\n...........................................................              [100%]\n203 passed in 2.74s\n",
+  "log": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/.local/backend-tests-final-v5.log",
+  "cwd": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214",
+  "argv": [
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "env_overlay": {
+    "PYTHONPATH": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/test-deps:/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/src",
+    "VDM_BACKEND_SOURCE": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/backend",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "PYTHONDONTWRITEBYTECODE": "1"
+  },
+  "goal_order_sha256": "31be89ef39cde2119ec9d64dd41dad53f3e3ce154c6150d66d7ea81216eeba1c",
+  "source_manifest": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/final-source-v5-manifest.json",
+  "supplemental_tests": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/final-source-v5-test-supplement.json"
+}

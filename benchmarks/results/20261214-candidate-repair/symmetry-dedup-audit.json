@@ -1,0 +1,361 @@
+{
+  "schema": "vdm.chemical_symmetry_dedup_audit.v1",
+  "date": "2026-12-14",
+  "question": "Does current exact placement identity normalize ASP/GLU terminal oxygen swaps and the simultaneous PHE/TYR ring atom swaps, and do these omissions inflate the audited bank?",
+  "conclusion": {
+    "implemented_symmetry_normalization": false,
+    "canonical_atom_order_means": "Atom names are sorted, or are required to already be sorted; neither sorting nor the downstream byte key canonicalizes chemical graph automorphisms.",
+    "additional_exact_alias_rows": 0,
+    "additional_three_decimal_alias_rows": 0,
+    "decision": "Do not change bank identity in this repair. These four symmetry cases add zero merges in the audited first-parent current page and do not explain its 45,345 placements.",
+    "final_sequence_deduplication": "This test concerns placement coordinates and atom labels. Existing same-parent full-sequence seen/reservation deduplication remains a separate contract."
+  },
+  "scope": {
+    "benchmark": "composition-4/natural/gpcr101",
+    "parent": 0,
+    "bank": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/862d21643dcc4b5fac7d5dd4dd6a3dbc/placements.sqlite",
+    "sha256": "835c3e3f356954de56240ad28dcbbba490d42c9db88cd09e7aaf5bb263a4fc96",
+    "placement_rows": 45345,
+    "targeted_rows": 8382,
+    "traversal": {
+      "width": 8,
+      "deferred_source_assignments": 31198541,
+      "complete": false,
+      "traversal": "dyadic within each complete backbone range"
+    },
+    "all_placements_in_this_bank_scanned": true,
+    "all_library_sources_or_later_pages_scanned": false,
+    "unchanged_bank_bytes_after_read": true,
+    "chemical_symmetries": [
+      {
+        "aa": "D",
+        "residue": "ASP",
+        "simultaneous_swaps": [
+          [
+            "OD1",
+            "OD2"
+          ]
+        ],
+        "condition": "Standard deprotonated carboxylate heavy-atom graph; no equality of explicit H coordinates or protonated states is inferred."
+      },
+      {
+        "aa": "E",
+        "residue": "GLU",
+        "simultaneous_swaps": [
+          [
+            "OE1",
+            "OE2"
+          ]
+        ],
+        "condition": "Standard deprotonated carboxylate heavy-atom graph; no equality of explicit H coordinates or protonated states is inferred."
+      },
+      {
+        "aa": "F",
+        "residue": "PHE",
+        "simultaneous_swaps": [
+          [
+            "CD1",
+            "CD2"
+          ],
+          [
+            "CE1",
+            "CE2"
+          ]
+        ],
+        "condition": "The two pairs are swapped together as one phenyl-ring graph automorphism; all other heavy atoms remain fixed."
+      },
+      {
+        "aa": "Y",
+        "residue": "TYR",
+        "simultaneous_swaps": [
+          [
+            "CD1",
+            "CD2"
+          ],
+          [
+            "CE1",
+            "CE2"
+          ]
+        ],
+        "condition": "The two pairs are swapped together as one phenyl-ring graph automorphism; CZ and OH and all other heavy atoms remain fixed."
+      }
+    ],
+    "outside_scope": "No other residue symmetries, atom-typing variants, microstates, H orientations, alignments, or approximate RMSD clustering were added."
+  },
+  "method": {
+    "read_only_connection": "sqlite3.connect(Path(bank).as_uri() + '?mode=ro&immutable=1', uri=True)",
+    "atom_dictionary_sql": "SELECT aa,names FROM aa_atoms",
+    "placement_sql": "SELECT path,pos,residue,aa,coords FROM placements",
+    "coordinates": "Decode little-endian float64 coordinate bytes and normalize signed zero.",
+    "baseline_key": "(polymer position, amino-acid identity, atom-name-ordered coordinate bytes)",
+    "symmetry_key": "(polymer position, amino-acid identity, min(original_bytes, simultaneously_permuted_bytes)) for D/E/F/Y; use original bytes for every other AA.",
+    "precision_modes": [
+      "exact stored float64 coordinate bytes",
+      "numpy.round(coords, 3), with signed zero normalized"
+    ],
+    "additional_alias_rows": "Number of unique name-ordered keys minus number of unique symmetry-normalized keys in the same precision mode.",
+    "limitations": [
+      "The three-decimal result is a coordinate-cell diagnostic, not an exhaustive RMSD-radius neighbor census; close pairs can lie in adjacent cells.",
+      "This does not establish equivalence of atom-name-specific source contact claims, explicit hydrogens, or protonation states.",
+      "The source files read for this audit are the current external backend source. Their hashes below are not asserted to identify the historical executable that produced the archived bank.",
+      "The current goal.cpp states kernel applies stored() decimal/consumer precision before byte comparison; this is still atom-label-sensitive and does not enumerate chemical symmetries."
+    ]
+  },
+  "result": {
+    "bank": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/862d21643dcc4b5fac7d5dd4dd6a3dbc/placements.sqlite",
+    "sha256": "835c3e3f356954de56240ad28dcbbba490d42c9db88cd09e7aaf5bb263a4fc96",
+    "unchanged_after": true,
+    "count": 45345,
+    "targeted_rows": 8382,
+    "permutations": {
+      "D": [
+        [
+          "OD1",
+          "OD2"
+        ]
+      ],
+      "E": [
+        [
+          "OE1",
+          "OE2"
+        ]
+      ],
+      "F": [
+        [
+          "CD1",
+          "CD2"
+        ],
+        [
+          "CE1",
+          "CE2"
+        ]
+      ],
+      "Y": [
+        [
+          "CD1",
+          "CD2"
+        ],
+        [
+          "CE1",
+          "CE2"
+        ]
+      ]
+    },
+    "summary": [
+      {
+        "precision": "exact",
+        "name_ordered_unique": 45345,
+        "symmetry_unique": 45345,
+        "additional_alias_rows": 0,
+        "name_ordered_duplicate_groups": 0,
+        "symmetry_duplicate_groups": 0,
+        "by_aa": {
+          "D": {
+            "rows": 2767,
+            "before_unique": 2767,
+            "after_unique": 2767,
+            "additional_alias_rows": 0
+          },
+          "E": {
+            "rows": 2068,
+            "before_unique": 2068,
+            "after_unique": 2068,
+            "additional_alias_rows": 0
+          },
+          "F": {
+            "rows": 2207,
+            "before_unique": 2207,
+            "after_unique": 2207,
+            "additional_alias_rows": 0
+          },
+          "Y": {
+            "rows": 1340,
+            "before_unique": 1340,
+            "after_unique": 1340,
+            "additional_alias_rows": 0
+          }
+        }
+      },
+      {
+        "precision": 3,
+        "name_ordered_unique": 45339,
+        "symmetry_unique": 45339,
+        "additional_alias_rows": 0,
+        "name_ordered_duplicate_groups": 6,
+        "symmetry_duplicate_groups": 6,
+        "by_aa": {
+          "D": {
+            "rows": 2767,
+            "before_unique": 2767,
+            "after_unique": 2767,
+            "additional_alias_rows": 0
+          },
+          "E": {
+            "rows": 2068,
+            "before_unique": 2068,
+            "after_unique": 2068,
+            "additional_alias_rows": 0
+          },
+          "F": {
+            "rows": 2207,
+            "before_unique": 2207,
+            "after_unique": 2207,
+            "additional_alias_rows": 0
+          },
+          "Y": {
+            "rows": 1340,
+            "before_unique": 1340,
+            "after_unique": 1340,
+            "additional_alias_rows": 0
+          }
+        }
+      }
+    ],
+    "examples": [],
+    "traversal": {
+      "width": 8,
+      "deferred_source_assignments": 31198541,
+      "complete": false,
+      "traversal": "dyadic within each complete backbone range"
+    },
+    "elapsed_seconds": 1.315
+  },
+  "source_implementation": [
+    {
+      "file": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/designer-allowed-pl/vdm_core/placement_bank.py",
+      "sha256": "567fbbca0bf6ff6fb21ef22c3752f4d974ed944d15faa9ed7545efbcbe59561f",
+      "functions": [
+        "_insert_compact"
+      ],
+      "lines": [
+        252,
+        287
+      ],
+      "behavior": "np.argsort(names), same permutation of radii and coordinates, signed-zero normalization, SHA256(coordinates.tobytes()), chain:residue:AA prefix; preserve source aliases."
+    },
+    {
+      "file": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/designer-allowed-pl/vdm_core/compact_pl.py",
+      "sha256": "b920e386e0a0fa9832234d066895482df82bf34538b8dc650a5ceb6f3349d3f7",
+      "functions": [
+        "_transforms",
+        "insert"
+      ],
+      "lines": [
+        58,
+        70,
+        114,
+        131
+      ],
+      "behavior": "Normalize transformed world coordinates, order columns by np.argsort(names), hash exact ordered bytes, preserve aliases; no O or ring atom relabeling."
+    },
+    {
+      "file": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/designer-allowed-pl/vdm_core/goal_domains.py",
+      "sha256": "984a0ef8e82c36062aaaa1248b596f4ae232c049d57c8e07c45ea99e4d671038",
+      "functions": [
+        "BackboneRanges.__init__",
+        "GoalDomainQuery._states",
+        "GoalDomainQuery._publish"
+      ],
+      "lines": [
+        61,
+        69,
+        281,
+        330,
+        404,
+        440
+      ],
+      "behavior": "Require sorted matching sidechain atom dictionaries; transform conformers; publish stored coordinate bytes with the site/AA prefix and SHA256; source multiplicities remain separate."
+    },
+    {
+      "file": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/designer-allowed-pl/vdm_core/goal.cpp",
+      "sha256": "62e513fc65394022130dd712673246a842e6c55212ccc2cc85541e7abd2c3c2c",
+      "functions": [
+        "stored",
+        "states"
+      ],
+      "lines": [
+        227,
+        268
+      ],
+      "behavior": "Apply stored() to coordinates, compare entire ordered coordinate buffers by memcmp, and merge equal adjacent buffers; no atom permutation canonicalization."
+    }
+  ],
+  "reproducibility": {
+    "command_argv": [
+      "ssh",
+      "-o",
+      "BatchMode=yes",
+      "f102",
+      "PYTHONDONTWRITEBYTECODE=1 /xcf26/zpzeng/miniconda/bin/python -c 'import sqlite3,json,hashlib,time\nfrom pathlib import Path\nfrom collections import Counter,defaultdict\nimport numpy as np\np=Path('\\''/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/862d21643dcc4b5fac7d5dd4dd6a3dbc/placements.sqlite'\\'')\nstarted=time.perf_counter()\nsha=hashlib.sha256(p.read_bytes()).hexdigest()\ndb=sqlite3.connect(p.as_uri()+'\\''?mode=ro&immutable=1'\\'',uri=True)\nnames={aa:json.loads(n) for aa,n in db.execute('\\''SELECT aa,names FROM aa_atoms'\\'')}\nswaps={'\\''D'\\'':[('\\''OD1'\\'','\\''OD2'\\'')],'\\''E'\\'':[('\\''OE1'\\'','\\''OE2'\\'')],'\\''F'\\'':[('\\''CD1'\\'','\\''CD2'\\''),('\\''CE1'\\'','\\''CE2'\\'')],'\\''Y'\\'':[('\\''CD1'\\'','\\''CD2'\\''),('\\''CE1'\\'','\\''CE2'\\'')]}\nperm={}\nfor aa,pairs in swaps.items():\n ns=names[aa]; order=np.arange(len(ns))\n for a,b in pairs:\n  i,j=ns.index(a),ns.index(b);order[i],order[j]=order[j],order[i]\n perm[aa]=order\nbucket={(precision,sym):defaultdict(list) for precision in ('\\''exact'\\'',3) for sym in (False,True)}\ncounts=Counter()\nrows={}\nfor path,pos,resnum,aa,blob in db.execute('\\''SELECT path,pos,residue,aa,coords FROM placements'\\''):\n xyz=np.frombuffer(blob,dtype='\\''<f8'\\'').reshape(-1,3)\n rows[path]=(pos,resnum,aa,xyz)\n counts[aa]+=1\n for precision in ('\\''exact'\\'',3):\n  x=np.array(xyz,copy=True,dtype='\\''<f8'\\'') if precision=='\\''exact'\\'' else np.round(xyz,precision)\n  x[x==0.]=0.\n  plain=x.tobytes()\n  flipped=x[perm[aa]].tobytes() if aa in perm else plain\n  bucket[precision,False][(pos,aa,plain)].append(path)\n  bucket[precision,True][(pos,aa,min(plain,flipped))].append(path)\nsummary=[]\nexamples=[]\nfor precision in ('\\''exact'\\'',3):\n plain=bucket[precision,False]; sym=bucket[precision,True]\n row={'\\''precision'\\'':precision,'\\''name_ordered_unique'\\'':len(plain),'\\''symmetry_unique'\\'':len(sym),'\\''additional_alias_rows'\\'':len(plain)-len(sym)}\n row['\\''name_ordered_duplicate_groups'\\'']=sum(len(v)>1 for v in plain.values())\n row['\\''symmetry_duplicate_groups'\\'']=sum(len(v)>1 for v in sym.values())\n by_aa={}\n for aa in swaps:\n  before=sum(k[1]==aa for k in plain);after=sum(k[1]==aa for k in sym)\n  by_aa[aa]={'\\''rows'\\'':counts[aa],'\\''before_unique'\\'':before,'\\''after_unique'\\'':after,'\\''additional_alias_rows'\\'':before-after}\n row['\\''by_aa'\\'']=by_aa\n summary.append(row)\n for (pos,aa,key),paths in sym.items():\n  if aa not in perm or len(paths)<2:continue\n  for other in paths[1:]:\n   first=paths[0];a=rows[first][3];b=rows[other][3]\n   if precision=='\\''exact'\\'':\n    left=a;right=b\n   else:\n    left=np.round(a,precision);right=np.round(b,precision)\n   left=left.copy();right=right.copy();left[left==0.]=0.;right[right==0.]=0.\n   if left.tobytes()==right.tobytes():continue\n   if len(examples)<6:\n    rmsd=lambda d:float(np.sqrt(np.mean(np.sum(d*d,axis=1))))\n    examples.append({'\\''precision'\\'':precision,'\\''site1'\\'':rows[first][1],'\\''aa'\\'':aa,'\\''paths'\\'':[first,other],\n     '\\''named_rmsd_A'\\'':rmsd(a-b),'\\''symmetry_rmsd_A'\\'':rmsd(a-b[perm[aa]])})\nmetadata={k:json.loads(v) for k,v in db.execute('\\''SELECT key,value FROM metadata'\\'')}\nout={'\\''bank'\\'':str(p),'\\''sha256'\\'':sha,'\\''unchanged_after'\\'':hashlib.sha256(p.read_bytes()).hexdigest()==sha,\n     '\\''count'\\'':sum(counts.values()),'\\''targeted_rows'\\'':sum(counts[a] for a in swaps),\n     '\\''permutations'\\'':swaps,'\\''summary'\\'':summary,'\\''examples'\\'':examples,\n     '\\''traversal'\\'':metadata.get('\\''goal_reference'\\'',{}).get('\\''traversal'\\''),'\\''elapsed_seconds'\\'':round(time.perf_counter()-started,3)}\nprint(json.dumps(out,separators=('\\'','\\'','\\'':'\\'')))\n'"
+    ],
+    "python_script": "import sqlite3,json,hashlib,time\nfrom pathlib import Path\nfrom collections import Counter,defaultdict\nimport numpy as np\np=Path('/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/862d21643dcc4b5fac7d5dd4dd6a3dbc/placements.sqlite')\nstarted=time.perf_counter()\nsha=hashlib.sha256(p.read_bytes()).hexdigest()\ndb=sqlite3.connect(p.as_uri()+'?mode=ro&immutable=1',uri=True)\nnames={aa:json.loads(n) for aa,n in db.execute('SELECT aa,names FROM aa_atoms')}\nswaps={'D':[('OD1','OD2')],'E':[('OE1','OE2')],'F':[('CD1','CD2'),('CE1','CE2')],'Y':[('CD1','CD2'),('CE1','CE2')]}\nperm={}\nfor aa,pairs in swaps.items():\n ns=names[aa]; order=np.arange(len(ns))\n for a,b in pairs:\n  i,j=ns.index(a),ns.index(b);order[i],order[j]=order[j],order[i]\n perm[aa]=order\nbucket={(precision,sym):defaultdict(list) for precision in ('exact',3) for sym in (False,True)}\ncounts=Counter()\nrows={}\nfor path,pos,resnum,aa,blob in db.execute('SELECT path,pos,residue,aa,coords FROM placements'):\n xyz=np.frombuffer(blob,dtype='<f8').reshape(-1,3)\n rows[path]=(pos,resnum,aa,xyz)\n counts[aa]+=1\n for precision in ('exact',3):\n  x=np.array(xyz,copy=True,dtype='<f8') if precision=='exact' else np.round(xyz,precision)\n  x[x==0.]=0.\n  plain=x.tobytes()\n  flipped=x[perm[aa]].tobytes() if aa in perm else plain\n  bucket[precision,False][(pos,aa,plain)].append(path)\n  bucket[precision,True][(pos,aa,min(plain,flipped))].append(path)\nsummary=[]\nexamples=[]\nfor precision in ('exact',3):\n plain=bucket[precision,False]; sym=bucket[precision,True]\n row={'precision':precision,'name_ordered_unique':len(plain),'symmetry_unique':len(sym),'additional_alias_rows':len(plain)-len(sym)}\n row['name_ordered_duplicate_groups']=sum(len(v)>1 for v in plain.values())\n row['symmetry_duplicate_groups']=sum(len(v)>1 for v in sym.values())\n by_aa={}\n for aa in swaps:\n  before=sum(k[1]==aa for k in plain);after=sum(k[1]==aa for k in sym)\n  by_aa[aa]={'rows':counts[aa],'before_unique':before,'after_unique':after,'additional_alias_rows':before-after}\n row['by_aa']=by_aa\n summary.append(row)\n for (pos,aa,key),paths in sym.items():\n  if aa not in perm or len(paths)<2:continue\n  for other in paths[1:]:\n   first=paths[0];a=rows[first][3];b=rows[other][3]\n   if precision=='exact':\n    left=a;right=b\n   else:\n    left=np.round(a,precision);right=np.round(b,precision)\n   left=left.copy();right=right.copy();left[left==0.]=0.;right[right==0.]=0.\n   if left.tobytes()==right.tobytes():continue\n   if len(examples)<6:\n    rmsd=lambda d:float(np.sqrt(np.mean(np.sum(d*d,axis=1))))\n    examples.append({'precision':precision,'site1':rows[first][1],'aa':aa,'paths':[first,other],\n     'named_rmsd_A':rmsd(a-b),'symmetry_rmsd_A':rmsd(a-b[perm[aa]])})\nmetadata={k:json.loads(v) for k,v in db.execute('SELECT key,value FROM metadata')}\nout={'bank':str(p),'sha256':sha,'unchanged_after':hashlib.sha256(p.read_bytes()).hexdigest()==sha,\n     'count':sum(counts.values()),'targeted_rows':sum(counts[a] for a in swaps),\n     'permutations':swaps,'summary':summary,'examples':examples,\n     'traversal':metadata.get('goal_reference',{}).get('traversal'),'elapsed_seconds':round(time.perf_counter()-started,3)}\nprint(json.dumps(out,separators=(',',':')))\n",
+    "invocation": {
+      "deviceId": "b20cacf1-1a8b-4b1c-90c5-d960d0c56023",
+      "instanceId": "ywl-current",
+      "method": "command/exec",
+      "processId": "vdm-dedup-symmetry-census-01",
+      "yieldTimeMs": 5000,
+      "timeoutMs": 30000
+    },
+    "native_receipt": {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-dedup-symmetry-census-01",
+        "status": "exited",
+        "stdout": "{\"bank\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/862d21643dcc4b5fac7d5dd4dd6a3dbc/placements.sqlite\",\"sha256\":\"835c3e3f356954de56240ad28dcbbba490d42c9db88cd09e7aaf5bb263a4fc96\",\"unchanged_after\":true,\"count\":45345,\"targeted_rows\":8382,\"permutations\":{\"D\":[[\"OD1\",\"OD2\"]],\"E\":[[\"OE1\",\"OE2\"]],\"F\":[[\"CD1\",\"CD2\"],[\"CE1\",\"CE2\"]],\"Y\":[[\"CD1\",\"CD2\"],[\"CE1\",\"CE2\"]]},\"summary\":[{\"precision\":\"exact\",\"name_ordered_unique\":45345,\"symmetry_unique\":45345,\"additional_alias_rows\":0,\"name_ordered_duplicate_groups\":0,\"symmetry_duplicate_groups\":0,\"by_aa\":{\"D\":{\"rows\":2767,\"before_unique\":2767,\"after_unique\":2767,\"additional_alias_rows\":0},\"E\":{\"rows\":2068,\"before_unique\":2068,\"after_unique\":2068,\"additional_alias_rows\":0},\"F\":{\"rows\":2207,\"before_unique\":2207,\"after_unique\":2207,\"additional_alias_rows\":0},\"Y\":{\"rows\":1340,\"before_unique\":1340,\"after_unique\":1340,\"additional_alias_rows\":0}}},{\"precision\":3,\"name_ordered_unique\":45339,\"symmetry_unique\":45339,\"additional_alias_rows\":0,\"name_ordered_duplicate_groups\":6,\"symmetry_duplicate_groups\":6,\"by_aa\":{\"D\":{\"rows\":2767,\"before_unique\":2767,\"after_unique\":2767,\"additional_alias_rows\":0},\"E\":{\"rows\":2068,\"before_unique\":2068,\"after_unique\":2068,\"additional_alias_rows\":0},\"F\":{\"rows\":2207,\"before_unique\":2207,\"after_unique\":2207,\"additional_alias_rows\":0},\"Y\":{\"rows\":1340,\"before_unique\":1340,\"after_unique\":1340,\"additional_alias_rows\":0}}}],\"examples\":[],\"traversal\":{\"width\":8,\"deferred_source_assignments\":31198541,\"complete\":false,\"traversal\":\"dyadic within each complete backbone range\"},\"elapsed_seconds\":1.315}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "638727f1-5766-4642-9633-dd9ec0d26661"
+    },
+    "source_hash_receipt": {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-dedup-symmetry-source-hashes-01",
+        "status": "exited",
+        "stdout": "240:    for(int h=0;h<nj;++h) {\n241:        auto& r=jobs[h];\n242:        size_t width=m*3, bytes=width*sizeof(double);\n243:        std::vector<byte> keep(r.n);\n244:        for (size_t k=0;k<width*r.n;++k) r.xyz[k]=stored(r.xyz[k]);\n245:        immutable(fixed,r.n,m,r.xyz,r.pos,radii,r.exemptions,scale,keep.data());\n246:        std::vector<int> order;\n247:        order.reserve(r.n);\n248:        for (int k=0;k<r.n;++k) if (keep[k]) {\n249:            int j=order.size();\n250:            order.push_back(j);\n251:            r.sources[j]=r.sources[k];\n252:            if (j!=k) std::copy_n(r.xyz+width*k,width,r.xyz+width*j);\n253:        }\n254:        r.accepted=order.size();\n255:        auto compare=[&](int a,int b){return std::memcmp(r.xyz+width*a,r.xyz+width*b,bytes);};\n256:        std::sort(order.begin(), order.end(), [&](int a,int b){return compare(a,b)<0;});\n257:        std::vector<double> sorted(width*r.accepted);\n258:        int unique=0;\n259:        for (int j=0;j<r.accepted;++j) {\n260:            int k=order[j];\n261:            if (j==0 || compare(k,order[j-1])!=0) {\n262:                if (m) std::copy_n(r.xyz+width*k,width,sorted.data()+width*unique);\n263:                ++unique;\n264:            }\n265:            r.inverse[k]=unique-1;\n266:        }\n267:        r.unique_count=unique;\n268:        if (m) std::copy_n(sorted.data(),width*unique,r.xyz);\n{\"placement_bank.py\": \"567fbbca0bf6ff6fb21ef22c3752f4d974ed944d15faa9ed7545efbcbe59561f\", \"compact_pl.py\": \"b920e386e0a0fa9832234d066895482df82bf34538b8dc650a5ceb6f3349d3f7\", \"goal_domains.py\": \"984a0ef8e82c36062aaaa1248b596f4ae232c049d57c8e07c45ea99e4d671038\", \"goal.cpp\": \"62e513fc65394022130dd712673246a842e6c55212ccc2cc85541e7abd2c3c2c\"}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "f4f69a9c-14f9-4ed3-93eb-a994ba3eb7f4"
+    },
+    "source_read_receipts": [
+      {
+        "processId": "vdm-dedup-symmetry-source-0",
+        "requestId": "c62cbf47-e686-4950-8be2-2ea6f5067813"
+      },
+      {
+        "processId": "vdm-dedup-symmetry-source-1",
+        "requestId": "e5c941a9-6630-424f-9698-4255514e9004"
+      },
+      {
+        "processId": "vdm-dedup-symmetry-path-0",
+        "requestId": "09f9fa72-26a1-49c1-a06a-c6c0310913fe"
+      },
+      {
+        "processId": "vdm-dedup-symmetry-path-1",
+        "requestId": "177e5dbc-06b5-40ac-9bd6-224db86235fb"
+      },
+      {
+        "processId": "vdm-dedup-symmetry-path-2",
+        "requestId": "4729d7db-ee39-4050-bda4-c709b7c1a42c"
+      },
+      {
+        "processId": "vdm-dedup-symmetry-kernel-1",
+        "requestId": "a998a3c2-e2c5-4359-b3ec-a9b08c7c43a3"
+      },
+      {
+        "processId": "vdm-dedup-symmetry-kernel-key-01",
+        "requestId": "3198f0f2-4379-4f1b-bf2a-37a5e72f92f6"
+      }
+    ]
+  },
+  "recommendation": {
+    "this_round": "Record the exact limitation and zero additional merges; retain the existing bank identity.",
+    "prerequisite_for_any_future_symmetry_normalization": "Define residue state and atom-name permutation semantics, preserve all source aliases and reversible atom-name mappings, and validate source/contact-witness remapping. Measure benefit on a representative population before changing persisted placement keys."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "8,9",
+    "/xcf26/zpzeng/.gh_container/envs/_gh_apptainer/bin/apptainer",
+    "exec",
+    "--bind",
+    "/xcf26:/xcf26:ro,/xcfhome:/xcfhome:ro,/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214:/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214",
+    "/xcf26/zpzeng/.gh_container/images/Astrolabe_a13_schema_runtime_20261118.sif",
+    "/alphafold3_venv/bin/python",
+    "-c",
+    "import subprocess,pathlib,json,time; o=pathlib.Path('/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214'); jobs=[('lazy',['/alphafold3_venv/bin/python',str(o/'main-port-lazy-check.py')],'/tmp'),('resources',['/alphafold3_venv/bin/python','-m','pytest','-q','tests/test_phase6c2_pipeline_init.py','-k','native_vdm_params_only_for_enabled_term or validate_nonstandard_backend_compat_and_needs_molfile','-p','no:cacheprovider'],str(o/'astrolabe-main-adapter'))]; results=[]\nfor label,args,cwd in jobs:\n start=time.time(); p=subprocess.run(args,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True); (o/('main-port-'+label+'-sif.log')).write_text(p.stdout+'\\nSTDERR\\n'+p.stderr); results.append({'label':label,'argv':args,'cwd':cwd,'exit':p.returncode,'seconds':time.time()-start,'stdout_tail':p.stdout[-1800:],'stderr_tail':p.stderr[-800:]}); print(json.dumps(results[-1]),flush=True)\n(o/'main-port-sif-checks.json').write_text(json.dumps(results,indent=2)+'\\n')"
+  ],
+  "env_overlay": {
+    "APPTAINERENV_PYTHONPATH": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/astrolabe-main-adapter:/xcf26/zpzeng/.gh_container/envs/astrolabe-startup-deps-20261106:/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/runs/control/test-deps",
+    "APPTAINERENV_PYTHONDONTWRITEBYTECODE": "1",
+    "APPTAINERENV_CUDA_VISIBLE_DEVICES": "",
+    "APPTAINERENV_OMP_NUM_THREADS": "1",
+    "APPTAINERENV_OPENBLAS_NUM_THREADS": "1",
+    "APPTAINERENV_MKL_NUM_THREADS": "1",
+    "APPTAINERENV_NUMEXPR_NUM_THREADS": "1",
+    "APPTAINERENV_PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  }
+}

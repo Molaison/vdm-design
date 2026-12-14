@@ -1,0 +1,37 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "4,5",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/bin/python",
+    "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/benchmarks/native_candidate_repair.py",
+    "--job",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/config/gpcr101-job.json",
+    "--observer",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/config/gpcr101-observer.json",
+    "--output",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v3",
+    "--budgets",
+    "1",
+    "2",
+    "4",
+    "--target-per-budget",
+    "1",
+    "--max-attempts-per-budget",
+    "3",
+    "--walltime-seconds",
+    "900",
+    "--run-id",
+    "native-gpcr101-repair-v3"
+  ],
+  "environment": {
+    "PYTHONPATH": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/src",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "CUDA_VISIBLE_DEVICES": "",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  },
+  "comparison": "Same full parent mask, deterministic edit-count seed selection, native thresholds and CPU4,5. v3 changes fair module-combination traversal only; OS page cache not cleared."
+}

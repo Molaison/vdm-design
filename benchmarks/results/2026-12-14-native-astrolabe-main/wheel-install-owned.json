@@ -1,0 +1,22 @@
+{
+  "argv": [
+    "/xcf26/zpzeng/.local/bin/uv",
+    "pip",
+    "install",
+    "--python",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/bin/python",
+    "--no-deps",
+    "--offline",
+    "--no-index",
+    "--target",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/wheels/vdm_design-0.2.0-py3-none-any.whl"
+  ],
+  "exit_code": 0,
+  "output": "Using CPython 3.11.13 interpreter at: gitrepo/vdm-design/.local/cpu/bin/python\nResolved 1 package in 4ms\nPrepared 1 package in 11ms\nwarning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.\n         If the cache and target directories are on different filesystems, hardlinking may not be supported.\n         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.\nInstalled 1 package in 53ms\n + vdm-design==0.2.0 (from file:///xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/wheels/vdm_design-0.2.0-py3-none-any.whl)\n",
+  "verification": {
+    "exit_code": 0,
+    "stdout": "{\"version\": \"0.2.0\", \"origin\": \"/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0/vdm_design/__init__.py\", \"native_worker\": \"/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0/vdm_design/native_worker.py\", \"energy_policy\": \"64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587\"}\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/xcf26/zpzeng/.local/bin/structset",
+    "selection",
+    "verify-bundle",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/structset/final-cli-review",
+    "--store",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/structset/native-validation.sqlite",
+    "--json"
+  ],
+  "exit": 0,
+  "stdout": "{\"ok\": true, \"command\": \"selection verify-bundle\", \"data\": {\"ok\": true, \"bundle\": \"/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/structset/final-cli-review\", \"checked_files\": 5, \"errors\": []}}\n",
+  "stderr": ""
+}

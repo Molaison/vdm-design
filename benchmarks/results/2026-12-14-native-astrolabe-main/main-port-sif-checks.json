@@ -1,0 +1,33 @@
+[
+  {
+    "label": "lazy",
+    "argv": [
+      "/alphafold3_venv/bin/python",
+      "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/main-port-lazy-check.py"
+    ],
+    "cwd": "/tmp",
+    "exit": 0,
+    "seconds": 9.40805196762085,
+    "stdout_tail": "{\"astrolabe.design.trajectory_recovery\": {\"status\": \"PASS\"}, \"astrolabe.mutators.base\": {\"status\": \"PASS\"}, \"astrolabe.runtime.pipeline_init\": {\"status\": \"PASS\"}, \"astrolabe.runtime.runtime_requirements\": {\"status\": \"PASS\"}, \"disabled_term\": {\"status\": \"PASS\"}, \"disabled_vdm\": {\"required_imports\": [\"absl\", \"jsonschema\"], \"status\": \"PASS\"}, \"no_vdm\": {\"required_imports\": [\"absl\", \"jsonschema\"], \"status\": \"PASS\"}, \"null_term\": {\"status\": \"PASS\"}, \"selected_vdm\": {\"required_imports\": [\"absl\", \"jsonschema\", \"pyrosetta\", \"vdm_design\"], \"status\": \"PASS\"}}\n",
+    "stderr_tail": ""
+  },
+  {
+    "label": "resources",
+    "argv": [
+      "/alphafold3_venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_phase6c2_pipeline_init.py",
+      "-k",
+      "native_vdm_params_only_for_enabled_term or validate_nonstandard_backend_compat_and_needs_molfile",
+      "-p",
+      "no:cacheprovider"
+    ],
+    "cwd": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/astrolabe-main-adapter",
+    "exit": 0,
+    "seconds": 7.2736756801605225,
+    "stdout_tail": "....                                                                     [100%]\n4 passed, 6 deselected in 5.43s\n",
+    "stderr_tail": ""
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "schema": "vdm.native_candidate_repair.summary.v1",
+  "termination": "walltime_budget",
+  "wall_seconds": 561.7601738100639,
+  "phases": [
+    {
+      "budget": 1,
+      "delivered": 1,
+      "matching_edit_count": 1,
+      "attempts": 1,
+      "status": "target_met"
+    },
+    {
+      "budget": 2,
+      "delivered": 0,
+      "matching_edit_count": 0,
+      "attempts": 1,
+      "status": "walltime_budget"
+    }
+  ],
+  "attempts": 2,
+  "accepted": 1,
+  "unique_sequences": 1,
+  "scientific_exhaustions": 0,
+  "snapshot_resume": {
+    "requested": true,
+    "status": "not_started"
+  },
+  "error": null,
+  "all_phase_targets_met": false,
+  "parent_unchanged": true,
+  "qualification_stage": "Final physical gates, intermediate traversal. S175G is polar removal, not new interaction. Diagnostic early stop is not exhaustion."
+}

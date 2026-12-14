@@ -1,0 +1,10 @@
+{
+  "purpose": "fresh public Astrolabe mutator with final HB/BUN/energy policy",
+  "previous_input": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v3/input.json",
+  "previous_input_sha256": "5b0f2e0d682bf7d4fce29e47d47be1e38da3ba0f2c62b5e3fa201191eb82c95e",
+  "only_input_changes": "owned output/raw/scratch paths; scientific inputs, mask, seed 47205 and mutation_num=1 retained",
+  "astrolabe_source": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-native-validation-20261214",
+  "core_source_manifest": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/final-source-v4-manifest.json",
+  "core_source_manifest_sha256": "22462536852f0ff83d137f048a38a8a2e7a77f472a9e5d18b6dcfe50e1969bfe",
+  "historical_candidates": "v3 D273N passed intermediate HB/BUN only and was rejected by final native energy policy"
+}

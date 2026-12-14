@@ -1,0 +1,29 @@
+{
+  "base": "ea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0",
+  "bundle": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/astrolabe-main-vdm-native.bundle",
+  "bundle_bytes": 20864,
+  "bundle_heads": "2c76c7a4e74eb837926997aab499c9a174c02775 HEAD",
+  "bundle_sha256": "2e50a34d2110f8f54c57cc8a139b48d3aa0847d379acdcdf98b8e8b9e7a3f23d",
+  "bundle_verify": "\u8fd9\u4e2a\u5f52\u6863\u5305\u4e2d\u542b\u6709\u8fd9\u4e2a\u5f15\u7528\uff1a\n2c76c7a4e74eb837926997aab499c9a174c02775 HEAD\n\u8fd9\u4e2a\u5f52\u6863\u5305\u9700\u8981\u8fd9\u4e2a\u5f15\u7528\uff1a\nea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0 \n\u8be5\u5f52\u6863\u5305\u4f7f\u7528\u7684\u54c8\u5e0c\u7b97\u6cd5\uff1asha1\n",
+  "canary": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1",
+  "commit": "2c76c7a4e74eb837926997aab499c9a174c02775",
+  "commit_count": 1,
+  "committed_source_matches_canary": true,
+  "patch": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/main-vdm-native-port.patch",
+  "patch_sha256": "391ddc937db129682fa1cc4a41d6b79094929280be71e3039b749a804ca43154",
+  "production_activation": "pending integration owner",
+  "production_main": {
+    "head": "ea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0",
+    "modified_by_this_step": false,
+    "status": [
+      " M vendor/protenix",
+      "?? .claude/"
+    ]
+  },
+  "review_receipt": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/main-port-final-review.json",
+  "schema": "astrolabe.vdm_main_port.delivery.v1",
+  "source_file_count": 545,
+  "source_manifest_sha256": "666cfdf2e89398d4f054ec016e50338ea3093f59102226b687653eada1612e01",
+  "worktree": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/astrolabe-main-adapter",
+  "worktree_clean": true
+}

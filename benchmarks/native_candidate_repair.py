@@ -61,6 +61,20 @@ def source_receipt():
             "driver": file_reference(__file__)}
 
 
+def proposal_category(receipt):
+    """Classify a delivered receipt without double-counting mixed repairs."""
+    if receipt.get("accepted") is not True:
+        raise ValueError("Only finally accepted proposals have an output category")
+    objectives = {objective for module in receipt["requirements"]["modules"]
+                  for objective in module["objectives"]}
+    if not objectives or not objectives <= {"claimed_hbonds", "joint_packing", "polar_removal"}:
+        raise ValueError("Unrecognized validated proposal objectives")
+    interaction = bool(objectives & {"claimed_hbonds", "joint_packing"})
+    removal = "polar_removal" in objectives
+    return ("mixed_interaction_and_polar_removal" if interaction and removal else
+            "interaction_only" if interaction else "polar_removal_only")
+
+
 def verify_proposal(proposal, request, parent_sequence, delivered):
     receipt = proposal.evidence.get("interaction_validation", {})
     if receipt.get("accepted") is not True:
@@ -82,6 +96,7 @@ def verify_proposal(proposal, request, parent_sequence, delivered):
     if proposal.sequence in delivered:
         raise AssertionError("Same-parent sequence repeated across deliveries or resume")
     return {"actual_edit_count": actual, "preview_identity": preview,
+            "proposal_category": proposal_category(receipt),
             "sequence_sha256": hashlib.sha256(proposal.sequence.encode()).hexdigest(),
             "declared_edges": receipt["declared_edges"],
             "verified_edges": len(receipt["verified_edges"]),
@@ -238,6 +253,12 @@ def run(args):
                "wall_seconds": time.perf_counter() - started, "phases": phase_results,
                "attempts": len(rows), "accepted": sum(row["status"] == "accepted" for row in rows),
                "unique_sequences": len(delivered),
+               "proposal_categories": {
+                   category: sum(row["status"] == "accepted"
+                                 and row.get("checks", {}).get("proposal_category") == category
+                                 for row in rows)
+                   for category in ("interaction_only", "polar_removal_only",
+                                    "mixed_interaction_and_polar_removal")},
                "scientific_exhaustions": sum(row["status"] == "scientific_exhaustion" for row in rows),
                "snapshot_resume": resume, "error": error,
                "all_phase_targets_met": bool(phase_results) and len(phase_results) == len(args.budgets)

@@ -1,5 +1,7 @@
 # Current Implementation Map
 
+Historical map of the pre-0.2 extraction and refinement. The current native admission, actual Astrolabe main integration and validation results are documented in the [0.2 repair report](CANDIDATE_REPAIR_20261214.md).
+
 ## Audited revisions and ownership
 
 The starting state was checked against actual Git state and source, rather than a historical task label.

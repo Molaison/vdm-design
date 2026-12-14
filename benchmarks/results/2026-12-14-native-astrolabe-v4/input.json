@@ -1,0 +1,129 @@
+{
+  "ananas_path": null,
+  "enable_pyrosetta": false,
+  "evaluator": {
+    "enabled_aliases": [
+      "Parent"
+    ],
+    "evaluator_terms": {
+      "Parent": {
+        "_type": "generated_structure",
+        "initial_structures": {
+          "ABC": "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/runs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/33_b3489095_pocket_and_template_validation/03_47205_exact_parent/results/12_47205_exact_parent__drd1_nvp_v19_47205_step009_legacy_exact_root__001_run__structures__by-sha256__c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f.cif"
+        }
+      }
+    }
+  },
+  "exclude_AA": [],
+  "homologies": {},
+  "loss": {
+    "loss_terms": {}
+  },
+  "mutator": {
+    "enabled_aliases": [
+      "VDMLigand"
+    ],
+    "proposal_batch": {
+      "count": 1,
+      "mode": "stack"
+    },
+    "mutator_terms": {
+      "VDMLigand": {
+        "_type": "vdm_ligand",
+        "multi_site": true,
+        "binder_chain": "A",
+        "ligand_chain": "B",
+        "scan_workers": 4,
+        "python_bin": "/xcf26/zpzeng/miniconda/bin/python",
+        "repo_path": "/xcf26/zpzeng/practice_arena/050_test_COMBS/vdm_designer_bl1_zbv_combinations",
+        "database_path": "/xcf26/zpzeng/practice_arena/050_test_COMBS/Combs2024/database/database/vdMs",
+        "cg_atommap": "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/inputs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/20_adrb2_nvp_ty_ligand_vdm/01_nvp_cg.json"
+      }
+    }
+  },
+  "raw_model_results_dir": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/raw",
+  "repeats": 1,
+  "search": null,
+  "seed": 47205,
+  "seqs": {
+    "A": "+FSVRILTACFLSLLILSTLLGNTLVCAAVIRFRHLRSKVTNFFVISLAVSDLLVAVLVMPWKAVAEIAGFWPFGSFCNI YV +AF SIM +C ST +ASILNLCVISVDRYWAISSPFRYERKMTPKAAFILISVAWTLSVL I +SFIPVQLSWHKAKPTSPSDGNATSLAETIDNCDSSLSRT YS +I SSSI +I A +FYIPVAIMIVTYTRIYRIAQKQIRRIAALERAAVHAKNCQTTTGNGKPVECSQPESSFKMSFKRETKVLKTLSVIMGVFVCC W +LP LF +IL D +CILPFCGSGETQPFCIDSNT F +DVF V +WFG W +ANSSLNPIIYAFNADFRKAFSTL",
+    "B": "+NVP",
+    "C": "+NSKTEDQRNEEKAQREANKKIEKQLQKDKQVYRATHRLLLLGADNSGKSTIVKQMRILHGGSGGSGGTSGIFETKFQVDKVNFHMFDVGGQRDERRKWIQCFNDVTAIIFVVDSSDYNRLQEALNLFKSIWNNRWLRTISVILFLNKQDLLAEKVLAGKSKIEDYFPEFARYTTPEDATPEPGEDPRVTRAKYFIRDEFLRISTASGDGRHYCYPHFTCAVDTENARRIFNDCRDIIQRMHLRQYELL"
+  },
+  "stages": {
+    "default": {
+      "acceptance_threshold": null,
+      "early_stopping": null,
+      "evaluator": "Parent",
+      "mutation_num": 1,
+      "mutators": [
+        "VDMLigand"
+      ],
+      "oligo": [
+        "ABC"
+      ],
+      "weighted_score_expression": "0.0"
+    }
+  },
+  "steps": 2,
+  "task_name": "gpcr47205_baseline_fixed_parent_10",
+  "types": {
+    "A": "p",
+    "B": "c",
+    "C": "p",
+    "D": "p",
+    "E": "p"
+  },
+  "use_metropolis_acceptance": false,
+  "weight_path": {
+    "ligandmpnn": "/xcfhome/zpzeng/gitrepo/ligandmpnn/model_params",
+    "alphafold3": "/xcfhome/pubdata/folding/alphafold3/models"
+  },
+  "out_dir": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/out",
+  "ligandmpnn_backend_defaults": {
+    "batch_size": 1,
+    "bias_AA": "${oc.select:aa_bias.bias_AA,\"\"}",
+    "chains_to_design": null,
+    "checkpoint_global_label_membrane_mpnn": "${weight_path.ligandmpnn}/global_label_membrane_mpnn_v_48_020.pt",
+    "checkpoint_ligand_mpnn": "${weight_path.ligandmpnn}/ligandmpnn_v_32_020_25.pt",
+    "checkpoint_per_residue_label_membrane_mpnn": "${weight_path.ligandmpnn}/per_residue_label_membrane_mpnn_v_48_020.pt",
+    "checkpoint_protein_mpnn": "${weight_path.ligandmpnn}/proteinmpnn_v_48_020.pt",
+    "checkpoint_soluble_mpnn": "${weight_path.ligandmpnn}/solublempnn_v_48_020.pt",
+    "design_pattern": "",
+    "design_pattern_range": "",
+    "fasta_seq_separation": ":",
+    "file_ending": "",
+    "global_transmembrane_label": 0,
+    "homo_oligomer": 0,
+    "ligand_mpnn_cutoff_for_score": 8.0,
+    "ligand_mpnn_use_atom_context": 1,
+    "ligand_mpnn_use_side_chain_context": 1,
+    "model_type": "ligand_mpnn",
+    "number_of_batches": 1,
+    "omit_AA": "${exclude_AA}",
+    "out_folder": null,
+    "parse_atoms_with_zero_occupancy": 1,
+    "save_stats": 0,
+    "seed": "${seed}",
+    "temperature": 0.3,
+    "entropy_cutoff": null,
+    "verbose": 0,
+    "zero_indexed": 0,
+    "fixed_residues": "",
+    "fixed_residues_multi": "",
+    "bias_mode": "${oc.select:aa_bias.mode,\"additive\"}",
+    "omit_AA_per_residue": "${oc.select:aa_bias.omit_AA_per_residue,\"\"}",
+    "omit_AA_per_residue_multi": "${oc.select:aa_bias.omit_AA_per_residue_multi,\"\"}",
+    "bias_AA_per_residue": "${oc.select:aa_bias.bias_AA_per_residue,\"\"}",
+    "bias_AA_per_residue_multi": "${oc.select:aa_bias.bias_AA_per_residue_multi,\"\"}",
+    "parse_these_chains_only": "",
+    "pdb_path": null,
+    "pdb_path_multi": "",
+    "redesigned_residues": "",
+    "redesigned_residues_multi": "",
+    "symmetry_residues": "",
+    "symmetry_weights": "",
+    "transmembrane_buried": "",
+    "transmembrane_interface": ""
+  }
+}

@@ -1,5 +1,7 @@
 # Scientific and algorithmic refinement — delivery record
 
+Historical pre-0.2 refinement record. See the [0.2 repair report](CANDIDATE_REPAIR_20261214.md) for the current physical admission rules, real native results and activated Astrolabe main integration.
+
 ## Outcome and evidence boundary
 
 This branch implements a targeted PL materialization optimization, optional conformer/backbone/Typed policies, source-support accounting and a reusable scientific benchmark/diagnostic layer. It preserves the existing compositional sampler and standalone/Astrolabe core boundary. Independent review found and fixed actual counting, timing, provenance and angular-numerics errors.

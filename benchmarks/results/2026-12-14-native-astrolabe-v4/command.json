@@ -1,0 +1,18 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "8,9",
+    "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-native-validation-20261214/scripts/astrolabe",
+    "run",
+    "--standalone",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/input.json",
+    "--proposal-only",
+    "--profile"
+  ],
+  "environment": {
+    "ASTROLABE_RUNTIME_CONFIG": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/runtime.json"
+  },
+  "purpose": "actual default mutator wiring; concurrent separate CPUs, not performance benchmark",
+  "operational_walltime_seconds": 900
+}

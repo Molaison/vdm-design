@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "scope": "public API state/seen/native protocol roundtrip only; no new candidate sampled",
+  "calls": [
+    "DesignEngine.open",
+    "restore_state",
+    "snapshot_state",
+    "record_dispatched_combination(existing sequence)",
+    "snapshot_state",
+    "shutdown"
+  ],
+  "binding": "native-gpcr101-repair-v5",
+  "snapshot_sha256": "fa580e79e5df2b2675b197dd30931782d95dc9182f2f6e1131c7284347faf723",
+  "complete_state_equal": true,
+  "existing_delivered_sequence_retained": true,
+  "duplicate_dispatch_replay_idempotent": true,
+  "seen_sequence_count": 1,
+  "native_validation_identity": "9faf0e9348154c822acd1f0f048b56166208ba0f830aef0937080a823abccba3",
+  "native_validation_protocol": "fdeedb3c114f95cc1d012c015588260f290de9f2b39982ce4ee10bd88c5fcf68",
+  "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+  "native_observer_counts": {},
+  "seconds": 0.21876622003037483
+}

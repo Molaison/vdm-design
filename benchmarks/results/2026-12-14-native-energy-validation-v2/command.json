@@ -1,0 +1,25 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "6,7",
+    "/xcf26/zpzeng/.gh_container/envs/_gh_apptainer/bin/apptainer",
+    "exec",
+    "--bind",
+    "/xcf26:/xcf26:ro,/xcfhome:/xcfhome:ro,/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214:/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214",
+    "/xcf26/zpzeng/.gh_container/images/Astrolabe_a13_schema_runtime_20261118.sif",
+    "/alphafold3_venv/bin/python",
+    "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/benchmarks/native_energy_validation.py",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-energy-validation-v2"
+  ],
+  "env": {
+    "APPTAINERENV_PYTHONPATH": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/src:/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/Astrolabe-interaction-audit:/xcf26/zpzeng/.gh_container/envs/astrolabe-startup-deps-20261106:/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/runs/control/test-deps",
+    "APPTAINERENV_PYTHONDONTWRITEBYTECODE": "1",
+    "APPTAINERENV_CUDA_VISIBLE_DEVICES": "",
+    "APPTAINERENV_OMP_NUM_THREADS": "1",
+    "APPTAINERENV_OPENBLAS_NUM_THREADS": "1",
+    "APPTAINERENV_MKL_NUM_THREADS": "1",
+    "APPTAINERENV_NUMEXPR_NUM_THREADS": "1"
+  }
+}

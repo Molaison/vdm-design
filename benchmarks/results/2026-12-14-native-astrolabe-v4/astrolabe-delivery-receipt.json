@@ -1,0 +1,26 @@
+{
+  "baseline": "1e9f6bf77d219e6da8dcb5c6b894e9c2eb422828",
+  "parent": "4f5de2ce5f17048473a0578d5d3494b4afcf6daf",
+  "commit": "91b33050de0b30a8c567d6d7c654a5dcb38f304c",
+  "ref": "HEAD",
+  "worktree": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-native-validation-20261214",
+  "named_branch_created": false,
+  "remote_push": false,
+  "bundle": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/vdm-design-core-native-validation.bundle",
+  "bundle_bytes": 12642,
+  "bundle_sha256": "b021e8f10c4b8b26232a8dd1f8a527bb7ddfcf39c95cac59ebf8e6c83ada3fd0",
+  "verify_exit": 0,
+  "verify_stdout": "\u8fd9\u4e2a\u5f52\u6863\u5305\u4e2d\u542b\u6709\u8fd9\u4e2a\u5f15\u7528\uff1a\n91b33050de0b30a8c567d6d7c654a5dcb38f304c HEAD\n\u8fd9\u4e2a\u5f52\u6863\u5305\u9700\u8981\u8fd9\u4e2a\u5f15\u7528\uff1a\n1e9f6bf77d219e6da8dcb5c6b894e9c2eb422828 \n\u8be5\u5f52\u6863\u5305\u4f7f\u7528\u7684\u54c8\u5e0c\u7b97\u6cd5\uff1asha1\n",
+  "verify_stderr": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/vdm-design-core-native-validation.bundle \u53ef\u4ee5\n",
+  "status": "",
+  "code_sha256": {
+    "astrolabe/mutators/rfd4_feedback.py": "862eb36344aeb2a0b90aeb2baec683989544d7c039b15ed1d8ba3fc8e00f2354",
+    "astrolabe/mutators/vdm_ligand.py": "75df4d1cc95a15999d6c1237947f6370fa9da58754f55956344c79adfbe679c8",
+    "astrolabe/mutators/vdm_native_validation.py": "63e6c4587e2913476e49842f8b3dae4819a2aaf9bc7a043cc5df9c964131e12d",
+    "astrolabe/runtime/pipeline_init.py": "af16a863c7696b589a612d06bdfa1d69cc26087a4ccc6a0c54b1184e2afd55a1",
+    "astrolabe/runtime/runtime_requirements.py": "52950d1e59458d9c91dfec01c783ab07f37812d633675c292fd4c75de827149f",
+    "docs/architecture_convergence.md": "e62bef78060582bfa72b14de5ba94ef0b03b1f36d36bc94949445b5a3bc0a565",
+    "docs/repository_mental_model.md": "8ef356ff371324442912b1e71ec29310154b759d509e7688a5e971fd517b24fb"
+  },
+  "patch_sha256": "d1d30dadb0590b468e10b9ac1bf2b5a5f9bd169902caa4e909e01a6d0b4d29d0"
+}

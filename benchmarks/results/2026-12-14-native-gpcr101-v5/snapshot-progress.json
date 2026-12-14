@@ -1,0 +1,286 @@
+{
+  "identity": {
+    "backend_source_sha256": "145893c7160c4b4506cee2d85f025ee785364007f66281c04169a8e2e2a4493c",
+    "binder_chain": null,
+    "binding": "native-gpcr101-repair-v5",
+    "database": "/xcf26/zpzeng/practice_arena/050_test_COMBS/Combs2024/database/database/vdMs",
+    "designer": "/xcf26/zpzeng/practice_arena/050_test_COMBS/vdm_designer_bl1_zbv_combinations",
+    "groups": {
+      "0_0": {
+        "cg": "ph",
+        "correspond_names": [
+          "CG",
+          "CD1",
+          "CD2",
+          "CE1",
+          "CE2",
+          "CZ"
+        ],
+        "correspond_resname": "PHE",
+        "lgd_sel": [
+          "C6",
+          "C5",
+          "C7",
+          "C4",
+          "C2",
+          "N3"
+        ],
+        "represent_name": "CZ"
+      },
+      "1_0": {
+        "cg": "ph",
+        "correspond_names": [
+          "CG",
+          "CD1",
+          "CD2",
+          "CE1",
+          "CE2",
+          "CZ"
+        ],
+        "correspond_resname": "PHE",
+        "lgd_sel": [
+          "C6",
+          "C7",
+          "C5",
+          "C2",
+          "C4",
+          "N3"
+        ],
+        "represent_name": "CZ"
+      },
+      "2_0": {
+        "cg": "ph",
+        "correspond_names": [
+          "CG",
+          "CD1",
+          "CD2",
+          "CE1",
+          "CE2",
+          "CZ"
+        ],
+        "correspond_resname": "PHE",
+        "lgd_sel": [
+          "C10",
+          "C15",
+          "C11",
+          "N14",
+          "C12",
+          "C13"
+        ],
+        "represent_name": "CZ"
+      },
+      "3_0": {
+        "cg": "ph",
+        "correspond_names": [
+          "CG",
+          "CD1",
+          "CD2",
+          "CE1",
+          "CE2",
+          "CZ"
+        ],
+        "correspond_resname": "PHE",
+        "lgd_sel": [
+          "C10",
+          "C11",
+          "C15",
+          "C12",
+          "N14",
+          "C13"
+        ],
+        "represent_name": "CZ"
+      },
+      "4_0": {
+        "cg": "conh2",
+        "correspond_names": [
+          "ND2",
+          "OD1",
+          "CG",
+          "CB"
+        ],
+        "correspond_resname": "ASN",
+        "lgd_sel": [
+          "N8",
+          "OE",
+          "C9",
+          "C10"
+        ],
+        "represent_name": "ND2"
+      },
+      "4_1": {
+        "cg": "conh2",
+        "correspond_names": [
+          "NE2",
+          "OE1",
+          "CD",
+          "CG"
+        ],
+        "correspond_resname": "GLN",
+        "lgd_sel": [
+          "N8",
+          "OE",
+          "C9",
+          "C10"
+        ],
+        "represent_name": "NE2"
+      },
+      "5_0": {
+        "cg": "ccn",
+        "correspond_names": [
+          "CD",
+          "CE",
+          "NZ"
+        ],
+        "correspond_resname": "LYS",
+        "lgd_sel": [
+          "C6",
+          "C7",
+          "N8"
+        ],
+        "represent_name": "NZ"
+      },
+      "6_0": {
+        "cg": "ccn",
+        "correspond_names": [
+          "CD",
+          "CE",
+          "NZ"
+        ],
+        "correspond_resname": "LYS",
+        "lgd_sel": [
+          "C2",
+          "C7",
+          "N8"
+        ],
+        "represent_name": "NZ"
+      }
+    },
+    "indexed_backbone_gate": "exact",
+    "interaction_energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+    "interaction_validation": {
+      "command": [
+        "taskset",
+        "-c",
+        "4,5",
+        "/xcf26/zpzeng/.gh_container/envs/_gh_apptainer/bin/apptainer",
+        "exec",
+        "--bind",
+        "/xcf26:/xcf26:ro,/xcfhome:/xcfhome:ro,/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214:/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214",
+        "/xcf26/zpzeng/.gh_container/images/Astrolabe_a13_schema_runtime_20261118.sif",
+        "/alphafold3_venv/bin/python",
+        "-m",
+        "vdm_design.native_worker",
+        "--work-dir",
+        "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-worker-gpcr101"
+      ],
+      "config": {
+        "binder_chains": [
+          "A"
+        ],
+        "buried_sasa_cutoff": 1.0,
+        "extra_residue_params": [
+          "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/config/NVP.params"
+        ],
+        "hbond_energy_cutoff": 0.0,
+        "interface_distance": 5.0,
+        "sasa_probe_radius": 1.4,
+        "target_chains": [
+          "B"
+        ],
+        "task_config": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/config/gpcr101-task.yaml"
+      },
+      "env": {
+        "APPTAINERENV_CUDA_VISIBLE_DEVICES": "",
+        "APPTAINERENV_MKL_NUM_THREADS": "1",
+        "APPTAINERENV_NUMEXPR_NUM_THREADS": "1",
+        "APPTAINERENV_OMP_NUM_THREADS": "1",
+        "APPTAINERENV_OPENBLAS_NUM_THREADS": "1",
+        "APPTAINERENV_PYTHONDONTWRITEBYTECODE": "1",
+        "APPTAINERENV_PYTHONPATH": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/src:/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/Astrolabe-interaction-audit:/xcf26/zpzeng/.gh_container/envs/astrolabe-startup-deps-20261106:/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/runs/control/test-deps"
+      },
+      "timeout_seconds": 120.0
+    },
+    "library_references": {
+      "compiled_catalog": {
+        "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/compiled-combs-nvp/catalog.json",
+        "sha256": "e6cc443d03e56b6666a75bea58cf9c34bcdaac13d18dc066ac96ddd3128fbba5"
+      },
+      "compiled_pl_catalog": {
+        "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/compiled-pl/catalog.json",
+        "sha256": "e9e2ee9e8e2720511b6f61cc738983d105c19d0102454d80f81c45698ea7dfd2"
+      },
+      "conformers": {
+        "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/compiled-conformers/conformers.json",
+        "sha256": "9c925242f12f26b8a0d233d3ff1ae3e5857eafb49bc4392920ea7c42e6dd107c"
+      },
+      "installation": {
+        "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-assets/bcaf02967309b79ebb429c9d66fb7b74e0720446f303ae9b22a6aa933f879e4e.json",
+        "sha256": "5d9e05c00faf5ed613a11f52b65552d2f6eb3bb98ffed608ac99daf50551bf5a"
+      },
+      "pl_catalog": {
+        "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/library/full_catalog_v5/build.json",
+        "sha256": "6b0bfb85d7e30912e4e76bece415d86797de4f6244290e73742cb1b37729d24b"
+      },
+      "pl_query_groups": {
+        "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-assets/NVP.json",
+        "sha256": "bd172449bb12a2cd0ce64f73c080d5f6a3e0c7c7cbd1fdd4b35d277c8df223df"
+      },
+      "protein_roles": {
+        "path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-assets/protein-roles.json",
+        "sha256": "a776c4a30214c4a4037a29f0f5d63ecf7216019a8b3d55e0807e63c38423cb31"
+      }
+    },
+    "ligand_chain": null,
+    "multi_site": true,
+    "sampling_policy": "compositional-validated-v3"
+  },
+  "payload": {
+    "native_validation_identity": "9faf0e9348154c822acd1f0f048b56166208ba0f830aef0937080a823abccba3",
+    "native_validation_protocol": "fdeedb3c114f95cc1d012c015588260f290de9f2b39982ce4ee10bd88c5fcf68",
+    "pool": {
+      "bank": {
+        "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v5/core/4bc0a732e0bd422da2460f47ad7a2036/placements.sqlite",
+        "sha256": "35d3f36b99f066785488e63aab0c4e2258a380fe9de15a7ecc6881df1f97e442"
+      },
+      "identity": [
+        0,
+        "AB",
+        "DEVWVVGMGIVMSLIVLAIVFGNVLVITAIAKFERLQTVTNYFITSLACADLVMGLAVVPFGAAHILMKMWTFGNFWCEFWTSIDVLCVTASIETLCVIAVDRYFAITSPFKYQSLLTKNKARVIILMVWIVSGLTSFLPIQMHWYRATHQEAINCYANETCCDFFTNQAYAIASSIVSFYVPLVIMVFVYSRVFQEAKRQLQKIDKSEGRFHVQNLSQVEQDGRTGHGLRRSSKFCLKEHKALKTLGIIMGTFTLCWLPFFIVNIVHVIQDNLIRKEVYILLNWIGYVNSGFNPLIYCRSPDFRIAFQELLCL",
+        "A",
+        "B",
+        "[[[65, 64], [66, 65], [81, 80], [82, 81], [85, 84], [86, 85], [89, 88], [90, 89], [136, 135], [171, 170], [172, 171], [173, 172], [175, 174], [176, 175], [179, 178], [258, 257], [261, 260], [262, 261], [265, 264], [269, 268], [277, 276], [280, 279], [281, 280], [284, 283], [288, 287]], [], \"NVP\", []]",
+        "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/runs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/20_adrb2_nvp_ty_ligand_vdm/ty/adrb2_nvp/001_run/.native_refinement/measurement-input_evaluate_0/AB-step_000_AB_model.cif",
+        "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b"
+      ],
+      "live_goals": {
+        "comparison_points": {
+          "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v5/core/4cfaa3cb6c9b4449a33ece2c3129ce30/grid/points.npy",
+          "sha256": "5d684ba361b57da3a14d8f78954e5aed3c957286a761b9ecad70b0285a2ac397"
+        },
+        "context": {
+          "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v5/core/4cfaa3cb6c9b4449a33ece2c3129ce30/goals.json",
+          "sha256": "1779d99c9435f88aca5d8d6a9c63461aea70255c6b8d90ff159a9b6867bb4fa9"
+        },
+        "groups": {
+          "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v5/core/4cfaa3cb6c9b4449a33ece2c3129ce30/groups.json",
+          "sha256": "33b846589d2d357a1d003a5104a5face45cd9e57fb7ec588e4fcfad3a26aebf3"
+        },
+        "points": {
+          "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v5/core/4cfaa3cb6c9b4449a33ece2c3129ce30/grid/free_points.npy",
+          "sha256": "e6f6b6c9a77ff780092a5fe7d29bbd98397a05eefb8d014c6717929801d449f4"
+        },
+        "polar": {
+          "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v5/core/4cfaa3cb6c9b4449a33ece2c3129ce30/polar.json",
+          "sha256": "2e57e9b93e891ff119294c18660fc5d101c9024dbdf3a4735f23218152f3a699"
+        }
+      },
+      "past_edits": [],
+      "seen": [
+        "DEVWVVGMGIVMSLIVLAIVFGNVLVITAIAKFERLQTVTNYFITSLACADLVMGLAVVPFGAAHILMKMWTFGNFWCEFWTSIDVLCVTASIETLCVIAVDRYFAITSPFKYQSLLTKNKARVIILMVWIVSGLTSFLPIQMHWYRATHQEAINCYANETCCDFFTNQAYAIAGSIVSFYVPLVIMVFVYSRVFQEAKRQLQKIDKSEGRFHVQNLSQVEQDGRTGHGLRRSSKFCLKEHKALKTLGIIMGTFTLCWLPFFIVNIVHVIQDNLIRKEVYILLNWIGYVNSGFNPLIYCRSPDFRIAFQELLCL"
+      ]
+    }
+  },
+  "protocol": "ligand-vdm-bank",
+  "sha256": "a5c031c49998ba0f7f15b83a893efe0330885508edef4fb63633e94b39cfa984",
+  "version": 1
+}

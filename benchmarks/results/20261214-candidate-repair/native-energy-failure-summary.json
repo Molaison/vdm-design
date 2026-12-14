@@ -1,0 +1,183 @@
+{
+  "scope": "Already archived v1/v2 fixed-heavy H-optimized gpcr101 proposals; native ref2015 decomposition, not whole-domain precision. v2 single repeats v1 same pose.",
+  "records": [
+    {
+      "run": "native-gpcr101-v1",
+      "edits": [
+        {
+          "position": 283,
+          "from": "N",
+          "to": "K"
+        }
+      ],
+      "total_energy_delta": 47.02019547678452,
+      "fa_rep_delta": 50.70205815450748,
+      "fa_dun_delta": -1.9417386616264025,
+      "worst_pairs": [
+        {
+          "pair": [
+            "A:284",
+            "A:288"
+          ],
+          "delta_fa_rep": 42.694375220080865,
+          "candidate_pair": 39.41111627728873,
+          "parent_pair": -3.43296517234555
+        },
+        {
+          "pair": [
+            "A:284",
+            "A:85"
+          ],
+          "delta_fa_rep": 3.909505590841815,
+          "candidate_pair": 0.08454026950819227,
+          "parent_pair": 0.4471211649924968
+        },
+        {
+          "pair": [
+            "A:284",
+            "A:258"
+          ],
+          "delta_fa_rep": 3.466897525762525,
+          "candidate_pair": 4.328711518840477,
+          "parent_pair": -0.4851103892920441
+        }
+      ]
+    },
+    {
+      "run": "native-gpcr101-v1",
+      "edits": [
+        {
+          "position": 85,
+          "from": "V",
+          "to": "R"
+        },
+        {
+          "position": 170,
+          "from": "Y",
+          "to": "T"
+        }
+      ],
+      "total_energy_delta": 103.58944657919949,
+      "fa_rep_delta": 90.36118488758558,
+      "fa_dun_delta": 4.233330036233781,
+      "worst_pairs": [
+        {
+          "pair": [
+            "A:86",
+            "A:141"
+          ],
+          "delta_fa_rep": 63.07635547674744,
+          "candidate_pair": 62.076130063539914,
+          "parent_pair": -0.9705005615039045
+        },
+        {
+          "pair": [
+            "A:171",
+            "A:146"
+          ],
+          "delta_fa_rep": 12.387367440735648,
+          "candidate_pair": 12.046460204210858,
+          "parent_pair": -2.0941118563638863
+        },
+        {
+          "pair": [
+            "A:86",
+            "A:137"
+          ],
+          "delta_fa_rep": 11.754481100228864,
+          "candidate_pair": 11.085690645095543,
+          "parent_pair": -1.4132128385272082
+        }
+      ]
+    },
+    {
+      "run": "native-gpcr101-v2",
+      "edits": [
+        {
+          "position": 283,
+          "from": "N",
+          "to": "K"
+        }
+      ],
+      "total_energy_delta": 47.02019547678452,
+      "fa_rep_delta": 50.70205815450748,
+      "fa_dun_delta": -1.9417386616264025,
+      "worst_pairs": [
+        {
+          "pair": [
+            "A:284",
+            "A:288"
+          ],
+          "delta_fa_rep": 42.694375220080865,
+          "candidate_pair": 39.41111627728873,
+          "parent_pair": -3.43296517234555
+        },
+        {
+          "pair": [
+            "A:284",
+            "A:85"
+          ],
+          "delta_fa_rep": 3.909505590841815,
+          "candidate_pair": 0.08454026950819227,
+          "parent_pair": 0.4471211649924968
+        },
+        {
+          "pair": [
+            "A:284",
+            "A:258"
+          ],
+          "delta_fa_rep": 3.466897525762525,
+          "candidate_pair": 4.328711518840477,
+          "parent_pair": -0.4851103892920441
+        }
+      ]
+    },
+    {
+      "run": "native-gpcr101-v2",
+      "edits": [
+        {
+          "position": 85,
+          "from": "V",
+          "to": "A"
+        },
+        {
+          "position": 178,
+          "from": "S",
+          "to": "K"
+        }
+      ],
+      "total_energy_delta": 17.827823835323613,
+      "fa_rep_delta": 16.689658398714755,
+      "fa_dun_delta": 0.07181116097677887,
+      "worst_pairs": [
+        {
+          "pair": [
+            "A:179",
+            "B:1"
+          ],
+          "delta_fa_rep": 10.187100465348552,
+          "candidate_pair": 9.421236155004214,
+          "parent_pair": -0.39601949167102185
+        },
+        {
+          "pair": [
+            "A:179",
+            "A:136"
+          ],
+          "delta_fa_rep": 5.351508761830658,
+          "candidate_pair": 3.0588104292281866,
+          "parent_pair": -0.32419801862444464
+        },
+        {
+          "pair": [
+            "A:86",
+            "A:179"
+          ],
+          "delta_fa_rep": 1.096734226741399,
+          "candidate_pair": 0.10042491255665309,
+          "parent_pair": -0.1755134556889455
+        }
+      ]
+    }
+  ]
+}

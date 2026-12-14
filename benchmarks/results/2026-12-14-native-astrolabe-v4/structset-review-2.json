@@ -1,0 +1,15 @@
+{
+  "command": [
+    "/xcf26/zpzeng/.local/bin/structset",
+    "selection",
+    "validate",
+    "vdm-native-final-cli-v4-qualified",
+    "--check-paths",
+    "--store",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/structset/native-validation.sqlite",
+    "--json"
+  ],
+  "exit": 0,
+  "stdout": "{\"ok\": true, \"command\": \"selection validate\", \"data\": {\"status\": \"ok\", \"selection\": \"vdm-native-final-cli-v4-qualified\", \"errors\": [], \"warnings\": [], \"checked_structures\": 1, \"paths_probed\": true, \"files\": {\"ok\": true, \"errors\": [], \"warnings\": [], \"items\": [{\"batch_id\": \"vdm-native-final-cli-v4\", \"member_id\": \"Astrolabe-v4-D273S\", \"structure_id\": \"5c9fff1161a3f5e211038219089a42cc4e87dfe44797430b5bf305d3eb7d523f\", \"observations\": [{\"uri\": \"file:///xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/out/gpcr47205_baseline_fixed_parent_10/001_run/structures/vdm_ligand/step-1-88d064239ef14739a7a26b5b78b868b3-preview.cif\", \"local_path\": \"/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/out/gpcr47205_baseline_fixed_parent_10/001_run/structures/vdm_ligand/step-1-88d064239ef14739a7a26b5b78b868b3-preview.cif\", \"mapping\": null, \"status\": \"present\", \"checked_at\": \"2026-12-14T04:29:02+00:00\", \"probe_mode\": \"local\", \"size\": 328405, \"mtime_ns\": 1797222265000000000, \"kind\": \"file\"}], \"resolved\": {\"uri\": \"file:///xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/out/gpcr47205_baseline_fixed_parent_10/001_run/structures/vdm_ligand/step-1-88d064239ef14739a7a26b5b78b868b3-preview.cif\", \"local_path\": \"/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/out/gpcr47205_baseline_fixed_parent_10/001_run/structures/vdm_ligand/step-1-88d064239ef14739a7a26b5b78b868b3-preview.cif\", \"mapping\": null, \"status\": \"present\", \"checked_at\": \"2026-12-14T04:29:02+00:00\", \"probe_mode\": \"local\", \"size\": 328405, \"mtime_ns\": 1797222265000000000, \"kind\": \"file\"}}], \"checked_at\": \"2026-12-14T04:29:02+00:00\", \"probe_mode\": \"local\", \"row_count\": 1, \"total_items\": 1, \"readable_count\": 1, \"structure_check_count\": 0, \"structure_checks_passed\": 0, \"truncated\": false}, \"ok\": true, \"error_count\": 0, \"warning_count\": 0, \"error_counts_by_code\": {}, \"errors_truncated\": false, \"warnings_truncated\": false}}\n",
+  "stderr": ""
+}

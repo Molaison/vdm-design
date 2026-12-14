@@ -1,0 +1,17 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "8,9",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/astrolabe-main-adapter/scripts/astrolabe",
+    "run",
+    "--standalone",
+    "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/input.json",
+    "--proposal-only",
+    "--profile"
+  ],
+  "environment": {
+    "ASTROLABE_RUNTIME_CONFIG": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/runtime.json"
+  },
+  "operational_walltime_seconds": 900
+}

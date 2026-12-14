@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "command": [
+        "run"
+      ],
+      "engine": "/xcf26/zpzeng/.gh_container/envs/_gh_apptainer/bin/apptainer",
+      "image": "/xcf26/zpzeng/.gh_container/images/Astrolabe_a13_schema_runtime_20261118.sif",
+      "python": "/alphafold3_venv/bin/python",
+      "repo_mount": "/opt/Astrolabe",
+      "host_pid_namespace": true,
+      "binds": [
+        "/xcf26:/xcf26:ro",
+        "/xcfhome:/xcfhome:ro",
+        "/xcf26/zpzeng/.gh_container/envs/astrolabe-startup-deps-20261106:/opt/startup-deps:ro",
+        "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214:/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214",
+        "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/src:/opt/vdm-core:ro"
+      ],
+      "env": {
+        "PYTHONPATH": "/opt/startup-deps:/opt/vdm-core",
+        "LD_LIBRARY_PATH": "/usr/local/cuda/lib64:/.singularity.d/libs:/alphafold3_venv/lib/python3.11/site-packages/nvidia/cuda_nvrtc/lib:/alphafold3_venv/lib/python3.11/site-packages/nvidia/cudnn/lib",
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+        "OMP_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "ALLOW_BIOTITE_CCD": "True",
+        "GH_WEIGHT_LIGANDMPNN": "/xcfhome/zpzeng/gitrepo/ligandmpnn/model_params",
+        "GH_WEIGHT_AF3": "/xcfhome/pubdata/folding/alphafold3/models",
+        "GH_CUDA_PREINITIALIZE": "0",
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false",
+        "JAX_COMPILATION_CACHE_DIR": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/scratch",
+        "ASTROLABE_FRAMEWORK_STORAGE": "sqlite",
+        "ASTROLABE_MODEL_REQUEST_TRACE_PATH": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/model_requests.jsonl",
+        "OPENBLAS_NUM_THREADS": "1",
+        "CUDA_VISIBLE_DEVICES": "",
+        "VDM_DESIGN_ASSET_ROOT": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-assets",
+        "NUMEXPR_NUM_THREADS": "1"
+      }
+    }
+  ]
+}

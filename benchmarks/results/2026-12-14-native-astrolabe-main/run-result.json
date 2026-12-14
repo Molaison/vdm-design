@@ -1,0 +1,21 @@
+{
+  "exit_code": 0,
+  "wall_seconds": 307.5833685398102,
+  "stop_reason": null,
+  "provenance": {
+    "purpose": "current Astrolabe main API compatibility with installed vdm-design 0.2.0",
+    "original_task": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/input.json",
+    "original_task_sha256": "e2b9c846e69be62db889c2150cf40cac79253808a9f194135116e766ffa20a67",
+    "scientific_input_changes": [],
+    "changes": [
+      "new owned output paths",
+      "Astrolabe current-main port",
+      "vdm source bind replaced by installed wheel package"
+    ],
+    "astrolabe_source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/astrolabe-main-adapter",
+    "astrolabe_base": "ea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0",
+    "astrolabe_python_source_sha256": "666cfdf2e89398d4f054ec016e50338ea3093f59102226b687653eada1612e01",
+    "installed_package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0",
+    "wheel_install_receipt": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/wheel-install-owned.json"
+  }
+}

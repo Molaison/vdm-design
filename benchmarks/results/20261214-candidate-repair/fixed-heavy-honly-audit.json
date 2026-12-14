@@ -1,0 +1,2395 @@
+{
+  "aggregate": {
+    "after_qualifying": 1,
+    "before_qualifying": 1,
+    "declared_edges": 8
+  },
+  "init_receipt": {
+    "database": "/alphafold3_venv/lib/python3.11/site-packages/pyrosetta/database",
+    "options": [
+      "-mute",
+      "all",
+      "-constant_seed",
+      "-jran",
+      "20261214",
+      "-packing:no_optH",
+      "true",
+      "-packing:flip_HNQ",
+      "false"
+    ],
+    "params": [],
+    "rng_contract": "native init options; no additional RNG draws",
+    "state": "READY",
+    "version": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502                                  PyRosetta-4                                  \u2502\n\u2502               Created in JHU by Sergey Lyskov and PyRosetta Team              \u2502\n\u2502               (C) Copyright Rosetta Commons Member Institutions               \u2502\n\u2502                                                                               \u2502\n\u2502 NOTE: USE OF PyRosetta FOR COMMERCIAL PURPOSES REQUIRES PURCHASE OF A LICENSE \u2502\n\u2502          See LICENSE.PyRosetta.md or email license@uw.edu for details         \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\nPyRosetta-4 2026 [Rosetta PyRosetta4.Release.python311.ubuntu 2026.03+releasequarterly.5e498f1409c68ade56c8ce5842bf79e1b02e8db4 2026-01-13T13:24:11] retrieved from: http://www.pyrosetta.org"
+  },
+  "init_seconds": 4.383192147011869,
+  "manifest_sha256": "2631f68d3a6bcae5d9e40144ac65fead85afc35e8dea447a9bd1ae5d6a654c1d",
+  "official_api_urls": [
+    "https://graylab.jhu.edu/PyRosetta.documentation/pyrosetta.rosetta.core.pack.html",
+    "https://graylab.jhu.edu/PyRosetta.documentation/pyrosetta.rosetta.core.pack.task.html",
+    "https://docs.rosettacommons.org/docs/latest/rosetta_basics/options/packing-options"
+  ],
+  "policy": {
+    "flip_HNQ": false,
+    "hbond_definition": "native HBondSet, exact declared heavy-atom pair, energy < 0",
+    "hbond_energy_cutoff": 0.0,
+    "heavy_atoms": "all physical heavy atoms fixed; <=1e-12 A numerical roundoff is restored to input coordinates before exact equality assertion",
+    "microstate": "exact imported residue types preserved; declared edited types asserted; all His tautomers fixed",
+    "optimizer": "PackerTask optimize_h_mode + pack_rotamers; include_current; no heavy-atom minimization",
+    "scorefunction": "ref2015"
+  },
+  "proposals": [
+    {
+      "after_edges": [
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 137.309001869434,
+              "H_A_A": 2.15300637805067,
+              "direction": "b_to_a",
+              "hydrogen": "HG"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.931951335020323,
+          "endpoint_a": {
+            "atom": "OD2",
+            "chain": "A",
+            "position": 179
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 179,
+            "residue_type": "ASP",
+            "xyz": [
+              0.515999972820282,
+              -8.163000106811523,
+              15.142000198364258
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OG",
+            "chain": "A",
+            "position": 175
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OH",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "HG",
+                "xyz": [
+                  0.8195965795993416,
+                  -10.011093533860059,
+                  16.20398713292565
+                ]
+              }
+            ],
+            "pose_index": 175,
+            "residue_type": "SER",
+            "xyz": [
+              1.2970000505447388,
+              -10.833000183105469,
+              16.06800079345703
+            ]
+          },
+          "hbonds": [],
+          "kind": "direct",
+          "qualifying": false
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 35.58700555347914,
+              "H_A_A": 4.68313435385365,
+              "direction": "b_to_a",
+              "hydrogen": "HG"
+            }
+          ],
+          "donor_acceptor_distance_A": 3.9420904041148175,
+          "endpoint_a": {
+            "atom": "OD1",
+            "chain": "A",
+            "position": 179
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 179,
+            "residue_type": "ASP",
+            "xyz": [
+              -1.0260000228881836,
+              -6.59499979019165,
+              15.45300006866455
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OG",
+            "chain": "A",
+            "position": 136
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OH",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "HG",
+                "xyz": [
+                  -1.6715541003668735,
+                  -2.8429976280561053,
+                  18.180175729421496
+                ]
+              }
+            ],
+            "pose_index": 136,
+            "residue_type": "SER",
+            "xyz": [
+              -1.9229999780654907,
+              -3.759000062942505,
+              18.040000915527344
+            ]
+          },
+          "hbonds": [],
+          "kind": "pair",
+          "qualifying": false
+        }
+      ],
+      "after_qualifying": 0,
+      "baseline_matches_archive": true,
+      "before_edges": [
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 131.48906879462606,
+              "H_A_A": 2.2062669930251024,
+              "direction": "b_to_a",
+              "hydrogen": "HG"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.931951335020323,
+          "endpoint_a": {
+            "atom": "OD2",
+            "chain": "A",
+            "position": 179
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 179,
+            "residue_type": "ASP",
+            "xyz": [
+              0.515999972820282,
+              -8.163000106811523,
+              15.142000198364258
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OG",
+            "chain": "A",
+            "position": 175
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OH",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "HG",
+                "xyz": [
+                  0.5948235684732752,
+                  -10.298935006454583,
+                  15.688976422497587
+                ]
+              }
+            ],
+            "pose_index": 175,
+            "residue_type": "SER",
+            "xyz": [
+              1.2970000505447388,
+              -10.833000183105469,
+              16.06800079345703
+            ]
+          },
+          "hbonds": [],
+          "kind": "direct",
+          "qualifying": false
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 25.649557155011024,
+              "H_A_A": 4.785675953014169,
+              "direction": "b_to_a",
+              "hydrogen": "HG"
+            }
+          ],
+          "donor_acceptor_distance_A": 3.9420904041148175,
+          "endpoint_a": {
+            "atom": "OD1",
+            "chain": "A",
+            "position": 179
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 179,
+            "residue_type": "ASP",
+            "xyz": [
+              -1.0260000228881836,
+              -6.59499979019165,
+              15.45300006866455
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OG",
+            "chain": "A",
+            "position": 136
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OH",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "HG",
+                "xyz": [
+                  -1.802910747227064,
+                  -3.384538148567414,
+                  18.915952580802816
+                ]
+              }
+            ],
+            "pose_index": 136,
+            "residue_type": "SER",
+            "xyz": [
+              -1.9229999780654907,
+              -3.759000062942505,
+              18.040000915527344
+            ]
+          },
+          "hbonds": [],
+          "kind": "pair",
+          "qualifying": false
+        }
+      ],
+      "before_qualifying": 0,
+      "declared_edges": 2,
+      "fixed_histidines": [
+        65,
+        144,
+        150,
+        213,
+        228,
+        241,
+        268
+      ],
+      "heavy_delta": {
+        "atom_count": 2548,
+        "changed_exact": 0,
+        "max_displacement_A": 0.0,
+        "rms_displacement_A": 0.0
+      },
+      "heavy_roundoff_before_restoration": {
+        "atom_count": 2548,
+        "changed_exact": 13,
+        "max_displacement_A": 3.552713678800501e-15,
+        "rms_displacement_A": 1.2900000860323524e-16
+      },
+      "hydrogen_delta": {
+        "atom_count": 2582,
+        "changed_exact": 53,
+        "max_displacement_A": 2.289972140669475,
+        "rms_displacement_A": 0.19659952358282692
+      },
+      "input_sha256": "a884f7c2289608a3c6fbbe9381090af43e853d324885a7287f5c957826e436c3",
+      "input_structure": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-1-f914ebef4b124913828f19e024f73874-preview.cif",
+      "label": "archive-step-1",
+      "ref2015_after": -394.88532175154523,
+      "ref2015_before": -327.18811490360144,
+      "residue_types": [
+        "ASP:NtermProteinFull",
+        "GLU",
+        "VAL",
+        "TRP",
+        "VAL",
+        "VAL",
+        "GLY",
+        "MET",
+        "GLY",
+        "ILE",
+        "VAL",
+        "MET",
+        "SER",
+        "LEU",
+        "ILE",
+        "VAL",
+        "LEU",
+        "ALA",
+        "ILE",
+        "VAL",
+        "PHE",
+        "GLY",
+        "ASN",
+        "VAL",
+        "LEU",
+        "VAL",
+        "ILE",
+        "THR",
+        "ALA",
+        "ILE",
+        "ALA",
+        "LYS",
+        "PHE",
+        "GLU",
+        "ARG",
+        "LEU",
+        "GLN",
+        "THR",
+        "VAL",
+        "THR",
+        "ASN",
+        "TYR",
+        "PHE",
+        "ILE",
+        "THR",
+        "SER",
+        "LEU",
+        "ALA",
+        "CYS",
+        "ALA",
+        "ASP",
+        "LEU",
+        "VAL",
+        "MET",
+        "GLY",
+        "LEU",
+        "ALA",
+        "VAL",
+        "VAL",
+        "PRO",
+        "PHE",
+        "GLY",
+        "ALA",
+        "ALA",
+        "HIS",
+        "ILE",
+        "LEU",
+        "MET",
+        "LYS",
+        "MET",
+        "TRP",
+        "THR",
+        "PHE",
+        "GLY",
+        "ASN",
+        "PHE",
+        "TRP",
+        "CYS:disulfide",
+        "GLU",
+        "PHE",
+        "TRP",
+        "THR",
+        "SER",
+        "ILE",
+        "ASP",
+        "VAL",
+        "LEU",
+        "CYS",
+        "VAL",
+        "THR",
+        "ALA",
+        "SER",
+        "ILE",
+        "GLU",
+        "THR",
+        "LEU",
+        "CYS",
+        "VAL",
+        "ILE",
+        "ALA",
+        "VAL",
+        "ASP",
+        "ARG",
+        "TYR",
+        "PHE",
+        "ALA",
+        "ILE",
+        "THR",
+        "SER",
+        "PRO",
+        "PHE",
+        "LYS",
+        "TYR",
+        "GLN",
+        "SER",
+        "LEU",
+        "LEU",
+        "THR",
+        "LYS",
+        "ASN",
+        "LYS",
+        "ALA",
+        "ARG",
+        "VAL",
+        "ILE",
+        "ILE",
+        "LEU",
+        "MET",
+        "VAL",
+        "TRP",
+        "ILE",
+        "VAL",
+        "SER",
+        "GLY",
+        "LEU",
+        "SER",
+        "SER",
+        "PHE",
+        "LEU",
+        "PRO",
+        "ILE",
+        "GLN",
+        "MET",
+        "HIS",
+        "TRP",
+        "TYR",
+        "ARG",
+        "ALA",
+        "THR",
+        "HIS",
+        "GLN",
+        "GLU",
+        "ALA",
+        "ILE",
+        "ASN",
+        "CYS:disulfide",
+        "TYR",
+        "ALA",
+        "ASN",
+        "GLU",
+        "THR",
+        "CYS:disulfide",
+        "CYS:disulfide",
+        "ASP",
+        "PHE",
+        "PHE",
+        "THR",
+        "ASN",
+        "GLN",
+        "ALA",
+        "TYR",
+        "ALA",
+        "ILE",
+        "ALA",
+        "SER",
+        "SER",
+        "ILE",
+        "VAL",
+        "ASP",
+        "PHE",
+        "TYR",
+        "VAL",
+        "PRO",
+        "LEU",
+        "VAL",
+        "ILE",
+        "MET",
+        "VAL",
+        "PHE",
+        "VAL",
+        "TYR",
+        "SER",
+        "ARG",
+        "VAL",
+        "PHE",
+        "GLN",
+        "GLU",
+        "ALA",
+        "LYS",
+        "ARG",
+        "GLN",
+        "LEU",
+        "GLN",
+        "LYS",
+        "ILE",
+        "ASP",
+        "LYS",
+        "SER",
+        "GLU",
+        "GLY",
+        "ARG",
+        "PHE",
+        "HIS",
+        "VAL",
+        "GLN",
+        "ASN",
+        "LEU",
+        "SER",
+        "GLN",
+        "VAL",
+        "GLU",
+        "GLN",
+        "ASP",
+        "GLY",
+        "ARG",
+        "THR",
+        "GLY",
+        "HIS",
+        "GLY",
+        "LEU",
+        "ARG",
+        "ARG",
+        "SER",
+        "SER",
+        "LYS",
+        "PHE",
+        "CYS",
+        "LEU",
+        "LYS",
+        "GLU",
+        "HIS",
+        "LYS",
+        "ALA",
+        "LEU",
+        "LYS",
+        "THR",
+        "LEU",
+        "GLY",
+        "ILE",
+        "ILE",
+        "MET",
+        "GLY",
+        "THR",
+        "PHE",
+        "THR",
+        "LEU",
+        "CYS",
+        "TRP",
+        "LEU",
+        "PRO",
+        "PHE",
+        "PHE",
+        "ILE",
+        "VAL",
+        "ASN",
+        "ILE",
+        "VAL",
+        "HIS",
+        "VAL",
+        "ILE",
+        "GLN",
+        "ASP",
+        "ASN",
+        "LEU",
+        "ILE",
+        "ARG",
+        "LYS",
+        "GLU",
+        "VAL",
+        "TYR",
+        "ILE",
+        "LEU",
+        "LEU",
+        "ASN",
+        "TRP",
+        "ILE",
+        "GLY",
+        "TYR",
+        "VAL",
+        "ASN",
+        "SER",
+        "GLY",
+        "PHE",
+        "ASN",
+        "PRO",
+        "LEU",
+        "ILE",
+        "TYR",
+        "CYS",
+        "ARG",
+        "SER",
+        "PRO",
+        "ASP",
+        "PHE",
+        "ARG",
+        "ILE",
+        "ALA",
+        "PHE",
+        "GLN",
+        "GLU",
+        "LEU",
+        "LEU",
+        "CYS",
+        "LEU:CtermProteinFull",
+        "NVP"
+      ],
+      "seconds": {
+        "after_audit": 0.8679169170791283,
+        "baseline": 4.235451656975783,
+        "optimize_h": 0.30141696403734386
+      },
+      "unchanged_residue_types": true
+    },
+    {
+      "after_edges": [
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 103.1675589897358,
+              "H_A_A": 2.5673243972060047,
+              "direction": "a_to_b",
+              "hydrogen": "1HZ"
+            },
+            {
+              "D_H_A_deg": 107.4326129107421,
+              "H_A_A": 2.5015180381200484,
+              "direction": "a_to_b",
+              "hydrogen": "2HZ"
+            },
+            {
+              "D_H_A_deg": 32.769573339349115,
+              "H_A_A": 3.7637190110201626,
+              "direction": "a_to_b",
+              "hydrogen": "3HZ"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.9653523019901367,
+          "endpoint_a": {
+            "atom": "NZ",
+            "chain": "A",
+            "position": 288
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "Nlys",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HZ",
+                "xyz": [
+                  9.486328825601134,
+                  -9.030527801169892,
+                  7.13030924680315
+                ]
+              },
+              {
+                "atom": "2HZ",
+                "xyz": [
+                  8.26998151128808,
+                  -8.36966605506961,
+                  6.232993917012605
+                ]
+              },
+              {
+                "atom": "3HZ",
+                "xyz": [
+                  9.159734353431267,
+                  -9.618074205459088,
+                  5.62446991672931
+                ]
+              }
+            ],
+            "pose_index": 288,
+            "residue_type": "LYS",
+            "xyz": [
+              9.1899995803833,
+              -8.78600025177002,
+              6.196000099182129
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OD1",
+            "chain": "A",
+            "position": 85
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 85,
+            "residue_type": "ASP",
+            "xyz": [
+              7.807000160217285,
+              -7.785999774932861,
+              8.621000289916992
+            ]
+          },
+          "hbonds": [],
+          "kind": "direct",
+          "qualifying": false
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 76.93831478404162,
+              "H_A_A": 3.2464378940789116,
+              "direction": "a_to_b",
+              "hydrogen": "1HZ"
+            },
+            {
+              "D_H_A_deg": 68.86309155769334,
+              "H_A_A": 3.3957510777705506,
+              "direction": "a_to_b",
+              "hydrogen": "2HZ"
+            },
+            {
+              "D_H_A_deg": 129.20770625142464,
+              "H_A_A": 2.438153755021972,
+              "direction": "a_to_b",
+              "hydrogen": "3HZ"
+            }
+          ],
+          "donor_acceptor_distance_A": 3.174510278841195,
+          "endpoint_a": {
+            "atom": "NZ",
+            "chain": "A",
+            "position": 288
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "Nlys",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HZ",
+                "xyz": [
+                  9.486328825601134,
+                  -9.030527801169892,
+                  7.13030924680315
+                ]
+              },
+              {
+                "atom": "2HZ",
+                "xyz": [
+                  8.26998151128808,
+                  -8.36966605506961,
+                  6.232993917012605
+                ]
+              },
+              {
+                "atom": "3HZ",
+                "xyz": [
+                  9.159734353431267,
+                  -9.618074205459088,
+                  5.62446991672931
+                ]
+              }
+            ],
+            "pose_index": 288,
+            "residue_type": "LYS",
+            "xyz": [
+              9.1899995803833,
+              -8.78600025177002,
+              6.196000099182129
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OD1",
+            "chain": "A",
+            "position": 284
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 284,
+            "residue_type": "ASP",
+            "xyz": [
+              8.076000213623047,
+              -11.755999565124512,
+              6.071000099182129
+            ]
+          },
+          "hbonds": [],
+          "kind": "pair",
+          "qualifying": false
+        }
+      ],
+      "after_qualifying": 0,
+      "baseline_matches_archive": true,
+      "before_edges": [
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 103.1675589897358,
+              "H_A_A": 2.5673243972060047,
+              "direction": "a_to_b",
+              "hydrogen": "1HZ"
+            },
+            {
+              "D_H_A_deg": 107.4326129107421,
+              "H_A_A": 2.5015180381200484,
+              "direction": "a_to_b",
+              "hydrogen": "2HZ"
+            },
+            {
+              "D_H_A_deg": 32.769573339349115,
+              "H_A_A": 3.7637190110201626,
+              "direction": "a_to_b",
+              "hydrogen": "3HZ"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.9653523019901367,
+          "endpoint_a": {
+            "atom": "NZ",
+            "chain": "A",
+            "position": 288
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "Nlys",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HZ",
+                "xyz": [
+                  9.486328825601134,
+                  -9.030527801169892,
+                  7.13030924680315
+                ]
+              },
+              {
+                "atom": "2HZ",
+                "xyz": [
+                  8.26998151128808,
+                  -8.36966605506961,
+                  6.232993917012605
+                ]
+              },
+              {
+                "atom": "3HZ",
+                "xyz": [
+                  9.159734353431267,
+                  -9.618074205459088,
+                  5.62446991672931
+                ]
+              }
+            ],
+            "pose_index": 288,
+            "residue_type": "LYS",
+            "xyz": [
+              9.1899995803833,
+              -8.78600025177002,
+              6.196000099182129
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OD1",
+            "chain": "A",
+            "position": 85
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 85,
+            "residue_type": "ASP",
+            "xyz": [
+              7.807000160217285,
+              -7.785999774932861,
+              8.621000289916992
+            ]
+          },
+          "hbonds": [],
+          "kind": "direct",
+          "qualifying": false
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 76.93831478404162,
+              "H_A_A": 3.2464378940789116,
+              "direction": "a_to_b",
+              "hydrogen": "1HZ"
+            },
+            {
+              "D_H_A_deg": 68.86309155769334,
+              "H_A_A": 3.3957510777705506,
+              "direction": "a_to_b",
+              "hydrogen": "2HZ"
+            },
+            {
+              "D_H_A_deg": 129.20770625142464,
+              "H_A_A": 2.438153755021972,
+              "direction": "a_to_b",
+              "hydrogen": "3HZ"
+            }
+          ],
+          "donor_acceptor_distance_A": 3.174510278841195,
+          "endpoint_a": {
+            "atom": "NZ",
+            "chain": "A",
+            "position": 288
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "Nlys",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HZ",
+                "xyz": [
+                  9.486328825601134,
+                  -9.030527801169892,
+                  7.13030924680315
+                ]
+              },
+              {
+                "atom": "2HZ",
+                "xyz": [
+                  8.26998151128808,
+                  -8.36966605506961,
+                  6.232993917012605
+                ]
+              },
+              {
+                "atom": "3HZ",
+                "xyz": [
+                  9.159734353431267,
+                  -9.618074205459088,
+                  5.62446991672931
+                ]
+              }
+            ],
+            "pose_index": 288,
+            "residue_type": "LYS",
+            "xyz": [
+              9.1899995803833,
+              -8.78600025177002,
+              6.196000099182129
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OD1",
+            "chain": "A",
+            "position": 284
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 284,
+            "residue_type": "ASP",
+            "xyz": [
+              8.076000213623047,
+              -11.755999565124512,
+              6.071000099182129
+            ]
+          },
+          "hbonds": [],
+          "kind": "pair",
+          "qualifying": false
+        }
+      ],
+      "before_qualifying": 0,
+      "declared_edges": 2,
+      "fixed_histidines": [
+        65,
+        144,
+        150,
+        213,
+        228,
+        241,
+        268
+      ],
+      "heavy_delta": {
+        "atom_count": 2543,
+        "changed_exact": 0,
+        "max_displacement_A": 0.0,
+        "rms_displacement_A": 0.0
+      },
+      "heavy_roundoff_before_restoration": {
+        "atom_count": 2543,
+        "changed_exact": 14,
+        "max_displacement_A": 3.552713678800501e-15,
+        "rms_displacement_A": 1.349991307726556e-16
+      },
+      "hydrogen_delta": {
+        "atom_count": 2587,
+        "changed_exact": 52,
+        "max_displacement_A": 2.289972140669475,
+        "rms_displacement_A": 0.1946614781990293
+      },
+      "input_sha256": "174a340334f83901de93ab473823f94a2327a070abed44d438feb9f3feb76546",
+      "input_structure": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-2-2bb6a1a3dc7043d9a6d4e509c6ef518d-preview.cif",
+      "label": "archive-step-2",
+      "ref2015_after": -319.5311701256909,
+      "ref2015_before": -256.3948835494806,
+      "residue_types": [
+        "ASP:NtermProteinFull",
+        "GLU",
+        "VAL",
+        "TRP",
+        "VAL",
+        "VAL",
+        "GLY",
+        "MET",
+        "GLY",
+        "ILE",
+        "VAL",
+        "MET",
+        "SER",
+        "LEU",
+        "ILE",
+        "VAL",
+        "LEU",
+        "ALA",
+        "ILE",
+        "VAL",
+        "PHE",
+        "GLY",
+        "ASN",
+        "VAL",
+        "LEU",
+        "VAL",
+        "ILE",
+        "THR",
+        "ALA",
+        "ILE",
+        "ALA",
+        "LYS",
+        "PHE",
+        "GLU",
+        "ARG",
+        "LEU",
+        "GLN",
+        "THR",
+        "VAL",
+        "THR",
+        "ASN",
+        "TYR",
+        "PHE",
+        "ILE",
+        "THR",
+        "SER",
+        "LEU",
+        "ALA",
+        "CYS",
+        "ALA",
+        "ASP",
+        "LEU",
+        "VAL",
+        "MET",
+        "GLY",
+        "LEU",
+        "ALA",
+        "VAL",
+        "VAL",
+        "PRO",
+        "PHE",
+        "GLY",
+        "ALA",
+        "ALA",
+        "HIS",
+        "ILE",
+        "LEU",
+        "MET",
+        "LYS",
+        "MET",
+        "TRP",
+        "THR",
+        "PHE",
+        "GLY",
+        "ASN",
+        "PHE",
+        "TRP",
+        "CYS:disulfide",
+        "GLU",
+        "PHE",
+        "TRP",
+        "THR",
+        "SER",
+        "ILE",
+        "ASP",
+        "VAL",
+        "LEU",
+        "CYS",
+        "VAL",
+        "THR",
+        "ALA",
+        "SER",
+        "ILE",
+        "GLU",
+        "THR",
+        "LEU",
+        "CYS",
+        "VAL",
+        "ILE",
+        "ALA",
+        "VAL",
+        "ASP",
+        "ARG",
+        "TYR",
+        "PHE",
+        "ALA",
+        "ILE",
+        "THR",
+        "SER",
+        "PRO",
+        "PHE",
+        "LYS",
+        "TYR",
+        "GLN",
+        "SER",
+        "LEU",
+        "LEU",
+        "THR",
+        "LYS",
+        "ASN",
+        "LYS",
+        "ALA",
+        "ARG",
+        "VAL",
+        "ILE",
+        "ILE",
+        "LEU",
+        "MET",
+        "VAL",
+        "TRP",
+        "ILE",
+        "VAL",
+        "SER",
+        "GLY",
+        "LEU",
+        "THR",
+        "SER",
+        "PHE",
+        "LEU",
+        "PRO",
+        "ILE",
+        "GLN",
+        "MET",
+        "HIS",
+        "TRP",
+        "TYR",
+        "ARG",
+        "ALA",
+        "THR",
+        "HIS",
+        "GLN",
+        "GLU",
+        "ALA",
+        "ILE",
+        "ASN",
+        "CYS:disulfide",
+        "TYR",
+        "ALA",
+        "ASN",
+        "GLU",
+        "THR",
+        "CYS:disulfide",
+        "CYS:disulfide",
+        "ASP",
+        "PHE",
+        "PHE",
+        "THR",
+        "ASN",
+        "GLN",
+        "ALA",
+        "TYR",
+        "ALA",
+        "ILE",
+        "ALA",
+        "ALA",
+        "SER",
+        "ILE",
+        "VAL",
+        "SER",
+        "PHE",
+        "TYR",
+        "VAL",
+        "PRO",
+        "LEU",
+        "VAL",
+        "ILE",
+        "MET",
+        "VAL",
+        "PHE",
+        "VAL",
+        "TYR",
+        "SER",
+        "ARG",
+        "VAL",
+        "PHE",
+        "GLN",
+        "GLU",
+        "ALA",
+        "LYS",
+        "ARG",
+        "GLN",
+        "LEU",
+        "GLN",
+        "LYS",
+        "ILE",
+        "ASP",
+        "LYS",
+        "SER",
+        "GLU",
+        "GLY",
+        "ARG",
+        "PHE",
+        "HIS",
+        "VAL",
+        "GLN",
+        "ASN",
+        "LEU",
+        "SER",
+        "GLN",
+        "VAL",
+        "GLU",
+        "GLN",
+        "ASP",
+        "GLY",
+        "ARG",
+        "THR",
+        "GLY",
+        "HIS",
+        "GLY",
+        "LEU",
+        "ARG",
+        "ARG",
+        "SER",
+        "SER",
+        "LYS",
+        "PHE",
+        "CYS",
+        "LEU",
+        "LYS",
+        "GLU",
+        "HIS",
+        "LYS",
+        "ALA",
+        "LEU",
+        "LYS",
+        "THR",
+        "LEU",
+        "GLY",
+        "ILE",
+        "ILE",
+        "MET",
+        "GLY",
+        "THR",
+        "PHE",
+        "THR",
+        "LEU",
+        "CYS",
+        "TRP",
+        "LEU",
+        "PRO",
+        "PHE",
+        "PHE",
+        "ILE",
+        "VAL",
+        "ASN",
+        "ILE",
+        "VAL",
+        "HIS",
+        "VAL",
+        "ILE",
+        "GLN",
+        "ASP",
+        "ASN",
+        "LEU",
+        "ILE",
+        "ARG",
+        "LYS",
+        "GLU",
+        "VAL",
+        "TYR",
+        "ILE",
+        "LEU",
+        "LEU",
+        "ASP",
+        "TRP",
+        "ILE",
+        "GLY",
+        "LYS",
+        "VAL",
+        "ASN",
+        "SER",
+        "GLY",
+        "PHE",
+        "ASN",
+        "PRO",
+        "LEU",
+        "ILE",
+        "TYR",
+        "CYS",
+        "ARG",
+        "SER",
+        "PRO",
+        "ASP",
+        "PHE",
+        "ARG",
+        "ILE",
+        "ALA",
+        "PHE",
+        "GLN",
+        "GLU",
+        "LEU",
+        "LEU",
+        "CYS",
+        "LEU:CtermProteinFull",
+        "NVP"
+      ],
+      "seconds": {
+        "after_audit": 0.9054540670476854,
+        "baseline": 1.977434723987244,
+        "optimize_h": 0.2930281029548496
+      },
+      "unchanged_residue_types": true
+    },
+    {
+      "after_edges": [
+        {
+          "archive_qualifying": true,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 169.49962857218154,
+              "H_A_A": 1.8299137912876238,
+              "direction": "a_to_b",
+              "hydrogen": "1HH2"
+            },
+            {
+              "D_H_A_deg": 43.4267262179825,
+              "H_A_A": 3.4764350258744376,
+              "direction": "a_to_b",
+              "hydrogen": "2HH2"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.829899448432742,
+          "endpoint_a": {
+            "atom": "NH2",
+            "chain": "A",
+            "position": 86
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "Narg",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HH2",
+                "xyz": [
+                  2.2789455880417164,
+                  -9.65256170570181,
+                  17.063456692027806
+                ]
+              },
+              {
+                "atom": "2HH2",
+                "xyz": [
+                  2.4285760021151295,
+                  -8.32506019258361,
+                  18.192941582960444
+                ]
+              }
+            ],
+            "pose_index": 86,
+            "residue_type": "ARG",
+            "xyz": [
+              2.821000099182129,
+              -8.897000312805176,
+              17.459999084472656
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OG",
+            "chain": "A",
+            "position": 175
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OH",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "HG",
+                "xyz": [
+                  1.0495195370544916,
+                  -9.976560345972736,
+                  16.42465342485243
+                ]
+              }
+            ],
+            "pose_index": 175,
+            "residue_type": "SER",
+            "xyz": [
+              1.2970000505447388,
+              -10.833000183105469,
+              16.06800079345703
+            ]
+          },
+          "hbonds": [
+            {
+              "acceptor": {
+                "atom": "OG",
+                "chain": "A",
+                "position": 175
+              },
+              "acceptor_xyz": [
+                1.2970000505447388,
+                -10.833000183105469,
+                16.06800079345703
+              ],
+              "crossgroup": false,
+              "donor": {
+                "atom": "NH2",
+                "chain": "A",
+                "position": 86
+              },
+              "donor_xyz": [
+                2.821000099182129,
+                -8.897000312805176,
+                17.459999084472656
+              ],
+              "energy": -1.5314004498338245,
+              "hydrogen": {
+                "atom": "1HH2",
+                "chain": "A",
+                "position": 86
+              },
+              "hydrogen_xyz": [
+                2.2789455880417164,
+                -9.65256170570181,
+                17.063456692027806
+              ],
+              "interchain": false,
+              "qualifying": true,
+              "weight": 1.0
+            }
+          ],
+          "kind": "direct",
+          "qualifying": true
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 92.39242835377425,
+              "H_A_A": 3.054786549525938,
+              "direction": "a_to_b",
+              "hydrogen": "1HH2"
+            },
+            {
+              "D_H_A_deg": 66.3738485678727,
+              "H_A_A": 3.5279959965411254,
+              "direction": "a_to_b",
+              "hydrogen": "2HH2"
+            }
+          ],
+          "donor_acceptor_distance_A": 3.2575268760126757,
+          "endpoint_a": {
+            "atom": "NH2",
+            "chain": "A",
+            "position": 86
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "Narg",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HH2",
+                "xyz": [
+                  2.2789455880417164,
+                  -9.65256170570181,
+                  17.063456692027806
+                ]
+              },
+              {
+                "atom": "2HH2",
+                "xyz": [
+                  2.4285760021151295,
+                  -8.32506019258361,
+                  18.192941582960444
+                ]
+              }
+            ],
+            "pose_index": 86,
+            "residue_type": "ARG",
+            "xyz": [
+              2.821000099182129,
+              -8.897000312805176,
+              17.459999084472656
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OE2",
+            "chain": "A",
+            "position": 171
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 171,
+            "residue_type": "GLU",
+            "xyz": [
+              3.194000005722046,
+              -11.612000465393066,
+              19.22100067138672
+            ]
+          },
+          "hbonds": [],
+          "kind": "pair",
+          "qualifying": false
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 114.72619760954747,
+              "H_A_A": 2.453118000128091,
+              "direction": "b_to_a",
+              "hydrogen": "HH"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.9850366020566645,
+          "endpoint_a": {
+            "atom": "OE1",
+            "chain": "A",
+            "position": 85
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": true,
+            "atom_type": "ONH2",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 85,
+            "residue_type": "GLN",
+            "xyz": [
+              10.635000228881836,
+              -9.425999641418457,
+              10.144000053405762
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OH",
+            "chain": "A",
+            "position": 288
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OH",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "HH",
+                "xyz": [
+                  9.949000228178898,
+                  -9.602135984951204,
+                  7.79534769299247
+                ]
+              }
+            ],
+            "pose_index": 288,
+            "residue_type": "TYR",
+            "xyz": [
+              10.637999534606934,
+              -9.901000022888184,
+              7.197000026702881
+            ]
+          },
+          "hbonds": [],
+          "kind": "replacement",
+          "qualifying": false
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 82.56338590412928,
+              "H_A_A": 2.680161964213913,
+              "direction": "a_to_b",
+              "hydrogen": "1HE2"
+            },
+            {
+              "D_H_A_deg": 98.84371666733703,
+              "H_A_A": 2.398541711177986,
+              "direction": "a_to_b",
+              "hydrogen": "2HE2"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.7369208273137127,
+          "endpoint_a": {
+            "atom": "NE2",
+            "chain": "A",
+            "position": 85
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "NH2O",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HE2",
+                "xyz": [
+                  13.078700281377614,
+                  -9.10540068873761,
+                  9.710350547507536
+                ]
+              },
+              {
+                "atom": "2HE2",
+                "xyz": [
+                  12.93933956426319,
+                  -7.384995683961414,
+                  9.561365846175653
+                ]
+              }
+            ],
+            "pose_index": 85,
+            "residue_type": "GLN",
+            "xyz": [
+              12.517000198364258,
+              -8.277000427246094,
+              9.722999572753906
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OD1",
+            "chain": "A",
+            "position": 81
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "ONH2",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 81,
+            "residue_type": "ASN",
+            "xyz": [
+              14.770999908447266,
+              -7.559999942779541,
+              11.100000381469727
+            ]
+          },
+          "hbonds": [],
+          "kind": "pair",
+          "qualifying": false
+        }
+      ],
+      "after_qualifying": 1,
+      "baseline_matches_archive": true,
+      "before_edges": [
+        {
+          "archive_qualifying": true,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 169.49962857218154,
+              "H_A_A": 1.8299137912876238,
+              "direction": "a_to_b",
+              "hydrogen": "1HH2"
+            },
+            {
+              "D_H_A_deg": 43.4267262179825,
+              "H_A_A": 3.4764350258744376,
+              "direction": "a_to_b",
+              "hydrogen": "2HH2"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.829899448432742,
+          "endpoint_a": {
+            "atom": "NH2",
+            "chain": "A",
+            "position": 86
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "Narg",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HH2",
+                "xyz": [
+                  2.2789455880417164,
+                  -9.65256170570181,
+                  17.063456692027806
+                ]
+              },
+              {
+                "atom": "2HH2",
+                "xyz": [
+                  2.4285760021151295,
+                  -8.32506019258361,
+                  18.192941582960444
+                ]
+              }
+            ],
+            "pose_index": 86,
+            "residue_type": "ARG",
+            "xyz": [
+              2.821000099182129,
+              -8.897000312805176,
+              17.459999084472656
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OG",
+            "chain": "A",
+            "position": 175
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OH",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "HG",
+                "xyz": [
+                  0.5948235684732752,
+                  -10.298935006454583,
+                  15.688976422497587
+                ]
+              }
+            ],
+            "pose_index": 175,
+            "residue_type": "SER",
+            "xyz": [
+              1.2970000505447388,
+              -10.833000183105469,
+              16.06800079345703
+            ]
+          },
+          "hbonds": [
+            {
+              "acceptor": {
+                "atom": "OG",
+                "chain": "A",
+                "position": 175
+              },
+              "acceptor_xyz": [
+                1.2970000505447388,
+                -10.833000183105469,
+                16.06800079345703
+              ],
+              "crossgroup": false,
+              "donor": {
+                "atom": "NH2",
+                "chain": "A",
+                "position": 86
+              },
+              "donor_xyz": [
+                2.821000099182129,
+                -8.897000312805176,
+                17.459999084472656
+              ],
+              "energy": -1.6895254498338246,
+              "hydrogen": {
+                "atom": "1HH2",
+                "chain": "A",
+                "position": 86
+              },
+              "hydrogen_xyz": [
+                2.2789455880417164,
+                -9.65256170570181,
+                17.063456692027806
+              ],
+              "interchain": false,
+              "qualifying": true,
+              "weight": 1.0
+            }
+          ],
+          "kind": "direct",
+          "qualifying": true
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 92.39242835377425,
+              "H_A_A": 3.054786549525938,
+              "direction": "a_to_b",
+              "hydrogen": "1HH2"
+            },
+            {
+              "D_H_A_deg": 66.3738485678727,
+              "H_A_A": 3.5279959965411254,
+              "direction": "a_to_b",
+              "hydrogen": "2HH2"
+            }
+          ],
+          "donor_acceptor_distance_A": 3.2575268760126757,
+          "endpoint_a": {
+            "atom": "NH2",
+            "chain": "A",
+            "position": 86
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "Narg",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HH2",
+                "xyz": [
+                  2.2789455880417164,
+                  -9.65256170570181,
+                  17.063456692027806
+                ]
+              },
+              {
+                "atom": "2HH2",
+                "xyz": [
+                  2.4285760021151295,
+                  -8.32506019258361,
+                  18.192941582960444
+                ]
+              }
+            ],
+            "pose_index": 86,
+            "residue_type": "ARG",
+            "xyz": [
+              2.821000099182129,
+              -8.897000312805176,
+              17.459999084472656
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OE2",
+            "chain": "A",
+            "position": 171
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OOC",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 171,
+            "residue_type": "GLU",
+            "xyz": [
+              3.194000005722046,
+              -11.612000465393066,
+              19.22100067138672
+            ]
+          },
+          "hbonds": [],
+          "kind": "pair",
+          "qualifying": false
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 67.77620051855291,
+              "H_A_A": 3.2127988683767765,
+              "direction": "b_to_a",
+              "hydrogen": "HH"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.9850366020566645,
+          "endpoint_a": {
+            "atom": "OE1",
+            "chain": "A",
+            "position": 85
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": true,
+            "atom_type": "ONH2",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 85,
+            "residue_type": "GLN",
+            "xyz": [
+              10.635000228881836,
+              -9.425999641418457,
+              10.144000053405762
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OH",
+            "chain": "A",
+            "position": 288
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "OH",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "HH",
+                "xyz": [
+                  11.467393786332657,
+                  -10.384887414769144,
+                  7.192774583829433
+                ]
+              }
+            ],
+            "pose_index": 288,
+            "residue_type": "TYR",
+            "xyz": [
+              10.637999534606934,
+              -9.901000022888184,
+              7.197000026702881
+            ]
+          },
+          "hbonds": [],
+          "kind": "replacement",
+          "qualifying": false
+        },
+        {
+          "archive_qualifying": false,
+          "directional_geometry": [
+            {
+              "D_H_A_deg": 82.56338590412928,
+              "H_A_A": 2.680161964213913,
+              "direction": "a_to_b",
+              "hydrogen": "1HE2"
+            },
+            {
+              "D_H_A_deg": 98.84371666733703,
+              "H_A_A": 2.398541711177986,
+              "direction": "a_to_b",
+              "hydrogen": "2HE2"
+            }
+          ],
+          "donor_acceptor_distance_A": 2.7369208273137127,
+          "endpoint_a": {
+            "atom": "NE2",
+            "chain": "A",
+            "position": 85
+          },
+          "endpoint_a_chemistry": {
+            "acceptor": false,
+            "atom_type": "NH2O",
+            "donor": true,
+            "donor_hydrogens": [
+              {
+                "atom": "1HE2",
+                "xyz": [
+                  13.078700281377614,
+                  -9.10540068873761,
+                  9.710350547507536
+                ]
+              },
+              {
+                "atom": "2HE2",
+                "xyz": [
+                  12.93933956426319,
+                  -7.384995683961414,
+                  9.561365846175653
+                ]
+              }
+            ],
+            "pose_index": 85,
+            "residue_type": "GLN",
+            "xyz": [
+              12.517000198364258,
+              -8.277000427246094,
+              9.722999572753906
+            ]
+          },
+          "endpoint_b": {
+            "atom": "OD1",
+            "chain": "A",
+            "position": 81
+          },
+          "endpoint_b_chemistry": {
+            "acceptor": true,
+            "atom_type": "ONH2",
+            "donor": false,
+            "donor_hydrogens": [],
+            "pose_index": 81,
+            "residue_type": "ASN",
+            "xyz": [
+              14.770999908447266,
+              -7.559999942779541,
+              11.100000381469727
+            ]
+          },
+          "hbonds": [],
+          "kind": "pair",
+          "qualifying": false
+        }
+      ],
+      "before_qualifying": 1,
+      "declared_edges": 4,
+      "fixed_histidines": [
+        65,
+        144,
+        150,
+        213,
+        228,
+        241,
+        268
+      ],
+      "heavy_delta": {
+        "atom_count": 2543,
+        "changed_exact": 0,
+        "max_displacement_A": 0.0,
+        "rms_displacement_A": 0.0
+      },
+      "heavy_roundoff_before_restoration": {
+        "atom_count": 2543,
+        "changed_exact": 14,
+        "max_displacement_A": 3.552713678800501e-15,
+        "rms_displacement_A": 1.349991307726556e-16
+      },
+      "hydrogen_delta": {
+        "atom_count": 2586,
+        "changed_exact": 53,
+        "max_displacement_A": 2.289972140669475,
+        "rms_displacement_A": 0.1987612782962362
+      },
+      "input_sha256": "419082a0381847419836f733e956be1bd73827aef2a6eba0bd09c4b0759cad4c",
+      "input_structure": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-3-6fbc679d4e084094b6e72c5cad563582-preview.cif",
+      "label": "archive-step-3",
+      "ref2015_after": -224.19149215223354,
+      "ref2015_before": -160.8184476250409,
+      "residue_types": [
+        "ASP:NtermProteinFull",
+        "GLU",
+        "VAL",
+        "TRP",
+        "VAL",
+        "VAL",
+        "GLY",
+        "MET",
+        "GLY",
+        "ILE",
+        "VAL",
+        "MET",
+        "SER",
+        "LEU",
+        "ILE",
+        "VAL",
+        "LEU",
+        "ALA",
+        "ILE",
+        "VAL",
+        "PHE",
+        "GLY",
+        "ASN",
+        "VAL",
+        "LEU",
+        "VAL",
+        "ILE",
+        "THR",
+        "ALA",
+        "ILE",
+        "ALA",
+        "LYS",
+        "PHE",
+        "GLU",
+        "ARG",
+        "LEU",
+        "GLN",
+        "THR",
+        "VAL",
+        "THR",
+        "ASN",
+        "TYR",
+        "PHE",
+        "ILE",
+        "THR",
+        "SER",
+        "LEU",
+        "ALA",
+        "CYS",
+        "ALA",
+        "ASP",
+        "LEU",
+        "VAL",
+        "MET",
+        "GLY",
+        "LEU",
+        "ALA",
+        "VAL",
+        "VAL",
+        "PRO",
+        "PHE",
+        "GLY",
+        "ALA",
+        "ALA",
+        "HIS",
+        "ILE",
+        "LEU",
+        "MET",
+        "LYS",
+        "MET",
+        "TRP",
+        "THR",
+        "PHE",
+        "GLY",
+        "ASN",
+        "PHE",
+        "TRP",
+        "CYS:disulfide",
+        "GLU",
+        "PHE",
+        "ASN",
+        "THR",
+        "SER",
+        "ILE",
+        "GLN",
+        "ARG",
+        "LEU",
+        "CYS",
+        "VAL",
+        "THR",
+        "ALA",
+        "SER",
+        "ILE",
+        "GLU",
+        "THR",
+        "LEU",
+        "CYS",
+        "VAL",
+        "ILE",
+        "ALA",
+        "VAL",
+        "ASP",
+        "ARG",
+        "TYR",
+        "PHE",
+        "ALA",
+        "ILE",
+        "THR",
+        "SER",
+        "PRO",
+        "PHE",
+        "LYS",
+        "TYR",
+        "GLN",
+        "SER",
+        "LEU",
+        "LEU",
+        "THR",
+        "LYS",
+        "ASN",
+        "LYS",
+        "ALA",
+        "ARG",
+        "VAL",
+        "ILE",
+        "ILE",
+        "LEU",
+        "MET",
+        "VAL",
+        "TRP",
+        "ILE",
+        "VAL",
+        "SER",
+        "GLY",
+        "LEU",
+        "THR",
+        "SER",
+        "PHE",
+        "LEU",
+        "PRO",
+        "ILE",
+        "GLN",
+        "MET",
+        "HIS",
+        "TRP",
+        "TYR",
+        "ARG",
+        "ALA",
+        "THR",
+        "HIS",
+        "GLN",
+        "GLU",
+        "ALA",
+        "ILE",
+        "ASN",
+        "CYS:disulfide",
+        "TYR",
+        "ALA",
+        "ASN",
+        "GLU",
+        "THR",
+        "CYS:disulfide",
+        "CYS:disulfide",
+        "ASP",
+        "PHE",
+        "PHE",
+        "THR",
+        "ASN",
+        "GLN",
+        "ALA",
+        "GLU",
+        "ALA",
+        "ILE",
+        "ALA",
+        "SER",
+        "SER",
+        "ILE",
+        "VAL",
+        "SER",
+        "PHE",
+        "TYR",
+        "VAL",
+        "PRO",
+        "LEU",
+        "VAL",
+        "ILE",
+        "MET",
+        "VAL",
+        "PHE",
+        "VAL",
+        "TYR",
+        "SER",
+        "ARG",
+        "VAL",
+        "PHE",
+        "GLN",
+        "GLU",
+        "ALA",
+        "LYS",
+        "ARG",
+        "GLN",
+        "LEU",
+        "GLN",
+        "LYS",
+        "ILE",
+        "ASP",
+        "LYS",
+        "SER",
+        "GLU",
+        "GLY",
+        "ARG",
+        "PHE",
+        "HIS",
+        "VAL",
+        "GLN",
+        "ASN",
+        "LEU",
+        "SER",
+        "GLN",
+        "VAL",
+        "GLU",
+        "GLN",
+        "ASP",
+        "GLY",
+        "ARG",
+        "THR",
+        "GLY",
+        "HIS",
+        "GLY",
+        "LEU",
+        "ARG",
+        "ARG",
+        "SER",
+        "SER",
+        "LYS",
+        "PHE",
+        "CYS",
+        "LEU",
+        "LYS",
+        "GLU",
+        "HIS",
+        "LYS",
+        "ALA",
+        "LEU",
+        "LYS",
+        "THR",
+        "LEU",
+        "GLY",
+        "ILE",
+        "ILE",
+        "MET",
+        "GLY",
+        "THR",
+        "PHE",
+        "THR",
+        "LEU",
+        "CYS",
+        "TRP",
+        "LEU",
+        "PRO",
+        "PHE",
+        "PHE",
+        "ILE",
+        "VAL",
+        "ASN",
+        "ILE",
+        "VAL",
+        "HIS",
+        "VAL",
+        "ILE",
+        "GLN",
+        "ASP",
+        "ASN",
+        "LEU",
+        "ILE",
+        "ARG",
+        "LYS",
+        "GLU",
+        "VAL",
+        "TYR",
+        "ILE",
+        "LEU",
+        "LEU",
+        "ASN",
+        "TRP",
+        "ILE",
+        "GLY",
+        "TYR",
+        "VAL",
+        "ASN",
+        "SER",
+        "GLY",
+        "PHE",
+        "ASN",
+        "PRO",
+        "LEU",
+        "ILE",
+        "TYR",
+        "CYS",
+        "ARG",
+        "SER",
+        "PRO",
+        "ASP",
+        "PHE",
+        "ARG",
+        "ILE",
+        "ALA",
+        "PHE",
+        "GLN",
+        "GLU",
+        "LEU",
+        "LEU",
+        "CYS",
+        "LEU:CtermProteinFull",
+        "NVP"
+      ],
+      "seconds": {
+        "after_audit": 0.8829315799521282,
+        "baseline": 2.079397407011129,
+        "optimize_h": 0.2792174039641395
+      },
+      "unchanged_residue_types": true
+    }
+  ],
+  "python": "3.11.14 | packaged by conda-forge | (main, Jan 26 2026, 23:48:32) [GCC 14.3.0]",
+  "schema": "vdm.fixed_heavy_honly_audit.v1",
+  "source": {
+    "path": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-pl-260-20261210/astrolabe/mutators/rfd4_feedback.py",
+    "sha256": "8da739ff64bd8a619030854888540b73a2414f3d41efb96cc42bfcf8b811fd57"
+  },
+  "total_seconds": 20.74922217405401
+}

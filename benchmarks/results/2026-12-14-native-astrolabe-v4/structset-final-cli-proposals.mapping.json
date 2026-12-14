@@ -1,0 +1,146 @@
+{
+  "schema_version": 2,
+  "adapter": "table",
+  "table": {
+    "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/structset/final-cli-proposals.jsonl",
+    "format": "jsonl"
+  },
+  "batch": {
+    "id": "vdm-native-final-cli-v4",
+    "expected_count": 1,
+    "note": "One public proposal-only output; all 9 native attempts retained in admissions log. Earlier HB/BUN-only candidates are not included as final acceptances."
+  },
+  "member": {
+    "id": {
+      "column": "id"
+    }
+  },
+  "structure": {
+    "id": {
+      "column": "sha256"
+    },
+    "path": {
+      "column": "path"
+    },
+    "metadata": {
+      "source_receipt": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/proposal-evidence.json",
+      "source_log": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/cli.log",
+      "source_input": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/input.json"
+    }
+  },
+  "metric_definitions": [
+    {
+      "id": "native_claim_pair_energy",
+      "description": "Weighted short-range EnergyGraph total for the declared interaction residue pair",
+      "unit": "REU",
+      "direction": "lower",
+      "aggregation": "identity"
+    },
+    {
+      "id": "native_claim_hbond_energy",
+      "description": "Native HBondSet energy of the one exact declared heavy endpoint pair",
+      "unit": "REU",
+      "direction": "lower",
+      "aggregation": "identity"
+    },
+    {
+      "id": "native_new_buns",
+      "description": "Newly unsatisfied buried polar atom count across the full complex relative to the same protocol parent",
+      "unit": "count",
+      "direction": "lower",
+      "aggregation": "identity"
+    }
+  ],
+  "scores": [
+    {
+      "metric": {
+        "value": "native_claim_pair_energy"
+      },
+      "value": {
+        "column": "native_claim_pair_energy"
+      },
+      "scope": {
+        "value": "structure"
+      },
+      "status": {
+        "value": "measured"
+      },
+      "context": {
+        "energy_policy_sha256": {
+          "value": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587"
+        },
+        "native_protocol_sha256": {
+          "value": "64ee271ea8af6903106af1ec314dcacdc7dc0d45a41328a00cf0c9786655fed8"
+        },
+        "parent_structure_sha256": {
+          "value": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f"
+        }
+      },
+      "artifact_paths": {
+        "native_admission_receipt": {
+          "value": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/proposal-evidence.json"
+        }
+      }
+    },
+    {
+      "metric": {
+        "value": "native_claim_hbond_energy"
+      },
+      "value": {
+        "column": "native_claim_hbond_energy"
+      },
+      "scope": {
+        "value": "structure"
+      },
+      "status": {
+        "value": "measured"
+      },
+      "context": {
+        "energy_policy_sha256": {
+          "value": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587"
+        },
+        "native_protocol_sha256": {
+          "value": "64ee271ea8af6903106af1ec314dcacdc7dc0d45a41328a00cf0c9786655fed8"
+        },
+        "parent_structure_sha256": {
+          "value": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f"
+        }
+      },
+      "artifact_paths": {
+        "native_admission_receipt": {
+          "value": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/proposal-evidence.json"
+        }
+      }
+    },
+    {
+      "metric": {
+        "value": "native_new_buns"
+      },
+      "value": {
+        "column": "native_new_buns"
+      },
+      "scope": {
+        "value": "structure"
+      },
+      "status": {
+        "value": "measured"
+      },
+      "context": {
+        "energy_policy_sha256": {
+          "value": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587"
+        },
+        "native_protocol_sha256": {
+          "value": "64ee271ea8af6903106af1ec314dcacdc7dc0d45a41328a00cf0c9786655fed8"
+        },
+        "parent_structure_sha256": {
+          "value": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f"
+        }
+      },
+      "artifact_paths": {
+        "native_admission_receipt": {
+          "value": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/proposal-evidence.json"
+        }
+      }
+    }
+  ]
+}

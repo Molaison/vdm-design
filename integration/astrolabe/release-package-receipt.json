@@ -1,0 +1,10 @@
+{
+  "version": "0.2.0",
+  "wheel": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/wheels-release/vdm_design-0.2.0-py3-none-any.whl",
+  "wheel_sha256": "52eca4df9fcb3e4a440477c2247e2bf93676986efb6f81d2675d731cf9faa8c5",
+  "package_target": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0-release",
+  "runtime_python_modules_equal_to_native_canary_wheel": 23,
+  "different_runtime_modules": [],
+  "metadata_change": "README records current main adapter and approved output categories",
+  "install_exit": 0
+}

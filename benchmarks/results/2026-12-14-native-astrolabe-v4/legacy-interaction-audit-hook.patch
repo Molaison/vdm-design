@@ -1,0 +1,23 @@
+diff --git a/astrolabe/mutators/rfd4_feedback.py b/astrolabe/mutators/rfd4_feedback.py
+--- a/astrolabe/mutators/rfd4_feedback.py
++++ b/astrolabe/mutators/rfd4_feedback.py
+@@ -325,7 +325,7 @@
+ def analyze_pose_interface(
+     pose, binder_chains, target_chains, *, hbond_energy_cutoff=0.0,
+     interface_distance=5.0, buried_sasa_cutoff=1.0, sasa_probe_radius=1.4, pair_residues=None,
+-    qualified_covalent=None,
++    qualified_covalent=None, pose_preprocessor=None,
+ ) -> InterfaceFeedback:
+     """Shared analyzer for scoring adapters. Clone the caller's pose before scoring.
+ 
+@@ -346,6 +346,10 @@
+     if interface_distance <= 0 or buried_sasa_cutoff < 0 or sasa_probe_radius <= 0:
+         raise ValueError("Invalid distance, SASA cutoff or probe radius")
+     pose = pose.clone()
++    # Apply an explicitly supplied processor only to the private audit clone.
++    # Structure readers have already validated source atoms and chemistry.
++    if pose_preprocessor is not None:
++        pose_preprocessor(pose)
+     info = pose.pdb_info()
+     if info is None or not pose.is_fullatom():
+         raise ValueError("Feedback requires a full-atom pose with physical chain identities")

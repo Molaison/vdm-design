@@ -1,0 +1,302 @@
+{
+  "date": "2026-12-14",
+  "host": "f102",
+  "notes": [
+    "The initial source-version regex returned null; the explicit follow-up source_version probe establishes pyproject.toml line 7 version = 0.1.0.",
+    "Git branch probe exit 1 on vdm-native-validation-20261214 means detached HEAD; status is clean.",
+    "This report does not update branches, install packages, change runtime binds, or modify source code."
+  ],
+  "probe_context": {
+    "cpu_probe_cwd": "/tmp",
+    "cpu_probe_pythonpath_removed": true,
+    "git_optional_locks": 0,
+    "pythondontwritebytecode": true
+  },
+  "records": [
+    {
+      "command_script": "import os,json,subprocess,time\nbase='/xcf26/zpzeng/gitrepo'\npaths=[base+'/vdm-design',base+'/Astrolabe',base+'/Astrolabe__worktrees/vdm-design-integration',base+'/Astrolabe__worktrees/vdm-native-validation-20261214']\nenv=dict(os.environ);env['GIT_OPTIONAL_LOCKS']='0'\ndef run(path,args):\n p=subprocess.Popen(['git','-C',path]+args,stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True,env=env)\n out,err=p.communicate()\n return {'code':p.returncode,'out':out.strip(),'err':err.strip()[:300]}\nanswer=[]\nfor path in paths:\n row={'path':path,'exists':os.path.isdir(path)}\n if row['exists']:\n  for key,args in [('head',['rev-parse','HEAD']),('branch',['symbolic-ref','--quiet','--short','HEAD']),('common_dir',['rev-parse','--git-common-dir'])]:\n   row[key]=run(path,args)\n  st=run(path,['status','--porcelain=v1','--untracked-files=normal'])\n  lines=st['out'].splitlines() if st['out'] else []\n  row['dirty']={'code':st['code'],'entry_count':len(lines),'first_entries':lines[:8],'truncated':len(lines)>8}\n answer.append(row)\nprint(json.dumps({'kind':'git_activation_inventory','trees':answer},sort_keys=True))\n",
+      "data": {
+        "kind": "git_activation_inventory",
+        "trees": [
+          {
+            "branch": {
+              "code": 0,
+              "err": "",
+              "out": "main"
+            },
+            "common_dir": {
+              "code": 0,
+              "err": "",
+              "out": ".git"
+            },
+            "dirty": {
+              "code": 0,
+              "entry_count": 0,
+              "first_entries": [],
+              "truncated": false
+            },
+            "exists": true,
+            "head": {
+              "code": 0,
+              "err": "",
+              "out": "c99bee0240e37a838ea57873728df94d8abfbeba"
+            },
+            "path": "/xcf26/zpzeng/gitrepo/vdm-design"
+          },
+          {
+            "branch": {
+              "code": 0,
+              "err": "",
+              "out": "main"
+            },
+            "common_dir": {
+              "code": 0,
+              "err": "",
+              "out": ".git"
+            },
+            "dirty": {
+              "code": 0,
+              "entry_count": 2,
+              "first_entries": [
+                "M vendor/protenix",
+                "?? .claude/"
+              ],
+              "truncated": false
+            },
+            "exists": true,
+            "head": {
+              "code": 0,
+              "err": "",
+              "out": "ea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0"
+            },
+            "path": "/xcf26/zpzeng/gitrepo/Astrolabe"
+          },
+          {
+            "branch": {
+              "code": 0,
+              "err": "",
+              "out": "feat/vdm-design-core"
+            },
+            "common_dir": {
+              "code": 0,
+              "err": "",
+              "out": "/xcf26/zpzeng/gitrepo/Astrolabe/.git"
+            },
+            "dirty": {
+              "code": 0,
+              "entry_count": 0,
+              "first_entries": [],
+              "truncated": false
+            },
+            "exists": true,
+            "head": {
+              "code": 0,
+              "err": "",
+              "out": "4f5de2ce5f17048473a0578d5d3494b4afcf6daf"
+            },
+            "path": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-design-integration"
+          },
+          {
+            "branch": {
+              "code": 1,
+              "err": "",
+              "out": ""
+            },
+            "common_dir": {
+              "code": 0,
+              "err": "",
+              "out": "/xcf26/zpzeng/gitrepo/Astrolabe/.git"
+            },
+            "dirty": {
+              "code": 0,
+              "entry_count": 0,
+              "first_entries": [],
+              "truncated": false
+            },
+            "exists": true,
+            "head": {
+              "code": 0,
+              "err": "",
+              "out": "91b33050de0b30a8c567d6d7c654a5dcb38f304c"
+            },
+            "path": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-native-validation-20261214"
+          }
+        ]
+      },
+      "exit_code": 0,
+      "name": "git",
+      "output_truncated": false,
+      "process_id": "vdm-dedup-activation-git-01",
+      "request_id": "00f90a4f-d228-4afb-b669-79ae7417bbdd"
+    },
+    {
+      "command_script": "import os,json,subprocess,hashlib\npython='/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/bin/python'\nenv=dict(os.environ);env.pop('PYTHONPATH',None);env['PYTHONDONTWRITEBYTECODE']='1'\nresult={'kind':'python_runtime_activation_inventory','python_exists':os.path.exists(python)}\nif result['python_exists']:\n p=subprocess.Popen([python,'-c',\"import os,sys,json,importlib.util\\ntry:\\n from importlib.metadata import version\\nexcept ImportError:\\n from importlib_metadata import version\\nresult={'cwd':os.getcwd(),'executable':sys.executable,'prefix':sys.prefix,'pythonpath_present':'PYTHONPATH' in os.environ}\\nfor name in ['vdm_design','vdm_design.native_worker']:\\n try:\\n  spec=importlib.util.find_spec(name)\\n  result[name]={'origin':None if spec is None else spec.origin,'search_locations':None if spec is None else list(spec.submodule_search_locations or [])}\\n except Exception as exc:\\n  result[name]={'error':type(exc).__name__+': '+str(exc)}\\ntry: result['distribution_version']=version('vdm-design')\\nexcept Exception as exc: result['distribution_version_error']=type(exc).__name__+': '+str(exc)\\ntry:\\n import vdm_design\\n result['module_version']=getattr(vdm_design,'__version__',None)\\nexcept Exception as exc: result['import_error']=type(exc).__name__+': '+str(exc)\\nprint(json.dumps(result,sort_keys=True))\\n\"],stdout=subprocess.PIPE,stderr=subprocess.PIPE,universal_newlines=True,cwd='/tmp',env=env)\n out,err=p.communicate()\n result['probe']={'code':p.returncode,'stdout':out.strip(),'stderr':err.strip()[:500]}\npath='/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence/final/native-gpcr/runtime.json'\nresult['legacy_runtime']={'path':path,'exists':os.path.isfile(path)}\nif os.path.isfile(path):\n raw=open(path,'rb').read(); data=json.loads(raw.decode())\n hits=[]\n def visit(value,path):\n  if isinstance(value,dict):\n   for k,v in value.items(): visit(v,path+'.'+k)\n  elif isinstance(value,list):\n   for k,v in enumerate(value): visit(v,path+'['+str(k)+']')\n  elif isinstance(value,str) and any(w in value.lower() for w in ['vdm','core-only','astrolabe','.sif','pythonpath']):\n   hits.append({'json_path':path,'value':value})\n visit(data,'$')\n result['legacy_runtime'].update(sha256=hashlib.sha256(raw).hexdigest(),top_keys=sorted(data) if isinstance(data,dict) else None,matches=hits[:12],truncated=len(hits)>12)\nprint(json.dumps(result,sort_keys=True))\n",
+      "data": {
+        "kind": "python_runtime_activation_inventory",
+        "legacy_runtime": {
+          "exists": true,
+          "matches": [
+            {
+              "json_path": "$.profiles[0].image",
+              "value": "/xcf26/zpzeng/.gh_container/images/Astrolabe_a13_schema_runtime_20261118.sif"
+            },
+            {
+              "json_path": "$.profiles[0].repo_mount",
+              "value": "/opt/Astrolabe"
+            },
+            {
+              "json_path": "$.profiles[0].binds[2]",
+              "value": "/xcf26/zpzeng/.gh_container/envs/astrolabe-startup-deps-20261106:/opt/startup-deps:ro"
+            },
+            {
+              "json_path": "$.profiles[0].binds[4]",
+              "value": "/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence:/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence"
+            },
+            {
+              "json_path": "$.profiles[0].binds[5]",
+              "value": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only:/opt/vdm-core:ro"
+            },
+            {
+              "json_path": "$.profiles[0].env.PYTHONPATH",
+              "value": "/opt/startup-deps:/opt/vdm-core"
+            },
+            {
+              "json_path": "$.profiles[0].env.JAX_COMPILATION_CACHE_DIR",
+              "value": "/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence/final/native-gpcr/scratch"
+            },
+            {
+              "json_path": "$.profiles[0].env.ASTROLABE_MODEL_REQUEST_TRACE_PATH",
+              "value": "/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence/final/native-gpcr/model_requests.jsonl"
+            }
+          ],
+          "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence/final/native-gpcr/runtime.json",
+          "sha256": "faab9562f9212bdac90c66f566c7fcd6716a4c8dedc1f592cae8017c86f13c84",
+          "top_keys": [
+            "profiles",
+            "version"
+          ],
+          "truncated": false
+        },
+        "probe": {
+          "code": 0,
+          "data": {
+            "cwd": "/tmp",
+            "distribution_version": "0.1.0",
+            "executable": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/bin/python",
+            "module_version": null,
+            "prefix": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu",
+            "pythonpath_present": false,
+            "vdm_design": {
+              "origin": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib64/python3.11/site-packages/vdm_design/__init__.py",
+              "search_locations": [
+                "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib64/python3.11/site-packages/vdm_design"
+              ]
+            },
+            "vdm_design.native_worker": {
+              "origin": null,
+              "search_locations": null
+            }
+          },
+          "stderr": ""
+        },
+        "python_exists": true
+      },
+      "exit_code": 0,
+      "name": "python",
+      "output_truncated": false,
+      "process_id": "vdm-dedup-activation-python-01",
+      "request_id": "26100a42-bdab-4f53-9fb4-be38641fd5de"
+    },
+    {
+      "command_script": "import os,json,re,glob,hashlib\nroot='/xcf26/zpzeng/gitrepo/vdm-design'\nresult={'kind':'source_and_legacy_bind_inventory'}\nfor key,directory in [('main_source',root),('legacy_core_only',root+'/.local/core-only')]:\n data={'directory':directory,'exists':os.path.isdir(directory)}\n project=directory+'/pyproject.toml'\n if os.path.isfile(project):\n  text=open(project).read(); match=re.search(r'^version\\\\s*=\\\\s*[\"\\\\\\']([^\"\\\\\\']+)[\"\\\\\\']',text,re.M)\n  data['pyproject_version']=match.group(1) if match else None\n candidates=[directory+'/src/vdm_design/native_worker.py',directory+'/vdm_design/native_worker.py']\n data['native_worker_candidates']=[{'path':p,'exists':os.path.isfile(p),'sha256':hashlib.sha256(open(p,'rb').read()).hexdigest() if os.path.isfile(p) else None} for p in candidates]\n metadata=[]\n for p in glob.glob(directory+'/vdm_design-*.dist-info/METADATA'):\n  txt=open(p).read(); match=re.search(r'^Version: (.+)$',txt,re.M)\n  metadata.append({'path':p,'version':match.group(1) if match else None})\n data['distribution_metadata']=metadata\n result[key]=data\nprint(json.dumps(result,sort_keys=True))\n",
+      "data": {
+        "kind": "source_and_legacy_bind_inventory",
+        "legacy_core_only": {
+          "directory": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only",
+          "distribution_metadata": [
+            {
+              "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/vdm_design-0.1.0.dist-info/METADATA",
+              "version": "0.1.0"
+            }
+          ],
+          "exists": true,
+          "native_worker_candidates": [
+            {
+              "exists": false,
+              "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/src/vdm_design/native_worker.py",
+              "sha256": null
+            },
+            {
+              "exists": false,
+              "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/vdm_design/native_worker.py",
+              "sha256": null
+            }
+          ]
+        },
+        "main_source": {
+          "directory": "/xcf26/zpzeng/gitrepo/vdm-design",
+          "distribution_metadata": [],
+          "exists": true,
+          "native_worker_candidates": [
+            {
+              "exists": false,
+              "path": "/xcf26/zpzeng/gitrepo/vdm-design/src/vdm_design/native_worker.py",
+              "sha256": null
+            },
+            {
+              "exists": false,
+              "path": "/xcf26/zpzeng/gitrepo/vdm-design/vdm_design/native_worker.py",
+              "sha256": null
+            }
+          ],
+          "pyproject_version": null
+        }
+      },
+      "exit_code": 0,
+      "name": "bind",
+      "output_truncated": false,
+      "process_id": "vdm-dedup-activation-binds-01",
+      "request_id": "cc8c752c-1d91-4e9f-9585-f970d1a81e4e"
+    },
+    {
+      "command_script": "import json\np='/xcf26/zpzeng/gitrepo/vdm-design/pyproject.toml'\nlines=open(p).read().splitlines()\nmatches=[{'line':i+1,'value':line} for i,line in enumerate(lines) if line.lstrip().startswith('version') or 'dynamic' in line]\nprint(json.dumps({'kind':'source_version','path':p,'version_entries':matches},sort_keys=True))\n",
+      "data": {
+        "kind": "source_version",
+        "path": "/xcf26/zpzeng/gitrepo/vdm-design/pyproject.toml",
+        "version_entries": [
+          {
+            "line": 7,
+            "value": "version = \"0.1.0\""
+          }
+        ]
+      },
+      "exit_code": 0,
+      "name": "version",
+      "output_truncated": false,
+      "process_id": "vdm-dedup-activation-version-01",
+      "request_id": "e6b6d8b3-9364-44da-9d7f-ce8467d1f03e"
+    }
+  ],
+  "schema": "vdm.activation_inventory.v1",
+  "scope": "Read-only inventory of named git trees, ordinary installed CPU interpreter and legacy CLI runtime; no update/install performed.",
+  "summary": {
+    "activation_statement": "The inspected ordinary CPU and legacy CLI entry points have not activated the new native observer. The new observer's validation applies to the separate candidate-repair runtime; this inventory does not claim deployment to other entry points.",
+    "installed_cpu": {
+      "distribution_version": "0.1.0",
+      "native_worker_present": false
+    },
+    "legacy_cli": {
+      "core_bind": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only:/opt/vdm-core:ro",
+      "distribution_version": "0.1.0",
+      "native_worker_present": false
+    },
+    "main_vdm_checkout": {
+      "branch": "main",
+      "clean": true,
+      "head": "c99bee0240e37a838ea57873728df94d8abfbeba",
+      "native_worker_present": false,
+      "version": "0.1.0"
+    },
+    "write_scope": "Only this evidence JSON was written under the designated candidate-repair owned directory."
+  }
+}

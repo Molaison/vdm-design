@@ -1,0 +1,3 @@
+{"astrolabe.design.trajectory_recovery": {"status": "PASS"}, "astrolabe.mutators.base": {"status": "PASS"}, "astrolabe.runtime.pipeline_init": {"status": "PASS"}, "astrolabe.runtime.runtime_requirements": {"status": "PASS"}, "disabled_term": {"status": "PASS"}, "disabled_vdm": {"required_imports": ["absl", "jsonschema"], "status": "PASS"}, "no_vdm": {"required_imports": ["absl", "jsonschema"], "status": "PASS"}, "null_term": {"status": "PASS"}, "selected_vdm": {"required_imports": ["absl", "jsonschema", "pyrosetta", "vdm_design"], "status": "PASS"}}
+
+STDERR

@@ -1,0 +1,9 @@
+{
+  "reason": "diagnostic_early_stop_single_edit_phase_starvation",
+  "detail": "Single-edit goal phases were emitted as full ligand/protein/cavity blocks; finite lookahead can starve later phases. A round-robin traversal fix is being verified without changing gates or full module domain.",
+  "signal": "SIGALRM through benchmark driver own handler",
+  "pid": 3835604,
+  "scientific_exhaustion": false,
+  "source_manifest_sha256": "22462536852f0ff83d137f048a38a8a2e7a77f472a9e5d18b6dcfe50e1969bfe",
+  "time_unix": 1797222635.3027706
+}

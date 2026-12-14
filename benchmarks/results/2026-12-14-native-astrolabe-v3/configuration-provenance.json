@@ -1,0 +1,17 @@
+{
+  "original_input": "/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence/final/native-gpcr/input.json",
+  "original_input_sha256": "33c5c6906aca347dea8cfb6537dfbbb3682aa1f44fce28ff9d0a0a02aa7e17bc",
+  "changes": {
+    "out_dir": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v2/out",
+    "raw_model_results_dir": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v2/raw",
+    "steps": 2,
+    "proposal_batch_count": 1,
+    "mutation_num": 1
+  },
+  "isolated_source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/Astrolabe-validation-integration",
+  "core_source": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/candidate-repair-20261214/src",
+  "adapter_patch_sha256": "5f5b8c92f4645e997a89e41f0cecc88dbc0b66813efa6739050896f7d9c5b75f",
+  "previous_attempt": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v2",
+  "revision": "Applied required audit hook explicitly; git-format patch was skipped with status 0 in the nested source archive.",
+  "hook_source_sha256": "862eb36344aeb2a0b90aeb2baec683989544d7c039b15ed1d8ba3fc8e00f2354"
+}

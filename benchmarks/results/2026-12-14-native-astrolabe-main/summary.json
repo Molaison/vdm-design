@@ -1,0 +1,272 @@
+{
+  "status": "accepted",
+  "run_result": {
+    "exit_code": 0,
+    "wall_seconds": 307.5833685398102,
+    "stop_reason": null,
+    "provenance": {
+      "purpose": "current Astrolabe main API compatibility with installed vdm-design 0.2.0",
+      "original_task": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/input.json",
+      "original_task_sha256": "e2b9c846e69be62db889c2150cf40cac79253808a9f194135116e766ffa20a67",
+      "scientific_input_changes": [],
+      "changes": [
+        "new owned output paths",
+        "Astrolabe current-main port",
+        "vdm source bind replaced by installed wheel package"
+      ],
+      "astrolabe_source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/astrolabe-main-adapter",
+      "astrolabe_base": "ea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0",
+      "astrolabe_python_source_sha256": "666cfdf2e89398d4f054ec016e50338ea3093f59102226b687653eada1612e01",
+      "installed_package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0",
+      "wheel_install_receipt": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/wheel-install-owned.json"
+    }
+  },
+  "configuration_provenance": {
+    "purpose": "current Astrolabe main API compatibility with installed vdm-design 0.2.0",
+    "original_task": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-gpcr-v4/input.json",
+    "original_task_sha256": "e2b9c846e69be62db889c2150cf40cac79253808a9f194135116e766ffa20a67",
+    "scientific_input_changes": [],
+    "changes": [
+      "new owned output paths",
+      "Astrolabe current-main port",
+      "vdm source bind replaced by installed wheel package"
+    ],
+    "astrolabe_source": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/astrolabe-main-adapter",
+    "astrolabe_base": "ea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0",
+    "astrolabe_python_source_sha256": "666cfdf2e89398d4f054ec016e50338ea3093f59102226b687653eada1612e01",
+    "installed_package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0",
+    "wheel_install_receipt": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/wheel-install-owned.json"
+  },
+  "numbering": "one-based physical chain ordinal, not automatically PDB/mmCIF author residue number",
+  "edits": [
+    {
+      "chain": "A",
+      "chain_ordinal": 273,
+      "placement_position_zero_based": 272,
+      "from": "D",
+      "to": "S"
+    }
+  ],
+  "requirements": {
+    "schema": "vdm.interaction_requirements.v1",
+    "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+    "valid": true,
+    "reason": "requirements_built",
+    "claims": [
+      {
+        "id": "edge-1",
+        "kind": "direct",
+        "endpoint_a": {
+          "chain": "A",
+          "position": 273,
+          "atom": "OG"
+        },
+        "endpoint_b": {
+          "chain": "B",
+          "position": 1,
+          "atom": "N8"
+        },
+        "modules": [
+          "module-1"
+        ]
+      }
+    ],
+    "required_states": [
+      {
+        "chain": "A",
+        "position": 273,
+        "residue_type": "SER"
+      }
+    ],
+    "modules": [
+      {
+        "id": "module-1",
+        "kind": "ligand",
+        "evidence": "polar_proximity",
+        "positions": [
+          273
+        ],
+        "claim_ids": [
+          "edge-1"
+        ],
+        "objectives": [
+          "claimed_hbonds"
+        ]
+      }
+    ],
+    "edited_residues": [
+      {
+        "chain": "A",
+        "position": 273,
+        "aa": "S"
+      }
+    ],
+    "ligand_chain": "B",
+    "parent_structure_sha256": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f",
+    "candidate_structure_sha256": "5c9fff1161a3f5e211038219089a42cc4e87dfe44797430b5bf305d3eb7d523f"
+  },
+  "declared_edges": 1,
+  "verified_edges": [
+    {
+      "id": "edge-1",
+      "kind": "direct",
+      "endpoint_a": {
+        "chain": "A",
+        "position": 273,
+        "atom": "OG"
+      },
+      "endpoint_b": {
+        "chain": "B",
+        "position": 1,
+        "atom": "N8"
+      },
+      "modules": [
+        "module-1"
+      ],
+      "native_hbonds": [
+        {
+          "acceptor": {
+            "atom": "OG",
+            "chain": "A",
+            "position": 273
+          },
+          "acceptor_xyz": [
+            -7.88700008392334,
+            30.937000274658203,
+            6.289999961853027
+          ],
+          "crossgroup": true,
+          "donor": {
+            "atom": "N8",
+            "chain": "B",
+            "position": 1
+          },
+          "donor_xyz": [
+            -6.363999843597412,
+            29.506000518798828,
+            8.928000450134277
+          ],
+          "energy": -0.6193718278371166,
+          "hydrogen": {
+            "atom": "HN8",
+            "chain": "B",
+            "position": 1
+          },
+          "hydrogen_xyz": [
+            -6.567482387463597,
+            29.740815582408622,
+            8.00996844302921
+          ],
+          "interchain": true,
+          "qualifying": true,
+          "weight": 1.0
+        }
+      ],
+      "pair_energy_verified": true
+    }
+  ],
+  "audit_delta": {
+    "interface": {
+      "parent_buns": 3,
+      "child_buns": 3,
+      "net_buns_reduction": 0,
+      "new_unsatisfied": []
+    },
+    "complex": {
+      "parent_buns": 208,
+      "child_buns": 208,
+      "net_buns_reduction": 0,
+      "new_unsatisfied": []
+    }
+  },
+  "native_pair_energy": {
+    "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+    "weights_sha256": "7a5ba2f655d53359886a61ce671c9b00c4277117ddce24fc0fa0c9aacf0d9f4c",
+    "candidate_structure_sha256": "5c9fff1161a3f5e211038219089a42cc4e87dfe44797430b5bf305d3eb7d523f",
+    "parent_structure_sha256": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f",
+    "candidate_and_parent_complete": true,
+    "new_unfavorable_repulsive_pairs": [],
+    "claimed_pairs": [
+      {
+        "claim_id": "edge-1",
+        "residue_a": {
+          "chain": "A",
+          "position": 273
+        },
+        "residue_b": {
+          "chain": "B",
+          "position": 1
+        },
+        "candidate_weighted_total": -0.8276610777107498,
+        "favorable": true,
+        "native_edge_present": true
+      }
+    ]
+  },
+  "heavy_atoms_unchanged": true,
+  "hydrogen_optimization": {
+    "all_histidine_tautomers_fixed": true,
+    "flip_HNQ": false,
+    "heavy_coordinate_equality": "exact",
+    "heavy_max_displacement_A": 0.0,
+    "hopt_heavy_roundoff_before_restoration": {
+      "atom_count": 4600,
+      "changed_exact": 20,
+      "max_displacement_A": 7.105427357601002e-15
+    },
+    "hydrogen_delta": {
+      "atom_count": 4629,
+      "changed_exact": 115,
+      "max_displacement_A": 2.2899723377804375
+    },
+    "method": "native PackerTask optimize_h_mode + pack_rotamers",
+    "microstate_changes": [],
+    "performed": true,
+    "ref2015_after": -558.7407532679725,
+    "ref2015_before": -439.46692499307755,
+    "roundoff_restoration_limit_A": 1e-12,
+    "scorefunction": "ref2015",
+    "seconds": 0.6175798140466213,
+    "seed": 775463751,
+    "state_heavy_roundoff_before_restoration": {
+      "atom_count": 4600,
+      "changed_exact": 0,
+      "max_displacement_A": 0.0
+    }
+  },
+  "native_identity_sha256": "4809b0bc92e02be70ff85223a83da100361386409bb508f512630f9f711e9a3d",
+  "native_protocol_sha256": "fefd4b8cf48640c98ca56be0c9f0826fb66f7d78d7f88f57d41440aab9660173",
+  "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+  "preview": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-astrolabe-main-v1/out/gpcr47205_baseline_fixed_parent_10/001_run/structures/vdm_ligand/step-1-a8009bc1552a4d65a4cd31146ebaf29f-preview.cif",
+  "candidate_structure_sha256": "5c9fff1161a3f5e211038219089a42cc4e87dfe44797430b5bf305d3eb7d523f",
+  "parent_structure_sha256": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f",
+  "observer_counts": {
+    "native_observations": 29,
+    "admission_unverified_claimed_hbond": 16,
+    "observation_cache_hits": 28,
+    "admission_removal_target_not_native_buns": 16,
+    "admission_new_unfavorable_repulsive_pair": 14,
+    "admission_unverified_packing_sidechain_contact": 2,
+    "admission_new_buried_unsatisfied_atoms": 2,
+    "admission_nonpositive_joint_packing_gain": 6,
+    "admission_accepted": 1
+  },
+  "primary_native_results": {
+    "unverified_claimed_hbond": 8,
+    "removal_target_not_native_buns": 6,
+    "new_unfavorable_repulsive_pair": 7,
+    "new_buried_unsatisfied_atoms": 1,
+    "nonpositive_joint_packing_gain": 6,
+    "accepted": 1
+  },
+  "native_measurement_count": 29,
+  "same_coordinate_as_prior_integration_canary": true,
+  "unique_coordinate_count_across_main_and_v4": 1,
+  "astrolabe_delivery_commit": "2c76c7a4e74eb837926997aab499c9a174c02775",
+  "accepted_counts_by_category": {
+    "interaction_only": 1,
+    "polar_removal_only": 0,
+    "mixed_interaction_and_polar_removal": 0
+  },
+  "proposal_category": "interaction_only"
+}

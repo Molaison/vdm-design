@@ -1,0 +1,92 @@
+{
+  "schema": "vdm.native_candidate_repair.summary.v1",
+  "termination": "walltime_budget",
+  "wall_seconds": 902.6381546939956,
+  "phases": [
+    {
+      "budget": 1,
+      "delivered": 1,
+      "matching_edit_count": 1,
+      "attempts": 1,
+      "status": "target_met"
+    },
+    {
+      "budget": 2,
+      "delivered": 0,
+      "matching_edit_count": 0,
+      "attempts": 1,
+      "status": "walltime_budget"
+    }
+  ],
+  "attempts": 2,
+  "accepted": 1,
+  "unique_sequences": 1,
+  "scientific_exhaustions": 0,
+  "snapshot_resume": {
+    "requested": true,
+    "status": "not_started"
+  },
+  "error": null,
+  "all_phase_targets_met": false,
+  "parent_unchanged": true,
+  "native_observations": 212,
+  "primary_reasons": {
+    "unverified_claimed_hbond": 127,
+    "accepted": 1,
+    "nonpositive_joint_packing_gain": 24,
+    "new_unfavorable_repulsive_pair": 40,
+    "unverified_packing_sidechain_contact": 7,
+    "new_buried_unsatisfied_atoms": 9,
+    "nonpositive_native_buns_reduction": 4
+  },
+  "goal_kinds": {
+    "ligand": 1,
+    "protein": 1,
+    "pair": 116,
+    "composition": 94
+  },
+  "accepted_details": [
+    {
+      "phase": "budget-1",
+      "seconds": 32.916522550047375,
+      "objectives": [
+        "polar_removal"
+      ],
+      "edits": [
+        {
+          "chain": "A",
+          "chain_ordinal": 175,
+          "placement_position_zero_based": 174,
+          "from": "S",
+          "to": "G"
+        }
+      ],
+      "declared_hbonds": 0,
+      "verified_hbonds": 0,
+      "parent_buns": 88,
+      "child_buns": 85,
+      "new_buns": [],
+      "native_pair_energy": {
+        "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+        "weights_sha256": "7a5ba2f655d53359886a61ce671c9b00c4277117ddce24fc0fa0c9aacf0d9f4c",
+        "candidate_structure_sha256": "f2fcaa59e6f23ddb26c64e2588726245981d530cd8163f448fc615b6704150eb",
+        "parent_structure_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+        "candidate_and_parent_complete": true,
+        "new_unfavorable_repulsive_pairs": [],
+        "claimed_pairs": []
+      },
+      "preview_sha256": "f2fcaa59e6f23ddb26c64e2588726245981d530cd8163f448fc615b6704150eb"
+    }
+  ],
+  "numbering": "one-based physical chain ordinal; not automatically PDB/mmCIF author residue number",
+  "new_interaction_acceptances": 0,
+  "polar_removal_acceptances": 1,
+  "planned_budgets": [
+    1,
+    2,
+    4
+  ],
+  "budget_4_status": "not_started",
+  "native_unique_resume_status": "not_started",
+  "checkpoint_state_roundtrip": "passed separately without sampling"
+}

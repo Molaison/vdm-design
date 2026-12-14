@@ -1,0 +1,510 @@
+{
+  "scope": "final native energy reassessment of intermediate HB/BUN candidates",
+  "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+  "cases": [
+    {
+      "name": "N284K",
+      "status": "ok",
+      "accepted": false,
+      "reason": "unfavorable_claimed_residue_pair",
+      "failures": [
+        "unfavorable_claimed_residue_pair",
+        "new_unfavorable_repulsive_pair"
+      ],
+      "native_pair_energy": {
+        "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+        "weights_sha256": "7a5ba2f655d53359886a61ce671c9b00c4277117ddce24fc0fa0c9aacf0d9f4c",
+        "candidate_structure_sha256": "552da149b849e9826b259882b9835332f3a82a74a958bec680c655d04c823879",
+        "parent_structure_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+        "candidate_and_parent_complete": true,
+        "new_unfavorable_repulsive_pairs": [
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 89
+            },
+            "residue_b": {
+              "chain": "A",
+              "position": 284
+            },
+            "candidate_weighted_total": 0.5258191640797565,
+            "parent_weighted_total": -0.0019734359722950786,
+            "candidate_weighted_fa_rep": 0.0008590923424662043,
+            "parent_weighted_fa_rep": 0.0
+          },
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 258
+            },
+            "residue_b": {
+              "chain": "A",
+              "position": 284
+            },
+            "candidate_weighted_total": 4.328711518840477,
+            "parent_weighted_total": -0.4851103892920441,
+            "candidate_weighted_fa_rep": 3.466897525762525,
+            "parent_weighted_fa_rep": 0.0
+          },
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 284
+            },
+            "residue_b": {
+              "chain": "A",
+              "position": 288
+            },
+            "candidate_weighted_total": 39.41111627728873,
+            "parent_weighted_total": -3.43296517234555,
+            "candidate_weighted_fa_rep": 42.756559178509896,
+            "parent_weighted_fa_rep": 0.062183958429032765
+          },
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 284
+            },
+            "residue_b": {
+              "chain": "B",
+              "position": 1
+            },
+            "candidate_weighted_total": 1.1903326785999233,
+            "parent_weighted_total": -0.0403469954153023,
+            "candidate_weighted_fa_rep": 0.1718827006288503,
+            "parent_weighted_fa_rep": 0.0
+          }
+        ],
+        "claimed_pairs": [
+          {
+            "claim_id": "edge-1",
+            "residue_a": {
+              "chain": "A",
+              "position": 284
+            },
+            "residue_b": {
+              "chain": "B",
+              "position": 1
+            },
+            "candidate_weighted_total": 1.1903326785999233,
+            "favorable": false,
+            "native_edge_present": true
+          }
+        ]
+      },
+      "native_pair_energy_error": null,
+      "hbonds_verified": 1,
+      "hbonds_declared": 1,
+      "graph_edges": 8877,
+      "parent_graph_edges": 8859,
+      "partition": {
+        "etable_providers": [
+          {
+            "type": "<class 'pyrosetta.rosetta.core.scoring.etable.AnalyticEtableEnergy'>",
+            "score_types": [
+              "fa_atr",
+              "fa_rep",
+              "fa_sol"
+            ],
+            "divides_backbone_and_sidechain_energetics": true
+          }
+        ],
+        "use_nblist": false,
+        "pair_count": 102,
+        "max_reconstruction_error_REU": 1.3322676295501878e-15,
+        "reconstruction_tolerance_REU": 1e-06,
+        "contact_geometry": "minimum CountPair-eligible heavy-atom LJ surface gap in the native SC interval",
+        "contact_count_pair_method": "native Etable get_count_pair_function + CountPairFunction.count",
+        "contact_count_pair_counts": {
+          "examined_heavy_atom_pairs": 4195,
+          "excluded_by_native_countpair": 2
+        }
+      },
+      "parent_partition": {
+        "etable_providers": [
+          {
+            "type": "<class 'pyrosetta.rosetta.core.scoring.etable.AnalyticEtableEnergy'>",
+            "score_types": [
+              "fa_atr",
+              "fa_rep",
+              "fa_sol"
+            ],
+            "divides_backbone_and_sidechain_energetics": true
+          }
+        ],
+        "use_nblist": false,
+        "pair_count": 8859,
+        "max_reconstruction_error_REU": 3.552713678800501e-15,
+        "reconstruction_tolerance_REU": 1e-06,
+        "contact_geometry": "minimum CountPair-eligible heavy-atom LJ surface gap in the native SC interval",
+        "contact_count_pair_method": "native Etable get_count_pair_function + CountPairFunction.count",
+        "contact_count_pair_counts": {
+          "examined_heavy_atom_pairs": 622103,
+          "excluded_by_native_countpair": 636
+        }
+      },
+      "native_identity_sha256": "9faf0e9348154c822acd1f0f048b56166208ba0f830aef0937080a823abccba3",
+      "protocol_sha256": "fdeedb3c114f95cc1d012c015588260f290de9f2b39982ce4ee10bd88c5fcf68",
+      "heavy_atoms_unchanged": true,
+      "hydrogen_optimization_performed": true,
+      "parent_cache_hit": false,
+      "seconds": 16.60457660094835
+    },
+    {
+      "name": "D273N",
+      "status": "ok",
+      "accepted": false,
+      "reason": "new_unfavorable_repulsive_pair",
+      "failures": [
+        "new_unfavorable_repulsive_pair"
+      ],
+      "native_pair_energy": {
+        "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+        "weights_sha256": "7a5ba2f655d53359886a61ce671c9b00c4277117ddce24fc0fa0c9aacf0d9f4c",
+        "candidate_structure_sha256": "10814955dc8799c77830c6ee7424f9889e67aa34d46fe228bd46ba3fa79dfa87",
+        "parent_structure_sha256": "c05127dcf814c9d9a8f8c9110da2a27fefe1031c438d8839919b8903fbce9c2f",
+        "candidate_and_parent_complete": true,
+        "new_unfavorable_repulsive_pairs": [
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 272
+            },
+            "residue_b": {
+              "chain": "A",
+              "position": 273
+            },
+            "candidate_weighted_total": 0.5386604528622491,
+            "parent_weighted_total": 0.435488537081445,
+            "candidate_weighted_fa_rep": 0.03173482513901614,
+            "parent_weighted_fa_rep": 0.03139396209552422
+          },
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 273
+            },
+            "residue_b": {
+              "chain": "A",
+              "position": 294
+            },
+            "candidate_weighted_total": 1.590418278886069,
+            "parent_weighted_total": -0.6638077304859845,
+            "candidate_weighted_fa_rep": 1.694936193425841,
+            "parent_weighted_fa_rep": 0.0003911066943280136
+          }
+        ],
+        "claimed_pairs": [
+          {
+            "claim_id": "edge-1",
+            "residue_a": {
+              "chain": "A",
+              "position": 273
+            },
+            "residue_b": {
+              "chain": "B",
+              "position": 1
+            },
+            "candidate_weighted_total": -1.0555861035185987,
+            "favorable": true,
+            "native_edge_present": true
+          }
+        ]
+      },
+      "native_pair_energy_error": null,
+      "hbonds_verified": 1,
+      "hbonds_declared": 1,
+      "graph_edges": 17150,
+      "parent_graph_edges": 17150,
+      "partition": {
+        "etable_providers": [
+          {
+            "type": "<class 'pyrosetta.rosetta.core.scoring.etable.AnalyticEtableEnergy'>",
+            "score_types": [
+              "fa_atr",
+              "fa_rep",
+              "fa_sol"
+            ],
+            "divides_backbone_and_sidechain_energetics": true
+          }
+        ],
+        "use_nblist": false,
+        "pair_count": 73,
+        "max_reconstruction_error_REU": 8.881784197001252e-16,
+        "reconstruction_tolerance_REU": 1e-06,
+        "contact_geometry": "minimum CountPair-eligible heavy-atom LJ surface gap in the native SC interval",
+        "contact_count_pair_method": "native Etable get_count_pair_function + CountPairFunction.count",
+        "contact_count_pair_counts": {
+          "examined_heavy_atom_pairs": 2428,
+          "excluded_by_native_countpair": 2
+        }
+      },
+      "parent_partition": {
+        "etable_providers": [
+          {
+            "type": "<class 'pyrosetta.rosetta.core.scoring.etable.AnalyticEtableEnergy'>",
+            "score_types": [
+              "fa_atr",
+              "fa_rep",
+              "fa_sol"
+            ],
+            "divides_backbone_and_sidechain_energetics": true
+          }
+        ],
+        "use_nblist": false,
+        "pair_count": 17150,
+        "max_reconstruction_error_REU": 7.105427357601002e-15,
+        "reconstruction_tolerance_REU": 1e-06,
+        "contact_geometry": "minimum CountPair-eligible heavy-atom LJ surface gap in the native SC interval",
+        "contact_count_pair_method": "native Etable get_count_pair_function + CountPairFunction.count",
+        "contact_count_pair_counts": {
+          "examined_heavy_atom_pairs": 1225180,
+          "excluded_by_native_countpair": 1184
+        }
+      },
+      "native_identity_sha256": "9faf0e9348154c822acd1f0f048b56166208ba0f830aef0937080a823abccba3",
+      "protocol_sha256": "5b1ad291cbd1425e37865e200594585829b417d2e3fa5f41c8b0be24176e6b7a",
+      "heavy_atoms_unchanged": true,
+      "hydrogen_optimization_performed": true,
+      "parent_cache_hit": false,
+      "seconds": 16.625643656007014
+    },
+    {
+      "name": "N284K-repeat",
+      "status": "ok",
+      "accepted": false,
+      "reason": "unfavorable_claimed_residue_pair",
+      "failures": [
+        "unfavorable_claimed_residue_pair",
+        "new_unfavorable_repulsive_pair"
+      ],
+      "native_pair_energy": {
+        "energy_policy_sha256": "64b66296927c7bb4db4aaf86096d6215f709a0f461165d71327d8e2f02706587",
+        "weights_sha256": "7a5ba2f655d53359886a61ce671c9b00c4277117ddce24fc0fa0c9aacf0d9f4c",
+        "candidate_structure_sha256": "552da149b849e9826b259882b9835332f3a82a74a958bec680c655d04c823879",
+        "parent_structure_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+        "candidate_and_parent_complete": true,
+        "new_unfavorable_repulsive_pairs": [
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 89
+            },
+            "residue_b": {
+              "chain": "A",
+              "position": 284
+            },
+            "candidate_weighted_total": 0.5258191640797565,
+            "parent_weighted_total": -0.0019734359722950786,
+            "candidate_weighted_fa_rep": 0.0008590923424662043,
+            "parent_weighted_fa_rep": 0.0
+          },
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 258
+            },
+            "residue_b": {
+              "chain": "A",
+              "position": 284
+            },
+            "candidate_weighted_total": 4.328711518840477,
+            "parent_weighted_total": -0.4851103892920441,
+            "candidate_weighted_fa_rep": 3.466897525762525,
+            "parent_weighted_fa_rep": 0.0
+          },
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 284
+            },
+            "residue_b": {
+              "chain": "A",
+              "position": 288
+            },
+            "candidate_weighted_total": 39.41111627728873,
+            "parent_weighted_total": -3.43296517234555,
+            "candidate_weighted_fa_rep": 42.756559178509896,
+            "parent_weighted_fa_rep": 0.062183958429032765
+          },
+          {
+            "residue_a": {
+              "chain": "A",
+              "position": 284
+            },
+            "residue_b": {
+              "chain": "B",
+              "position": 1
+            },
+            "candidate_weighted_total": 1.1903326785999233,
+            "parent_weighted_total": -0.0403469954153023,
+            "candidate_weighted_fa_rep": 0.1718827006288503,
+            "parent_weighted_fa_rep": 0.0
+          }
+        ],
+        "claimed_pairs": [
+          {
+            "claim_id": "edge-1",
+            "residue_a": {
+              "chain": "A",
+              "position": 284
+            },
+            "residue_b": {
+              "chain": "B",
+              "position": 1
+            },
+            "candidate_weighted_total": 1.1903326785999233,
+            "favorable": false,
+            "native_edge_present": true
+          }
+        ]
+      },
+      "native_pair_energy_error": null,
+      "hbonds_verified": 1,
+      "hbonds_declared": 1,
+      "graph_edges": 8877,
+      "parent_graph_edges": 8859,
+      "partition": {
+        "etable_providers": [
+          {
+            "type": "<class 'pyrosetta.rosetta.core.scoring.etable.AnalyticEtableEnergy'>",
+            "score_types": [
+              "fa_atr",
+              "fa_rep",
+              "fa_sol"
+            ],
+            "divides_backbone_and_sidechain_energetics": true
+          }
+        ],
+        "use_nblist": false,
+        "pair_count": 102,
+        "max_reconstruction_error_REU": 1.3322676295501878e-15,
+        "reconstruction_tolerance_REU": 1e-06,
+        "contact_geometry": "minimum CountPair-eligible heavy-atom LJ surface gap in the native SC interval",
+        "contact_count_pair_method": "native Etable get_count_pair_function + CountPairFunction.count",
+        "contact_count_pair_counts": {
+          "examined_heavy_atom_pairs": 4195,
+          "excluded_by_native_countpair": 2
+        }
+      },
+      "parent_partition": {
+        "etable_providers": [
+          {
+            "type": "<class 'pyrosetta.rosetta.core.scoring.etable.AnalyticEtableEnergy'>",
+            "score_types": [
+              "fa_atr",
+              "fa_rep",
+              "fa_sol"
+            ],
+            "divides_backbone_and_sidechain_energetics": true
+          }
+        ],
+        "use_nblist": false,
+        "pair_count": 8859,
+        "max_reconstruction_error_REU": 3.552713678800501e-15,
+        "reconstruction_tolerance_REU": 1e-06,
+        "contact_geometry": "minimum CountPair-eligible heavy-atom LJ surface gap in the native SC interval",
+        "contact_count_pair_method": "native Etable get_count_pair_function + CountPairFunction.count",
+        "contact_count_pair_counts": {
+          "examined_heavy_atom_pairs": 622103,
+          "excluded_by_native_countpair": 636
+        }
+      },
+      "native_identity_sha256": "9faf0e9348154c822acd1f0f048b56166208ba0f830aef0937080a823abccba3",
+      "protocol_sha256": "fdeedb3c114f95cc1d012c015588260f290de9f2b39982ce4ee10bd88c5fcf68",
+      "heavy_atoms_unchanged": true,
+      "hydrogen_optimization_performed": true,
+      "parent_cache_hit": true,
+      "seconds": 3.8568946140585467,
+      "A_B_A_identical_observation_except_timing": true
+    },
+    {
+      "name": "qualified-ZBV-parent",
+      "status": "ok",
+      "scope": "qualified covalent loading and native Etable CountPair partition only",
+      "graph_edges": 6648,
+      "covalent_pair": [
+        {
+          "residue_a": {
+            "chain": "A",
+            "position": 13
+          },
+          "residue_b": {
+            "chain": "B",
+            "position": 1
+          },
+          "weighted_total": 5.426716519677809,
+          "weighted_terms": {
+            "fa_atr": -5.3401325218342235,
+            "fa_rep": 8.288702510134662,
+            "fa_sol": 2.33268523274484,
+            "lk_ball_wtd": -0.26201782691161885,
+            "fa_elec": 0.40747912554414917
+          },
+          "sidechain_a": {
+            "partition": "sidechain_to_all",
+            "method": "native Etable ci_2b_sc_sc + partner_bb_to_sc",
+            "weighted_terms": {
+              "fa_atr": -2.225513696787616,
+              "fa_rep": 5.120181959772662,
+              "fa_sol": 0.572369106117053
+            },
+            "weighted_lj": 2.894668262985046,
+            "nearest_contact": {
+              "atom_a": "CB",
+              "atom_b": "C3B",
+              "distance_A": 2.7599107136440573,
+              "lj_radius_sum_A": 4.028201,
+              "surface_gap_A": -1.2682902863559429,
+              "countpair_eligible": true
+            }
+          },
+          "sidechain_b": {
+            "partition": "sidechain_to_all",
+            "method": "native Etable ci_2b_sc_sc + partner_bb_to_sc",
+            "weighted_terms": {
+              "fa_atr": -5.340132521834223,
+              "fa_rep": 8.28870251013466,
+              "fa_sol": 2.332685232744841
+            },
+            "weighted_lj": 2.948569988300438,
+            "nearest_contact": {
+              "atom_a": "CB",
+              "atom_b": "C3B",
+              "distance_A": 2.7599107136440573,
+              "lj_radius_sum_A": 4.028201,
+              "surface_gap_A": -1.2682902863559429,
+              "countpair_eligible": true
+            }
+          }
+        }
+      ],
+      "partition": {
+        "etable_providers": [
+          {
+            "type": "<class 'pyrosetta.rosetta.core.scoring.etable.AnalyticEtableEnergy'>",
+            "score_types": [
+              "fa_atr",
+              "fa_rep",
+              "fa_sol"
+            ],
+            "divides_backbone_and_sidechain_energetics": true
+          }
+        ],
+        "use_nblist": false,
+        "pair_count": 191,
+        "max_reconstruction_error_REU": 1.5987211554602254e-14,
+        "reconstruction_tolerance_REU": 1e-06,
+        "contact_geometry": "minimum CountPair-eligible heavy-atom LJ surface gap in the native SC interval",
+        "contact_count_pair_method": "native Etable get_count_pair_function + CountPairFunction.count",
+        "contact_count_pair_counts": {
+          "examined_heavy_atom_pairs": 50767,
+          "excluded_by_native_countpair": 10
+        }
+      },
+      "heavy_atoms_unchanged": true,
+      "seconds": 6.967126591014676
+    }
+  ],
+  "wall_seconds": 44.22435285698157
+}

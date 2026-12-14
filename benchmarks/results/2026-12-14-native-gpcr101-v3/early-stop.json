@@ -1,0 +1,10 @@
+{
+  "reason": "diagnostic_early_stop_fair_composition_shared_anchor_lookahead",
+  "requested_by": "root",
+  "source_frozen_sha256": "44ca9d9ccbc5b8effea118cec4a48517b8ed2666156dcece4e32100bc5da208b",
+  "signal": "SIGALRM",
+  "driver_pid": 3337138,
+  "unix_time": 1797220302.3159306,
+  "planned_walltime_seconds": 900,
+  "qualification": "Early operational interruption after discovering a traversal fairness defect; not scientific exhaustion."
+}

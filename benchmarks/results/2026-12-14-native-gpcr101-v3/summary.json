@@ -1,0 +1,46 @@
+{
+  "schema": "vdm.native_candidate_repair.summary.v1",
+  "termination": "walltime_budget",
+  "wall_seconds": 72.55175348499324,
+  "phases": [
+    {
+      "budget": 1,
+      "delivered": 1,
+      "matching_edit_count": 1,
+      "attempts": 1,
+      "status": "target_met"
+    },
+    {
+      "budget": 2,
+      "delivered": 1,
+      "matching_edit_count": 1,
+      "attempts": 1,
+      "status": "target_met"
+    },
+    {
+      "budget": 4,
+      "delivered": 1,
+      "matching_edit_count": 1,
+      "attempts": 1,
+      "status": "target_met"
+    }
+  ],
+  "attempts": 4,
+  "accepted": 3,
+  "unique_sequences": 3,
+  "scientific_exhaustions": 0,
+  "snapshot_resume": {
+    "requested": true,
+    "status": "walltime_budget",
+    "snapshot": {
+      "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v3/snapshot.json",
+      "sha256": "778d7711119a9d5241d619bd3d27dc88dabb032697df77699ec768ef99098c05"
+    },
+    "retained_sequence_count": 3,
+    "repeated_seed": 3706692381
+  },
+  "error": null,
+  "all_phase_targets_met": true,
+  "parent_unchanged": true,
+  "qualification_stage": "Intermediate HB/BUN-only evidence; historical acceptance is not final energy qualification."
+}

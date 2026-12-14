@@ -1,0 +1,1503 @@
+diff --git a/astrolabe/design/proposal_rejection.py b/astrolabe/design/proposal_rejection.py
+index e4043296..b4958427 100644
+--- a/astrolabe/design/proposal_rejection.py
++++ b/astrolabe/design/proposal_rejection.py
+@@ -6,6 +6,7 @@ PROPOSAL_INFEASIBILITY_REASONS = frozenset({
+     CANDIDATES_EXHAUSTED,
+     "vdm_ligand_no_eligible_placements",
+     "vdm_ligand_sampling_limit",
++    "vdm_ligand_edit_count_exhausted",
+     "proton_no_placed_centers",
+     "vdm_pair_no_match",
+     "vdm_site_map_endpoint_not_mutable",
+diff --git a/astrolabe/design/trajectory_recovery.py b/astrolabe/design/trajectory_recovery.py
+index 00e51a1d..6af8c2e3 100644
+--- a/astrolabe/design/trajectory_recovery.py
++++ b/astrolabe/design/trajectory_recovery.py
+@@ -353,7 +353,17 @@ def _scientific_contract(args, pipeline=None):
+         if mutator_implementation(term) == "vdm_ligand":
+             for name in ("python_bin", "cg_atommap", "database_path"):
+                 weight_paths[f"mutator/{alias}/{name}"] = term[name]
+-            weight_paths[f"mutator/{alias}/source"] = Path(term.repo_path) / "vdm_core"
++            from astrolabe.mutators.vdm_ligand_assets import configured_index, installation_files
++
++            import vdm_design
++            for source in sorted(Path(vdm_design.__file__).parent.glob("*.py")):
++                weight_paths[f"mutator/{alias}/vdm_design/{source.name}"] = source
++            index, reference = configured_index(term)
++            backend = term.repo_path if index is None else index["backend"]
++            weight_paths[f"mutator/{alias}/source"] = Path(backend) / "vdm_core"
++            if index is not None:
++                for role, selected in installation_files(index, reference).items():
++                    weight_paths[f"mutator/{alias}/{role}"] = selected
+         if mutator_implementation(term) == "rfd4":
+             options = merge_component_config(args.mutator, ("rfd4",), term)
+             weight_paths[f"mutator/{alias}/python_bin"] = options.python_bin
+diff --git a/astrolabe/mutators/rfd4_feedback.py b/astrolabe/mutators/rfd4_feedback.py
+index 74916ca4..1de1dc48 100644
+--- a/astrolabe/mutators/rfd4_feedback.py
++++ b/astrolabe/mutators/rfd4_feedback.py
+@@ -325,6 +325,7 @@ def analyze_interface(
+ def analyze_pose_interface(
+     pose, binder_chains, target_chains, *, hbond_energy_cutoff=0.0,
+     interface_distance=5.0, buried_sasa_cutoff=1.0, sasa_probe_radius=1.4, pair_residues=None,
++    qualified_covalent=None, pose_preprocessor=None,
+ ) -> InterfaceFeedback:
+     """Shared analyzer for scoring adapters. Clone the caller's pose before scoring.
+ 
+@@ -345,6 +346,10 @@ def analyze_pose_interface(
+     if interface_distance <= 0 or buried_sasa_cutoff < 0 or sasa_probe_radius <= 0:
+         raise ValueError("Invalid distance, SASA cutoff or probe radius")
+     pose = pose.clone()
++    # Apply an explicitly supplied processor only to the private audit clone.
++    # Structure readers have already validated source atoms and chemistry.
++    if pose_preprocessor is not None:
++        pose_preprocessor(pose)
+     info = pose.pdb_info()
+     if info is None or not pose.is_fullatom():
+         raise ValueError("Feedback requires a full-atom pose with physical chain identities")
+@@ -358,6 +363,15 @@ def analyze_pose_interface(
+         chains.append(cid)
+         chain_ranges.append((cid, begin, end))
+     binder, target = _groups(binder_chains, target_chains, chains)
++    qualified_ligands = frozenset()
++    if qualified_covalent is not None:
++        from astrolabe.utils.qualified_covalent_pose import QualifiedCovalentConnection
++
++        if not isinstance(qualified_covalent, QualifiedCovalentConnection):
++            raise TypeError("Covalent feedback requires a qualified native connection object")
++        qualified_ligands = qualified_covalent.validate_pose(pose)
++        if any(info.chain(index) not in target for index in qualified_ligands):
++            raise ValueError("Qualified covalent ligand must belong to the requested target chains")
+     for cid, begin, end in chain_ranges:
+         for ordinal, index in enumerate(range(begin, end + 1), 1):
+             residue = pose.residue(index)
+@@ -366,7 +380,8 @@ def analyze_pose_interface(
+             ligand = (cid in target and begin == end and not residue.is_protein() and chemistry.is_ligand()
+                       and not chemistry.is_polymer() and not chemistry.is_water()
+                       and not chemistry.is_metal() and not chemistry.is_RNA()
+-                      and not chemistry.is_DNA() and residue.n_current_residue_connections() == 0)
++                      and not chemistry.is_DNA()
++                      and (residue.n_current_residue_connections() == 0 or index in qualified_ligands))
+             if (not (protein or ligand) or info.chain(index) != cid
+                     or any(info.alt_loc(index, atom).strip() for atom in range(1, residue.natoms() + 1))):
+                 raise ValueError("Feedback requires canonical protein binders and consistently labeled protein or single noncovalent nonpolymeric ligand targets without alternate conformers (no water, metal or nucleic acid)")
+diff --git a/astrolabe/mutators/vdm_ligand.py b/astrolabe/mutators/vdm_ligand.py
+index 74b73c7a..110b44d8 100644
+--- a/astrolabe/mutators/vdm_ligand.py
++++ b/astrolabe/mutators/vdm_ligand.py
+@@ -1,30 +1,14 @@
+-"""Sample receptor sidechains against ligand groups with vdM Designer."""
+-
+-from __future__ import annotations
+-
+-import hashlib
++"""Map the native VDMLigand trajectory to the installed vdm-design library."""
++from collections import Counter
+ import json
+ import logging
+-import math
+ import os
+-import random
+-import re
+-import subprocess
+-import time
+-import uuid
+-from collections import Counter, OrderedDict
+-from contextlib import ExitStack
+-from dataclasses import dataclass, field
+-from io import StringIO
+-from itertools import combinations
+ from pathlib import Path
++import uuid
+ 
+ import numpy as np
+-from Bio.PDB import MMCIFParser, PDBParser
+-from Bio.PDB.MMCIF2Dict import MMCIF2Dict
+-from Bio.PDB.ic_data import residue_atom_bond_state
+-from Bio.SeqUtils import seq1
+-from scipy.spatial import cKDTree
++from vdm_design import DesignEngine, DesignRequest
++from vdm_design.engine import _LigandPool, _read_parent_model
+ 
+ from astrolabe.core.runtime_context import resolve_runtime_context
+ from astrolabe.core.protomer_config_parser import ProtomerTypes
+@@ -32,223 +16,76 @@ from astrolabe.design.proposal_rejection import CANDIDATES_EXHAUSTED, ProposalIn
+ from astrolabe.mutators.base import Mutator
+ from astrolabe.mutators.capabilities import PROTEIN_ONLY, MutatorCapabilities
+ from astrolabe.mutators.proton_pottsmpnn import (
+-    CANONICAL_AA, TOKEN_TO_CANONICAL_AA, _mutable_positions, _segment_site, tokens_for_excluded_aas,
++    TOKEN_TO_CANONICAL_AA, _mutable_positions, _segment_site, tokens_for_excluded_aas,
+ )
+ from astrolabe.mutators.utils import prepare_exclude_sites
+ from astrolabe.mutators.vdm import _structure_sequences
+-from astrolabe.mutators.vdm_geometry import DEFAULTS as GEOMETRY_DEFAULTS, MAINCHAIN, RADII
+-from astrolabe.mutators.state_protocol import ScientificState, file_reference, validate_reference
+-from astrolabe.mutators.vdm_ligand_bank import PlacementBank, WeightedSites
+-from astrolabe.mutators.vdm_ligand_preview import write_ligand_preview
++from astrolabe.mutators.state_protocol import ScientificState
++from astrolabe.mutators.vdm_ligand_assets import asset_directory
++from astrolabe.mutators.vdm_native_validation import NativeValidationAdapter
+ from astrolabe.utils.mmcif_ids import int_id_to_str_id
+ 
+ logger = logging.getLogger(__name__)
+-SAMPLER = "vdm_core.sample_vdm_with_anchor_ligand_polars_cg_first"
+-MOTIF = re.compile(r"Lig-0_key_(\d+)-(\d+)_rmsd_([^_]+)_([^_]+)__(.+)\.pdb")
+-TARGET = re.compile(r"res_(-?\d+)_([A-Z]{3})")
+-
+-CLASH_SCALE = GEOMETRY_DEFAULTS["clash_radius_scale"]
+-HYDROGEN_ELEMENTS = {"H", "D"}
+-COMBINATION_TRIALS = 128
+-
+-
+-def _sidechain_elements(aa):
+-    if aa == "G":
+-        return {}
+-    return {"CB": "C", **{name: state[0] for name, state in
+-                         residue_atom_bond_state.get(aa, {}).items()}}
+-
+-
+-def _read_parent_model(path):
+-    # Biopython guesses an element from the name when a source field is
+-    # missing. That is not safe for arbitrary ligand/parent atom names.
+-    if path.suffix.lower() in {".cif", ".mmcif"}:
+-        columns = MMCIF2Dict(str(path))
+-        elements = columns.get("_atom_site.type_symbol", [])
+-        if len(elements) != len(columns["_atom_site.id"]):
+-            raise ValueError(f"vdm_ligand missing parent atom element fields: {path}")
+-        parser, source = MMCIFParser(QUIET=True), str(path)
+-    else:
+-        text = path.read_text()
+-        elements = [line[76:78] for line in text.splitlines()
+-                    if line.startswith(("ATOM  ", "HETATM"))]
+-        parser, source = PDBParser(QUIET=True, PERMISSIVE=False), StringIO(text)
+-    unsupported = {element.strip().upper() for element in elements} - RADII.keys() - HYDROGEN_ELEMENTS
+-    if not elements or unsupported:
+-        raise ValueError(f"vdm_ligand missing or unsupported parent atom elements {sorted(unsupported)!r}: {path}")
+-    return parser.get_structure("parent", source)[0]
+-
+-
+-def _bonded_backbone_atoms(aa, atom):
+-    """Local 1–2 and 1–3 heavy-atom pairs at the sidechain attachment."""
+-    if atom == "CB":
+-        return {"N", "CA", "C"}
+-    if aa == "P" and atom in {"CD", "CG"}:
+-        return {"N", "CA"}
+-    if atom in {"CG", "CG1", "CG2", "OG", "OG1", "SG"}:
+-        return {"CA"}
+-    return set()
+-
+ 
+-@dataclass
+-class _LigandPool:
+-    identity: tuple
+-    source: Path
+-    model: object
+-    placements: PlacementBank | None
+-    environment: list
+-    tree: cKDTree
+-    peptide_predecessors: set
+-    seen: set = field(default_factory=set)
+-    bank_reference: dict = field(default_factory=dict)
+-    build_seconds: float = 0.
+ 
+-    @classmethod
+-    def build(cls, identity, features):
+-        path = features["structure"]
+-        model = _read_parent_model(path)
+-        receptor = features["receptor_chain"]
+-        residue_positions = features["residue_positions"]
+-        atom_rows = []
+-        backbone = {}
+-        for chain in model:
+-            for residue in chain.get_unpacked_list():
+-                aa = seq1(residue.resname)
+-                pos = (residue_positions.get(residue.id[1])
+-                       if chain.id == receptor and aa in CANONICAL_AA
+-                       else None)
+-                if pos is not None:
+-                    required = {"N": "N", "CA": "C", "C": "C", "O": "O", **_sidechain_elements(aa)}
+-                    if required.keys() - residue.child_dict.keys() or any(
+-                        atom.name in required and atom.element != required[atom.name]
+-                        for atom in residue.get_unpacked_list()
+-                    ):
+-                        raise ValueError(f"vdm_ligand incomplete or mistyped parent residue {chain.id}:{residue.id[1]}")
+-                for atom in residue.get_unpacked_list():
+-                    if atom.element in HYDROGEN_ELEMENTS:
+-                        continue
+-                    coord = np.asarray(atom.coord, dtype=float)
+-                    if atom.element not in RADII or coord.shape != (3,) or not np.isfinite(coord).all():
+-                        raise ValueError(f"vdm_ligand invalid parent heavy atom {chain.id}:{residue.id[1]}:{atom.name}")
+-                    atom_rows.append((pos, atom.name, chain.id, coord, RADII[atom.element]))
+-                    if pos is not None and atom.name in {"N", "C"}:
+-                        backbone.setdefault((pos, atom.name), []).append(coord)
+-        if features["covalent_receptor_atoms"] - {
+-            (pos, name) for pos, name, _, _, _ in atom_rows
+-        }:
+-            raise ValueError(f"vdm_ligand missing declared receptor covalent endpoint: {path}")
+-        # Only exempt a preceding carbonyl from Pro CD (CD–N–Cprev) when
+-        # the parent actually has a peptide bond across that sequence step.
+-        predecessors = {
+-            pos for pos in residue_positions.values()
+-            if (pos, "N") in backbone and (pos - 1, "C") in backbone
+-            and all(0 < np.linalg.norm(n - c) <= 1.8
+-                   for n in backbone.get((pos, "N"), ())
+-                   for c in backbone.get((pos - 1, "C"), ()))
+-        }
+-        return cls(identity, path, model, None, atom_rows,
+-                   cKDTree([row[3] for row in atom_rows]), predecessors)
+-
+-    def clash(self, selected, ligand_chain):
+-        targets = {placement["position"] for placement, _, _, _ in selected}
+-        displaced = set()
+-        for placement, names, coords, radii in selected:
+-            pos, aa = placement["position"], placement["to"]
+-            neighbors_by_atom = self.tree.query_ball_point(coords, CLASH_SCALE * (radii + max(RADII.values())))
+-            for name, coord, radius, neighbors in zip(names, coords, radii, neighbors_by_atom):
+-                bonded = _bonded_backbone_atoms(aa, name)
+-                for index in neighbors:
+-                    other_pos, atom, chain, other_coord, other_radius = self.environment[index]
+-                    if np.linalg.norm(coord - other_coord) >= CLASH_SCALE * (radius + other_radius):
+-                        continue
+-                    if other_pos in targets and atom not in MAINCHAIN:
+-                        if other_pos != pos:
+-                            displaced.add((pos, other_pos))
+-                        continue
+-                    if other_pos == pos and atom in bonded:
+-                        continue
+-                    if (aa == "P" and name == "CD" and other_pos == pos - 1 and atom == "C"
+-                            and pos in self.peptide_predecessors):
+-                        continue
+-                    return ("ligand_clash" if chain == ligand_chain else
+-                            "backbone_clash" if other_pos is not None and atom in MAINCHAIN else
+-                            "retained_atom_clash"), []
+-        for (_, _, coords, radii), (_, _, other, other_radii) in combinations(selected, 2):
+-            thresholds = CLASH_SCALE * (radii[:, None] + other_radii)
+-            if np.any(np.linalg.norm(coords[:, None] - other, axis=-1) < thresholds):
+-                return "new_sidechain_clash", []
+-        return None, sorted(displaced)
+-
+-
+-class VdmLigandMutator(Mutator):
++class VdmLigandMutator(DesignEngine, Mutator):
+     """Propose ligand-anchored vdM substitutions within the native stage budget."""
+ 
+     name = "vdm_ligand"
+     requires_exclusive_mutation = True
+     capabilities = MutatorCapabilities(supported_types=PROTEIN_ONLY, needs_structure=True)
+ 
+-    def __init__(self, *, python_bin, repo_path, database_path, cg_atommap,
+-                 output_dir, position_selector=None, multi_site=False,
+-                 binder_chain=None, ligand_chain=None, scan_workers=None):
+-        if type(multi_site) is not bool:
+-            raise ValueError("vdm_ligand.multi_site must be a boolean.")
+-        self.python_bin = Path(python_bin).expanduser().absolute()
+-        if not self.python_bin.is_file():
+-            raise ValueError("vdm_ligand python_bin must identify the Designer interpreter")
+-        self.repo_path = Path(repo_path).expanduser().resolve(strict=True)
+-        self.database_path = Path(database_path).expanduser().resolve(strict=True)
+-        self.cg_atommap = Path(cg_atommap).expanduser().resolve(strict=True)
+-        self.output_dir = Path(output_dir).resolve()
++    infeasible = ProposalInfeasible
++    state_type = ScientificState
++
++    def __init__(self, *, position_selector=None, multi_site=True, **options):
+         self.position_selector = position_selector
+-        self.multi_site = multi_site
+-        self.binder_chain = binder_chain
+-        self.ligand_chain = ligand_chain
+-        if scan_workers is not None and (type(scan_workers) is not int or not 1 <= scan_workers <= 32):
+-            raise ValueError("vdm_ligand.scan_workers must be an integer in [1, 32].")
+-        self.scan_workers = scan_workers
+-        self.parent_placements = OrderedDict()
+-        self.combination_pool = None
+-        self._retained = None
+-        self.map_text = self.cg_atommap.read_text()
+-        self.groups = json.loads(self.map_text)
+-        if not isinstance(self.groups, dict) or not self.groups:
+-            raise ValueError("vdm_ligand requires a nonempty Designer chemical-group JSON map.")
+-        for key, entry in self.groups.items():
+-            if (not re.fullmatch(r"\d+_\d+", key) or not isinstance(entry, dict)
+-                    or not isinstance(entry.get("cg"), str) or not entry["cg"]
+-                    or not isinstance(entry.get("lgd_sel"), list) or not entry["lgd_sel"]
+-                    or not all(isinstance(atom, str) and atom for atom in entry["lgd_sel"])):
+-                raise ValueError(f"Invalid Designer chemical-group map entry {key!r}.")
+-            if not (self.database_path / entry["cg"]).is_dir():
+-                raise ValueError(f"vdm_ligand database is missing chemical group {entry['cg']!r}.")
++        super().__init__(asset_root=asset_directory(), require_index=bool(os.environ.get("VDM_DESIGN_ASSET_ROOT")),
++                         multi_site=multi_site, **options)
++        self._native_validation_adapter = None
++        if self.interaction_validation is None:
++            self._native_validation_adapter = NativeValidationAdapter(self.output_dir / "native-validation")
++            self.interaction_validation = self._native_validation_adapter.settings
+ 
+     def prepare_mutation_input(self, protomers, evaluation_scores, runtime_config):
+         self.last_mutation_telemetry = {}
+-        if self.n_mutations() < 1:
++        budget = self.n_mutations()
++        if budget < 1:
+             reason = "vdm_ligand_no_eligible_placements" if self.multi_site else CANDIDATES_EXHAUSTED
+             raise ProposalInfeasible(reason, "vdm_ligand has no allocated edits.")
+         runtime = runtime_config or {}
+         ignored = set(runtime.get("ignored_complexes") or ()) | set(runtime.get("negative_design_complexes") or ())
+         names = [name for name in evaluation_scores.names if name not in ignored]
+-        if len(names) != 1 or len(names[0]) != 2:
+-            raise ValueError("vdm_ligand requires one active complex with one receptor and one CCD ligand.")
++        if len(names) != 1:
++            raise ValueError("vdm_ligand requires one active complex.")
+         name = names[0]
+         context = resolve_runtime_context()
+         design_state = context.design_state
+         all_protomers = design_state.protomers
+         all_segments = design_state.segments
+-        chains = {all_protomers[p].type: (int_id_to_str_id(i + 1), p)
+-                  for i, p in enumerate(name)}
+-        if set(chains) != {ProtomerTypes.PROTEIN, ProtomerTypes.CCD}:
+-            raise ValueError("vdm_ligand requires one protein receptor and one CCD ligand.")
+-        receptor_chain, receptor = chains[ProtomerTypes.PROTEIN]
+-        ligand_chain, ligand = chains[ProtomerTypes.CCD]
+-        if self.binder_chain not in (None, receptor_chain) or self.ligand_chain not in (None, ligand_chain):
+-            raise ValueError("Configured vdM binder/ligand chains differ from the evaluated complex")
++        chains = {int_id_to_str_id(i + 1): p for i, p in enumerate(name)}
++        proteins = {chain: p for chain, p in chains.items()
++                    if all_protomers[p].type == ProtomerTypes.PROTEIN}
++        chemicals = {chain: p for chain, p in chains.items()
++                     if all_protomers[p].type == ProtomerTypes.CCD}
++        if len(proteins) + len(chemicals) != len(chains):
++            raise ValueError("vdm_ligand context chains must be proteins or CCD ligands.")
++        receptors = {chain: p for chain, p in proteins.items()
++                     if p in protomers and np.any(all_protomers[p].mutable_mask)
++                     and self.binder_chain in (None, chain)}
++        ligands = {chain: p for chain, p in chemicals.items()
++                   if self.ligand_chain in (None, chain)}
++        if len(receptors) != 1 or len(ligands) != 1:
++            raise ValueError("vdm_ligand requires one selected mutable receptor and one selected CCD ligand; "
++                             "set binder_chain and ligand_chain when their identities are ambiguous.")
++        receptor_chain, receptor = next(iter(receptors.items()))
++        ligand_chain, ligand = next(iter(ligands.items()))
++        if any(not all_segments[s].is_fixed for p in chains.values() if p != receptor
++               for s in all_protomers[p].components):
++            raise ValueError("vdm_ligand requires every non-receptor context chain to be fixed.")
++        if any(len(all_protomers[p].components) != 1 for p in chemicals.values()):
++            raise ValueError("vdm_ligand requires one CCD residue per chemical context chain.")
+         ligand_proto = all_protomers[ligand]
+-        if (len(ligand_proto.components) != 1
+-                or not all_segments[ligand_proto.components[0]].is_fixed):
+-            raise ValueError("vdm_ligand requires a fixed CCD ligand.")
+         proto = all_protomers[receptor]
+         if receptor not in protomers or proto.ptm_dict or any(len(tied) > 1 for tied in proto.tied_positions):
+             raise ValueError("vdm_ligand requires a mutable receptor without PTMs or tied positions.")
+@@ -259,20 +96,21 @@ class VdmLigandMutator(Mutator):
+             mutator_alias=self.alias, fallback_to_all_mutable_if_selector_empty=False,
+         )
+         positions = _mutable_positions(proto, excluded.get(receptor, [])).nonzero()[0].tolist()
+-        ligand_atoms = {atom for group in self.groups.values() for atom in group["lgd_sel"]}
++        fixed_ccds = {chain: str(all_protomers[p].sequence) for chain, p in chemicals.items()}
++        by_protomer = {p: chain for chain, p in chains.items()}
++        lengths = {p: len(all_protomers[p].sequence) if chain in proteins else 1
++                   for chain, p in chains.items()}
++        bonds = self._covalent_bonds(context, by_protomer, lengths)
++        receptor_ends = {(pos, atom) for bond in bonds for chain, pos, atom in bond
++                         if chain == receptor_chain}
++        protected = {pos for pos, _ in receptor_ends}
++        positions = [pos for pos in positions if pos not in protected]
++        parent_id = 0
+         if self.multi_site:
+             if runtime.get("vdm_ranked_proposal") is not None:
+                 raise ValueError("vdm_ligand.multi_site requires a live serial trajectory or --proposal-only.")
+             decisions = context.components.decisions
+             parent_id = decisions.last_accepted if decisions is not None else 0
+-            by_protomer = {p: chain_id for chain_id, p in chains.values()}
+-            bonds = self._covalent_bonds(context, by_protomer, receptor, len(proto.sequence))
+-            receptor_ends = {(pos, atom) for bond in bonds for chain_id, pos, atom in bond
+-                             if chain_id == receptor_chain}
+-            protected = {pos for pos, _ in receptor_ends}
+-            positions = [pos for pos in positions if pos not in protected]
+-            ligand_atoms.update(atom for bond in bonds for chain_id, _, atom in bond
+-                                if chain_id == ligand_chain)
+         occurrences = Counter(id(all_segments[s])
+                               for p in all_protomers.values() for s in p.components)
+         if any(occurrences[id(all_segments[_segment_site(proto, pos)[0]])] != 1
+@@ -281,40 +119,27 @@ class VdmLigandMutator(Mutator):
+         source = active.complex_paths.get(name)
+         if not source:
+             raise FileNotFoundError("vdm_ligand active complex has no structure.")
+-        ligand_ccd = str(ligand_proto.sequence)
+-        structure_path = Path(source).resolve(strict=True)
+-        sequences, numbering, _ = _structure_sequences(
+-            structure_path, fixed_ccd_chains={ligand_chain: ligand_ccd},
+-            fixed_ccd_atoms={ligand_chain: ligand_atoms},
+-            require_matching_chain_ids=True,
+-        )
+-        sequence = str(proto.sequence)
+-        if sequences != {receptor_chain: sequence}:
+-            raise ValueError("vdm_ligand structure does not match the current receptor sequence.")
+-        ids = numbering[receptor_chain]
+-        if any(insertion for _, insertion in ids) or len({number for number, _ in ids}) != len(ids):
+-            raise ValueError("vdm_ligand Designer output requires unique residue numbers without insertion codes.")
+-        return {
+-            "oligomer": name, "structure": structure_path, "sequence": sequence,
+-            "receptor": receptor, "receptor_chain": receptor_chain, "ligand_chain": ligand_chain,
+-            "ligand_ccd": ligand_ccd, "positions": {ids[pos][0]: pos for pos in positions},
+-            "excluded_aas": frozenset(TOKEN_TO_CANONICAL_AA[token]
+-                                     for token in tokens_for_excluded_aas(context.mutation_policy.excluded_amino_acids)
+-                                     if token in TOKEN_TO_CANONICAL_AA),
+-            "draw_binding": runtime.get("parent_draw_binding"),
+-            "ranked": runtime.get("vdm_ranked_proposal"),
+-            "proposal_seed": runtime.get("vdm_ligand_proposal_seed"),
+-            "batch_reservations": runtime.get("vdm_ligand_batch_reservations"),
+-            **({
+-                "residue_positions": {number: pos for pos, (number, _) in enumerate(ids)},
+-                "parent_id": parent_id, "run_id": context.run_id,
+-                "covalent_receptor_atoms": receptor_ends,
+-                "covalent_bonds": bonds,
+-            } if self.multi_site else {}),
+-        }
++        request = DesignRequest(structure=source, receptor_chain=receptor_chain, ligand_chain=ligand_chain,
++                                ligand_ccd=str(ligand_proto.sequence), mutable_sites=positions,
++                                other_ccds={c: ccd for c, ccd in fixed_ccds.items() if c != ligand_chain},
++                                excluded_aas=tuple(TOKEN_TO_CANONICAL_AA[token] for token in
++                                    tokens_for_excluded_aas(context.mutation_policy.excluded_amino_acids)
++                                    if token in TOKEN_TO_CANONICAL_AA),
++                                covalent_bonds=bonds, seed=runtime.get("vdm_ligand_proposal_seed"),
++                                edit_budget=budget, assembly=name, run_id=context.run_id,
++                                parent_id=parent_id)
++        if self._native_validation_adapter is not None:
++            self._native_validation_adapter.prepare(context, chains, bonds, source, name, ligand_chain)
++        features = self.prepare(request)
++        if features["protein_sequences"] != {c: str(all_protomers[p].sequence) for c, p in proteins.items()}:
++            raise ValueError("vdm_ligand structure does not match the current complex protein sequences.")
++        features.update(receptor=receptor, chain_protomers=chains,
++                        ranked=runtime.get("vdm_ranked_proposal"), draw_binding=runtime.get("parent_draw_binding"),
++                        batch_reservations=runtime.get("vdm_ligand_batch_reservations"))
++        return features
+ 
+     @staticmethod
+-    def _covalent_bonds(context, by_protomer, receptor, length):
++    def _covalent_bonds(context, by_protomer, lengths):
+         # Like folding Input, configured endpoints use protomer IDs and
+         # one-based sequence indices, not the PDB residue numbering.
+         bonds = []
+@@ -326,255 +151,23 @@ class VdmLigandMutator(Mutator):
+             for end in ends:
+                 pos = int(end["resseq"]) - 1
+                 atom = str(end["atom_name"])
+-                size = length if end["chain_id"] == receptor else 1
++                size = lengths[end["chain_id"]]
+                 if not 0 <= pos < size or not atom:
+                     raise ValueError("vdm_ligand invalid covalent endpoint.")
+                 mapped.append((by_protomer[end["chain_id"]], pos, atom))
+             bonds.append(tuple(mapped))
+         return bonds
+ 
+-    def _sample(self, features):
+-        output = self.output_dir / uuid.uuid4().hex
+-        output.mkdir(parents=True)
+-        log = output / "designer.log"
+-        env = dict(os.environ, PYTHONPATH=str(self.repo_path), PYTHONDONTWRITEBYTECODE="1")
+-        with log.open("w") as stream:
+-            completed = subprocess.run(
+-                [str(self.python_bin), "-m", SAMPLER,
+-                 "--input_dir", str(features["structure"]), "--output_dir", str(output),
+-                 "--vdm_database", str(self.database_path), "--cg_atommap", str(self.cg_atommap),
+-                 "--protein_chains", features["receptor_chain"], "--ligand_chain", features["ligand_chain"],
+-                 *(["--n_threads", str(self.scan_workers)] if self.scan_workers is not None else []),
+-                 *(["--defer_clashes"] if self.multi_site else [])],
+-                env=env, cwd=self.repo_path, stdout=stream, stderr=subprocess.STDOUT, check=False,
+-            )
+-        statuses = []
+-        logged_error = False
+-        with log.open(errors="replace") as stream:
+-            for line in stream:
+-                statuses.extend(re.findall(r" - INFO - Status: (\w+)", line))
+-                logged_error |= bool(re.search(r" - (?:ERROR|CRITICAL) - ", line))
+-        if completed.returncode or statuses not in (["completed"], ["no_interface_residues"]) or logged_error:
+-            raise RuntimeError(f"vdm_ligand Designer failed (exit {completed.returncode}). See {log}.")
+-        placements = self._placement_rows(features, output, log)
+-        if self.multi_site:
+-            return PlacementBank.write(output / "placements.sqlite", placements)
+-        return sorted(placements, key=lambda p: (p["ligand_rmsd"], -p["template_c_score"],
+-                                                 p["position"], p["placement_path"]))
+-
+-    def _placement_rows(self, features, output, log):
+-        parser = PDBParser(QUIET=True, PERMISSIVE=False)
+-        for path in output.glob(f"chain_{features['receptor_chain']}/res_*/Lig-*_key_*.pdb"):
+-            motif, target = MOTIF.fullmatch(path.name), TARGET.fullmatch(path.parent.name)
+-            if motif is None or target is None:
+-                raise ValueError(f"Unrecognized vdM Designer placement path {path}.")
+-            number, original = int(target[1]), seq1(target[2])
+-            pos = features.get("residue_positions", features["positions"]).get(number)
+-            if pos is None:
+-                continue
+-            if features["sequence"][pos] != original:
+-                raise ValueError(f"vdM Designer placement target does not match the receptor at {path}.")
+-            key = f"{motif[1]}_{motif[2]}"
+-            ligand_rmsd, c_score = map(float, (motif[3], motif[4]))
+-            if not (math.isfinite(ligand_rmsd) and math.isfinite(c_score)):
+-                raise ValueError(f"Non-finite vdM Designer placement score at {path}.")
+-            model = parser.get_structure("motif", path)[0]
+-            residue = model["X"][10]
+-            aa = seq1(residue.resname)
+-            if (aa not in CANONICAL_AA or aa == original
+-                    or (not self.multi_site and aa in features["excluded_aas"])):
+-                continue
+-            group = self.groups[key]
+-            placement = {
+-                "position": pos, "residue_number": number, "from": original, "to": aa,
+-                "cg": group["cg"], "ligand_atoms": group["lgd_sel"], "cg_map_key": key,
+-                "ligand_rmsd": ligand_rmsd, "template_c_score": c_score,
+-                "template": motif[5], "placement_path": str(path), "designer_log": str(log),
+-            }
+-            if self.multi_site:
+-                atoms = [atom for atom in residue.get_unpacked_list()
+-                         if atom.name not in MAINCHAIN and atom.element not in HYDROGEN_ELEMENTS]
+-                names = tuple(atom.name for atom in atoms)
+-                # Designer's PDB element column is a placeholder. Canonical
+-                # residue topology, not a ligand atom-name guess, defines
+-                # each required heavy atom and its element.
+-                expected = _sidechain_elements(aa)
+-                coords = np.asarray([atom.coord for atom in atoms], dtype=float).reshape(-1, 3)
+-                if (len(names) != len(expected) or {a.name: a.element for a in atoms} != expected
+-                        or not np.isfinite(coords).all()):
+-                    logger.warning("Skipping incomplete or ambiguous Designer sidechain: %s", path)
+-                    continue
+-                radii = np.asarray([RADII[expected[name]] for name in names])
+-                yield placement, names, coords, radii
+-            else:
+-                yield placement
+-
+     def compute_mutation(self, features):
+-        if self.multi_site:
+-            return self._compute_combination(features)
+-        if not features["positions"]:
+-            raise ProposalInfeasible(CANDIDATES_EXHAUSTED, "vdm_ligand has no eligible receptor sites.")
+-        started = time.perf_counter()
+-        ranked = features["ranked"]
+-        reused = False
+-        if self.cg_atommap.read_text() != self.map_text:
+-            raise ValueError("vdm_ligand chemical-group map changed during the run.")
+-        if ranked is None:
+-            placements = self._sample(features)
+-        else:
+-            parent_id, width, excluded, sequence_label = ranked
+-            identity = (hashlib.sha256(features["structure"].read_bytes()).digest(),
+-                        tuple(features["positions"].items()), tuple(sorted(features["excluded_aas"])))
+-            cached = self.parent_placements.pop(parent_id, None)
+-            reused = cached is not None and cached[0] == identity
+-            placements = cached[1] if reused else self._sample(features)
+-            self.parent_placements[parent_id] = (identity, placements)
+-            while len(self.parent_placements) > width:
+-                self.parent_placements.popitem(last=False)
+-        sequence = features["sequence"]
+-        seen = set()
+-        for placement in placements:
+-            pos, aa = placement["position"], placement["to"]
+-            if (pos, aa) in seen:
+-                continue
+-            seen.add((pos, aa))
+-            designed = sequence[:pos] + aa + sequence[pos + 1:]
+-            if ranked is not None and sequence_label(features["receptor"], designed) in excluded:
+-                continue
+-            return features, placement, len(seen), reused, time.perf_counter() - started
+-        logger.info("vdm_ligand exhausted step=%s parent=%s geometry=%s distinct_substitutions=%d",
+-                    resolve_runtime_context().current_run_state.step, ranked[0] if ranked is not None else None,
+-                    "reused" if reused else "built", len(seen))
+-        raise ProposalInfeasible(CANDIDATES_EXHAUSTED, "vdm_ligand has no unused ligand-anchored substitution.")
++        return self.sample(features, self.n_mutations())
++
++    def _compute_combination(self, features, *, warm_only=False):
++        return self.sample(features, self.n_mutations(), warm_only=warm_only)
+ 
+     def warm_parent_draws(self, protomers, scores, runtime):
+         features = self.prepare_mutation_input(protomers, scores, runtime)
+         self._compute_combination(features, warm_only=True)
+ 
+-    def _compute_combination(self, features, *, warm_only=False):
+-        if self.cg_atommap.read_text() != self.map_text:
+-            raise ValueError("vdm_ligand chemical-group map changed during the run.")
+-        budget = self.n_mutations()  # resolve on the controller, never the worker
+-        identity = (features["parent_id"], features["oligomer"], features["sequence"],
+-                    str(features["structure"]), file_reference(features["structure"])["sha256"])
+-        binding = features.get("draw_binding")
+-
+-        def factory(resources):
+-            pool, reused = self._geometry(features, identity)
+-            sampler = WeightedSites(pool.placements, features["positions"].keys(), features["excluded_aas"])
+-            resources.callback(sampler.close)
+-            cap = min(budget, len(sampler.sites))
+-            space = sampler.space_size(cap)
+-            # A worker owns its suffix reservations. Never advance checkpoint
+-            # state (or touch the Segment manager) until the controller dispatches.
+-            seen = set(pool.seen)
+-            seen.update(features.get("batch_reservations") or ())
+-            sequence = features["sequence"]
+-
+-            def eligible(seq):
+-                edits = [(i, aa) for i, aa in enumerate(seq) if aa != sequence[i]]
+-                return 0 < len(edits) <= cap and all(aa in sampler.identities.get(i, ()) for i, aa in edits)
+-
+-            seen = {seq for seq in seen if eligible(seq)}
+-
+-            def draw(seed):
+-                nonlocal reused
+-                started = time.perf_counter()
+-                if not cap:
+-                    raise ProposalInfeasible("vdm_ligand_no_eligible_placements",
+-                                             "No eligible placement for this parent and mask.")
+-                if len(seen) == space:
+-                    raise ProposalInfeasible(CANDIDATES_EXHAUSTED, "All eligible sequences already drawn.")
+-                rng = random if seed is None else random.Random(seed)
+-                rejected = Counter()
+-                for attempt in range(1, COMBINATION_TRIALS + 1):
+-                    selected = sampler.draw(rng, rng.randint(1, cap))
+-                    edited = list(sequence)
+-                    for placement, *_ in selected:
+-                        edited[placement["position"]] = placement["to"]
+-                    designed = "".join(edited)
+-                    if designed in seen:
+-                        rejected["duplicate_sequence"] += 1
+-                        continue
+-                    reason, displaced = pool.clash(selected, features["ligand_chain"])
+-                    if reason is not None:
+-                        rejected[reason] += 1
+-                        continue
+-                    seen.add(designed)
+-                    telemetry = {
+-                        "geometry": "reused" if reused else "built",
+-                        "geometry_seconds": pool.build_seconds if not reused else 0.,
+-                        "draw_seconds": time.perf_counter() - started,
+-                        "parent_id": features["parent_id"], "source_structure": str(pool.source),
+-                        "placement_bank": str(pool.placements.path), "draw_seed": seed,
+-                        "sampling_draws": attempt, "rejected_draws": dict(rejected),
+-                        "placements_in_pool": sampler.count, "clash_radius_scale": CLASH_SCALE,
+-                        "displaced_old_sidechain_contacts": [[a+1, b+1] for a,b in displaced],
+-                    }
+-                    reused = True
+-                    return pool, designed, selected, telemetry
+-                raise ProposalInfeasible("vdm_ligand_sampling_limit",
+-                                         "No new compatible sequence within this draw's sampling limit.")
+-            return draw
+-
+-        if binding is None:
+-            with ExitStack() as resources:
+-                result = factory(resources)(features["proposal_seed"])
+-        else:
+-            key = (identity, budget, tuple(features["positions"].items()), features["excluded_aas"])
+-            if warm_only:
+-                binding.window.warm(binding, key=key, factory=factory, directory=self.output_dir)
+-                return
+-            result = binding.window.claim(binding, key=key, factory=factory, directory=self.output_dir)
+-        return (features, *result)
+-
+-    def _geometry(self, features, identity):
+-        live_id = (features["run_id"], *identity)
+-        pool = self.combination_pool
+-        if pool is not None and pool.identity == live_id:
+-            return pool, True
+-        started = time.perf_counter()
+-        pool = _LigandPool.build(live_id, features)
+-        saved = self._retained
+-        restored = saved is not None and tuple(saved["identity"]) == identity
+-        if restored:
+-            pool.placements = PlacementBank(saved["bank"]["path"])
+-            pool.bank_reference = saved["bank"]
+-            pool.seen.update(saved["seen"])
+-        else:
+-            pool.placements = self._sample(features)
+-            pool.bank_reference = file_reference(pool.placements.path)
+-        pool.build_seconds = time.perf_counter() - started
+-        # Replacing a coordinate file is not accepting a new sequence.
+-        previous = self.combination_pool
+-        if previous is not None and previous.identity[:4] == live_id[:4]:
+-            pool.seen.update(previous.seen)
+-        elif saved is not None and tuple(saved["identity"][:3]) == identity[:3]:
+-            pool.seen.update(saved["seen"])
+-        self.combination_pool = pool
+-        self._retained = None
+-        return pool, restored
+-
+-    def _state_identity(self, binding):
+-        return {"binding": binding, "database": str(self.database_path), "groups": self.groups,
+-                "designer": str(self.repo_path), "multi_site": self.multi_site}
+-
+-    def snapshot_state(self, *, binding):
+-        pool = self.combination_pool
+-        saved = self._retained if pool is None else {
+-            "identity": list(pool.identity[1:]), "bank": pool.bank_reference, "seen": sorted(pool.seen),
+-        }
+-        return ScientificState.create("ligand-vdm-bank", self._state_identity(binding), {"pool": saved})
+-
+-    def restore_state(self, state, *, binding):
+-        saved = ScientificState.validate(state, "ligand-vdm-bank", self._state_identity(binding))["pool"]
+-        if self.snapshot_state(binding=binding).payload["pool"] == saved:
+-            return  # live journal readback; the worker owns its speculative suffix
+-        if saved is not None:
+-            validate_reference(saved["bank"])
+-        self.combination_pool = None
+-        self._retained = saved
+-
+     def _queue_placements(self, features, placements, protomers, *, manager):
+         proto = protomers[features["receptor"]]
+         if (not 1 <= len(placements) <= self.n_mutations()
+@@ -601,23 +194,13 @@ class VdmLigandMutator(Mutator):
+         runtime_ctx = resolve_runtime_context()
+         manager = runtime_ctx.design_state.segment_manager if mutation_manager is None else mutation_manager
+         if self.multi_site:
+-            features, pool, designed, selected, telemetry = mutation_output
+-            placements = [row[0] for row in selected]
+-            suffix = ".pdb" if pool.source.suffix.lower() == ".pdb" else ".cif"
+-            preview_dir = Path(runtime_ctx.runtime_resources.out_dir) / "structures" / "vdm_ligand"
+-            preview_dir.mkdir(parents=True, exist_ok=True)
+-            preview = preview_dir / f"step-{runtime_ctx.current_run_state.step}-{uuid.uuid4().hex}-preview{suffix}"
+-            telemetry["preview_path"] = write_ligand_preview(
+-                pool.source, pool.model, features, selected, designed, preview,
+-            )
+-            self._queue_placements(features, placements, protomers, manager=manager)
++            features, pool = mutation_output[:2]
++            proposal = self.materialize(mutation_output, Path(runtime_ctx.runtime_resources.out_dir) / "structures" /
++                                        "vdm_ligand", int(runtime_ctx.current_run_state.step))
++            self._queue_placements(features, proposal.edits, protomers, manager=manager)
+             reservations = features.get("batch_reservations")
+-            (pool.seen if reservations is None else reservations).add(designed)
+-            self.last_mutation_telemetry = {
+-                "step": int(runtime_ctx.current_run_state.step), "mutation_count": len(placements),
+-                "receptor_chain": features["receptor_chain"], "ligand_chain": features["ligand_chain"],
+-                "ligand_ccd": features["ligand_ccd"], "placements": placements, **telemetry,
+-            }
++            (pool.seen if reservations is None else reservations).add(proposal.sequence)
++            self.last_mutation_telemetry = proposal.evidence
+             logger.info("vdm_ligand proposal %s", json.dumps(self.last_mutation_telemetry, allow_nan=False))
+             return {"vdm_ligand": self.last_mutation_telemetry}
+         features, placement, rank, reused, geometry_seconds = mutation_output
+@@ -633,15 +216,6 @@ class VdmLigandMutator(Mutator):
+         logger.info("vdm_ligand proposal %s", json.dumps(self.last_mutation_telemetry, allow_nan=False))
+         return {"vdm_ligand": self.last_mutation_telemetry}
+ 
+-    def record_dispatched_combination(self, sequence):
+-        if self.combination_pool is None:
+-            # Replaying a completed native refill before a geometry reader exists.
+-            if sequence not in self._retained["seen"]:
+-                self._retained["seen"].append(sequence)
+-        else:
+-            self.combination_pool.seen.add(sequence)
+-
+-
+ def propose_ligand_batch(request):
+     """Bind the retained Designer graft to the same stack contract as protein pairs."""
+     from astrolabe.mutators.proposal_contract import AliasProposal, AtomicSample, PlacedResidue, StructureProposal
+@@ -662,16 +236,17 @@ def propose_ligand_batch(request):
+     path = Path(telemetry["preview_path"])
+     chain = features["receptor_chain"]
+     receptor = features["receptor"]
+-    ligand = features["ligand_chain"]
+     placed = tuple(PlacedResidue(receptor, chain, row["position"], row["residue_number"], "", row["to"])
+                    for row in telemetry["placements"])
+     observed, _, _ = _structure_sequences(
+-        path, fixed_ccd_chains={ligand: features["ligand_ccd"]},
+-        fixed_ccd_atoms={ligand: {atom for group in mutator.groups.values() for atom in group["lgd_sel"]}},
++        path, fixed_ccd_chains=features["fixed_ccd_chains"],
++        fixed_ccd_atoms=features["fixed_ccd_atoms"],
+         require_matching_chain_ids=True,
+     )
+-    if observed != {chain: sequences[receptor]}:
+-        raise ValueError("vdm_ligand preview does not encode its proposed receptor sequence")
++    expected = {physical: sequences[features["chain_protomers"][physical]]
++                for physical in features["protein_sequences"]}
++    if observed != expected:
++        raise ValueError("vdm_ligand preview does not encode its proposed full complex sequences")
+     request_id = uuid.uuid4().hex
+     bound = StructureProposal(mutator.alias, assembly, path,
+                               {name: sequences[name] for name in dict.fromkeys(assembly)}, request_id, placed)
+diff --git a/astrolabe/runtime/pipeline_init.py b/astrolabe/runtime/pipeline_init.py
+index 6e52b8b6..773a2cfb 100644
+--- a/astrolabe/runtime/pipeline_init.py
++++ b/astrolabe/runtime/pipeline_init.py
+@@ -1096,7 +1096,13 @@ def calculate_token_numbers(inputs: Dict[str, "Input"]) -> Dict[str, int]:
+ 
+ 
+ def _needs_molfile_to_params(args, *, runtime_context=None) -> bool:
+-    if not bool(getattr(args, "enable_pyrosetta", False)):
++    mutators = getattr(args, "mutator", {}) or {}
++    terms = mutators.get("mutator_terms", {}) or {}
++    enabled = mutators.get("enabled_aliases")
++    native_vdm = any(str(term.get("_type", "")).lower() == "vdm_ligand"
++                     for alias, term in terms.items()
++                     if term is not None and (enabled is None or alias in enabled))
++    if not (bool(getattr(args, "enable_pyrosetta", False)) or native_vdm):
+         return False
+     ctx = resolve_runtime_context(runtime_context)
+     has_smiles_or_ccd = any(
+diff --git a/astrolabe/runtime/runtime_requirements.py b/astrolabe/runtime/runtime_requirements.py
+index 11bf5fc8..d44339be 100644
+--- a/astrolabe/runtime/runtime_requirements.py
++++ b/astrolabe/runtime/runtime_requirements.py
+@@ -368,6 +368,7 @@ def task_requirements(task_cfg: Any, *, inspect_installation: bool = True) -> di
+         }
+     if any(t.lower() == "vdm_ligand" for t in mutator_types_used):
+         req_repo_files.add("astrolabe/mutators/vdm_ligand.py")
++        req_imports.update({"pyrosetta", "vdm_design"})
+     if any(t.lower() == "vdm_pair" for t in mutator_types_used):
+         req_repo_files.add("astrolabe/mutators/vdm_geometry.py")
+     dynamicmpnn_defaults = (task_cfg.get("mutator") or {}).get("DynamicMPNN") or {}
+diff --git a/docs/architecture_convergence.md b/docs/architecture_convergence.md
+index 7fc76394..1f7b5671 100644
+--- a/docs/architecture_convergence.md
++++ b/docs/architecture_convergence.md
+@@ -6748,3 +6748,35 @@ AF3；RFD4 权重 a06e2509、bf16-mixed、60 步。只在 f102 的单张 RTX 309
+   补齐只读源码快照的空目录 runs/pretrained/autoencoder/val_stuff 后成功。
+   这些都是同一验收样本的技术尝试，不算独立设计。多 GPU、DRD1、TY3、
+   大于 2 的实际批宽和长期吞吐：本次未测。
++
++## 2026-12-14 · Minimal main vdM adapter port
++
++Status: validated on an owned detached worktree based on
++`ea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0`; production activation is pending.
++The port reuses the core adapter and native observer wiring from `4f5de2ce` and
++`91b33050`, without merging their other branch changes. Main's runtime context,
++non-vdM initialization, scoring and resource owners remain in place. The two
++missing native loader/audit owners are limited to the worker's dependency
++closure; unrelated posthoc CLI/goal/packing features are excluded.
++
++Applicable acceptance: A3; B1-B5; C1, C6-C7; D1, D6-D7; E5, E8;
++F1-F6; G1-G6. Evidence for this port is retained under
++`vdm-design/.local/candidate-repair-20261214`:
++
++| Check | Status | Retained evidence |
++| --- | --- | --- |
++| Owner/API compatibility and qualified loader closure | PASS | Independent review; only the vdM integration files and existing owners changed. |
++| Architecture ratchet and patch whitespace | PASS | `main-port-ratchet.json`; all 23 metrics at their ceilings; `git diff --check` exit 0. |
++| Non-vdM startup without the optional core installed | PASS | `main-port-sif-checks.json`; an import finder rejected all `vdm_design` imports while shared startup/recovery and no/disabled-vdM requirements passed. |
++| Enabled, disabled and null vdM params selection | PASS | Same SIF receipt; existing pipeline-init tests: 4 passed, 6 deselected. |
++| Actual main CLI with the installed 0.2.0 wheel | PASS | `native-astrolabe-main-v1/run-result.json` and `summary.json`; exit 0 in 307.583 s, unchanged scientific input, 29 native observations and one accepted A:D273S proposal. |
++| Canary source matches this port | PASS | All 545 files in `native-astrolabe-main-v1/astrolabe-sources.json` match; canonical source digest `666cfdf2e89398d4f054ec016e50338ea3093f59102226b687653eada1612e01`. |
++| Production main and historical runtime activation | PENDING | Performed after review by the integration owner; this detached worktree does not alter the main checkout or installed packages. |
++
++The CLI evidence includes the final candidate SHA and native acceptance receipt.
++The accepted structure passed the frozen core's interaction and repulsive-pair
++policy with unchanged heavy coordinates; this check does not establish affinity,
++folding or experimental activity. No new energy threshold, scientific input or
++core/worker implementation was introduced by the main port. Existing main
++recovery and the library's validated checkpoint owner remain in place; this
++canary records a fresh run, not an additional interrupted-resume benchmark.
+diff --git a/docs/repository_mental_model.md b/docs/repository_mental_model.md
+index 7bda3a84..5dc4c5de 100644
+--- a/docs/repository_mental_model.md
++++ b/docs/repository_mental_model.md
+@@ -865,3 +865,25 @@ native execution owner when their model, native settings, cache and subprocess
+ environment match. Role-level sampling remains separate and owner cleanup is
+ transferred once. This does not establish GPU, concurrent inference or
+ interrupted-recovery compatibility.
++
++## vdM interaction admission on main
++
++The existing `VDMLigand` registry entry delegates proposal search, deduplication,
++checkpoint state and admission to `vdm-design==0.2.0`. The Astrolabe adapter maps
++the active physical chains, selectors, stage budget and covalent endpoints to
++that one owner. `NativeValidationAdapter` starts the observer with the actual
++runtime interpreter and loaded package roots. The existing interface analyzer
++runs its optional preprocessing callback only on its private Pose clone.
++
++An enabled vdM term requires `vdm_design` and PyRosetta. Nonstandard residue
++parameterization remains with the existing params resource owner. The observer retains fixed heavy coordinates and native
++chemical states, then reports the measured HBondSet, BUN and native pair/SC
++energies. Acceptance policy belongs to the library, not this adapter. Source
++connections use the existing qualified Cys--ligand loader; no posthoc CLI or
++additional search control is introduced by this port.
++
++The same-task CLI canary passed on an owned main checkout with the installed
++0.2.0 wheel; its 545 Astrolabe Python files match the recorded source manifest.
++Production activation remains a separate, recorded step: main must receive this
++commit and the actual runtime package binding must select 0.2.0. Existing 0.1.0
++installations and old runtime profiles do not change from a source diff alone.
+diff --git a/setup.py b/setup.py
+index 1037a3de..9a565b4f 100644
+--- a/setup.py
++++ b/setup.py
+@@ -45,6 +45,7 @@ setup(
+     extras_require={
+         "selectors": ["gemmi>=0.7,<1", "biotite>=1.5,<2"],
+         "antibody-selectors": ["anarcii>=2.0.8,<3"],
++        "vdm-design": ["vdm-design==0.2.0"],
+         "vdm-library": ["polars==1.35.1"],
+         "dev": [
+             "pytest>=7.0",
+diff --git a/tests/test_phase6c2_pipeline_init.py b/tests/test_phase6c2_pipeline_init.py
+index fde8d81a..6bd7fcc3 100644
+--- a/tests/test_phase6c2_pipeline_init.py
++++ b/tests/test_phase6c2_pipeline_init.py
+@@ -360,3 +360,14 @@ def test_run_apply_initializer_monkeypatch_build_initializer_propagates(
+     receipt = json.loads((tmp_path / "initialization.json").read_text(encoding="utf-8"))
+     assert receipt["status"] == "completed"
+     assert receipt["sequences"] == {"A": "GGGGG"}
++
++@pytest.mark.parametrize(("mutator", "expected"), [
++    ({"mutator_terms": {"disabled": None}}, False),
++    ({"enabled_aliases": [], "mutator_terms": {"vdm": {"_type": "vdm_ligand"}}}, False),
++    ({"enabled_aliases": ["vdm"], "mutator_terms": {"vdm": {"_type": "vdm_ligand"}}}, True),
++])
++def test_native_vdm_params_only_for_enabled_term(mutator, expected):
++    ctx = _isolated_context()
++    ctx.nonstandard_residues.ptm_aliases = {"SEP": {"kind": "ptm", "ccd": "SEP"}}
++    args = SimpleNamespace(enable_pyrosetta=False, mutator=mutator)
++    assert pipeline_init._needs_molfile_to_params(args, runtime_context=ctx) is expected
+diff --git a/astrolabe/mutators/vdm_ligand_assets.py b/astrolabe/mutators/vdm_ligand_assets.py
+new file mode 100644
+index 00000000..5fe7ff0b
+--- /dev/null
++++ b/astrolabe/mutators/vdm_ligand_assets.py
+@@ -0,0 +1,22 @@
++"""Resolve the same VDMLigand installation for native startup, sampling and recovery."""
++import os
++from pathlib import Path
++
++from vdm_design.assets import CATALOG_OPTIONS, eligible_installation, installation_files, source_digest
++from vdm_design.assets import installed_index as _installed_index
++
++
++def asset_directory():
++    return Path(os.environ.get("VDM_DESIGN_ASSET_ROOT", Path(__file__).resolve().parents[1] / "assets" / "vdm_ligand"))
++
++
++def installed_index(database, atom_map, designer):
++    return _installed_index(database, atom_map, designer, asset_directory(),
++                            required=bool(os.environ.get("VDM_DESIGN_ASSET_ROOT")))
++
++
++def configured_index(term):
++    if not eligible_installation(term.get("multi_site", True), **{key: term.get(key) for key in CATALOG_OPTIONS}):
++        return None, None
++    return installed_index(*(Path(term[key]).expanduser().resolve(strict=True)
++                             for key in ("database_path", "cg_atommap", "repo_path")))
+diff --git a/astrolabe/mutators/vdm_native_validation.py b/astrolabe/mutators/vdm_native_validation.py
+new file mode 100644
+index 00000000..16a4ce6a
+--- /dev/null
++++ b/astrolabe/mutators/vdm_native_validation.py
+@@ -0,0 +1,110 @@
++"""Derive the vdM observer from the current Astrolabe task and native runtime.
++
++The generated files are internal, immutable chemistry inputs. Chain membership
++and covalent endpoints are projected from the same typed owners used by the
++mutator. Mutable sequences remain the responsibility of the joint structure.
++"""
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++from pathlib import Path
++import sys
++
++import astrolabe
++import vdm_design
++from astrolabe.core.protomer_config_parser import ProtomerTypes
++from vdm_design.interaction_client import configuration
++
++
++def _freeze(path, contents):
++    path = Path(path)
++    data = contents.encode() if isinstance(contents, str) else contents
++    if path.exists():
++        if path.read_bytes() != data:
++            raise ValueError(f"Native vdM task chemistry changed within the run: {path}")
++    else:
++        path.parent.mkdir(parents=True, exist_ok=True)
++        path.write_bytes(data)
++    return str(path.resolve())
++
++
++def _json(value):
++    return json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n"
++
++
++class NativeValidationAdapter:
++    def __init__(self, directory):
++        self.directory = Path(directory).resolve()
++        self.route = None
++        # This command is stable before prepare/restore; request-time inputs are
++        # materialized from the active task before the first native observation.
++        self.settings = configuration({
++            "command": [sys.executable, "-m", "vdm_design.native_worker", "--config",
++                        str(self.directory / "native-config.json"), "--work-dir",
++                        str(self.directory / "native-work")],
++            "env": {"PYTHONPATH": os.pathsep.join([
++                str(Path(astrolabe.__file__).resolve().parent.parent),
++                str(Path(vdm_design.__file__).resolve().parent.parent),
++                os.environ.get("PYTHONPATH", ""),
++            ])},
++            "config": {}, "timeout_seconds": 120.0,
++        })
++
++    def prepare(self, context, chains, bonds, source, assembly, ligand_chain):
++        protomers = context.design_state.protomers
++        proteins = [c for c, p in chains.items() if protomers[p].type == ProtomerTypes.PROTEIN]
++        chemicals = [c for c, p in chains.items() if protomers[p].type == ProtomerTypes.CCD]
++        ccds = {c: str(protomers[chains[c]].sequence).lstrip("+") for c in chemicals}
++        mapped = [{"atom1": {"chain_id": a[0], "resseq": a[1] + 1, "atom_name": a[2]},
++                   "atom2": {"chain_id": b[0], "resseq": b[1] + 1, "atom_name": b[2]}}
++                  for a, b in bonds]
++        # interface_audit consumes only seqs.keys() and covalent_bonds here.
++        # Null values express membership without binding a mutable sequence to
++        # the native protocol identity across accepted trajectory steps.
++        projection = {"schema": "astrolabe.vdm_task_chemistry.v1",
++                      "seqs": dict.fromkeys(chains), "physical_chain_protomers": chains,
++                      "ccd_ids": ccds, "covalent_bonds": mapped}
++        custom_ccd = context.nonstandard_residues.custom_ccd
++        route = _json({"task": projection, "ligand_chain": ligand_chain,
++                       "custom_ccd_sha256": hashlib.sha256((custom_ccd or "").encode()).hexdigest()})
++        if self.route is not None:
++            if route != self.route:
++                raise ValueError("Native vdM validation cannot change physical task chemistry within a trajectory")
++            return
++        config = {"task_config": _freeze(self.directory / "task-chemistry.json", _json(projection)),
++                  "binder_chains": proteins, "target_chains": chemicals,
++                  "extra_residue_params": [], "hbond_energy_cutoff": 0.0,
++                  "interface_distance": 5.0, "buried_sasa_cutoff": 1.0, "sasa_probe_radius": 1.4}
++        resources = context.runtime_resources
++        if bonds:
++            if len(bonds) != 1 or len(chemicals) != 1:
++                raise NotImplementedError("Qualified native vdM audit currently requires one covalent ligand bond")
++            if not custom_ccd or not resources.molfile_to_params:
++                raise ValueError("Covalent vdM validation requires the task's authoritative CCD and native parameterizer")
++            import gemmi
++            code = ccds[ligand_chain]
++            blocks = [b for b in gemmi.cif.read_string(custom_ccd)
++                      if b.find_value("_chem_comp.id").strip("'\"") == code]
++            if len(blocks) != 1:
++                raise ValueError(f"Task CCD does not uniquely define covalent ligand {code}")
++            config["covalent_ccd"] = _freeze(self.directory / (code + ".cif"), blocks[0].as_string())
++            config["molfile_to_params"] = str(Path(resources.molfile_to_params).resolve(strict=True))
++        else:
++            raw_directories = {Path(resources.out_dir) / "raw_model_results"}
++            if resources.raw_model_results_dir:
++                raw_directories.add(Path(resources.raw_model_results_dir))
++            params = sorted({path for raw in raw_directories for path in raw.glob("*.params")})
++            names = {line.split()[1] for path in params for line in path.read_text().splitlines()
++                     if line.startswith("NAME ") and len(line.split()) >= 2}
++            if not set(ccds.values()) <= names:
++                # This existing owner reuses explicit params and generates CCD
++                # params when a job did not otherwise need PyRosetta scoring.
++                from astrolabe.utils.extra_residues import setup_extra_residues
++                setup_extra_residues(structure_files={assembly: source})
++                params = sorted({path for raw in raw_directories for path in raw.glob("*.params")})
++            config["extra_residue_params"] = sorted({
++                _freeze(self.directory / "params" / path.name, path.read_bytes()) for path in params})
++        _freeze(self.directory / "native-config.json", _json(config))
++        self.route = route
+diff --git a/astrolabe/posthoc/interface_audit.py b/astrolabe/posthoc/interface_audit.py
+new file mode 100644
+index 00000000..1dabaef9
+--- /dev/null
++++ b/astrolabe/posthoc/interface_audit.py
+@@ -0,0 +1,128 @@
++"""Native interface-audit loading helpers consumed by the vdM observer.
++
++This module owns source connection checks and the qualified Cys--ligand
++projection. It does not register a second public command or search loop.
++"""
++from collections import defaultdict
++from dataclasses import replace
++from pathlib import Path
++
++
++def _source_numbering(path):
++    if Path(path).suffix.lower() in {".cif", ".mmcif"}:
++        from Bio.PDB.MMCIF2Dict import MMCIF2Dict
++
++        data = MMCIF2Dict(str(path))
++        chains, seen = defaultdict(list), defaultdict(set)
++        insertions = data.get("_atom_site.pdbx_PDB_ins_code", ["?"] * len(data["_atom_site.id"]))
++        for chain, number, insertion in zip(data["_atom_site.label_asym_id"],
++                                             data["_atom_site.auth_seq_id"], insertions, strict=True):
++            key = (int(number), "" if insertion in {"?", "."} else insertion)
++            if key not in seen[chain]:
++                seen[chain].add(key)
++                chains[chain].append(key)
++        return dict(chains)
++    from Bio.PDB import PDBParser
++
++    model = PDBParser(QUIET=True, PERMISSIVE=False).get_structure("source", str(path))[0]
++    return {chain.id: [(residue.id[1], residue.id[2].strip()) for residue in chain] for chain in model}
++
++
++def _source_connections(path, target_chains, *, columns=None):
++    """Read declared ligand connections in the physical chain namespace."""
++    path = Path(path)
++    targets = set(target_chains)
++    if path.suffix.lower() in {".cif", ".mmcif"}:
++        from Bio.PDB.MMCIF2Dict import MMCIF2Dict
++
++        data = columns if columns is not None else MMCIF2Dict(str(path))
++        atom_numbering = {}
++        for chain, label, atom, author, insertion in zip(
++                data["_atom_site.label_asym_id"], data["_atom_site.label_seq_id"],
++                data["_atom_site.label_atom_id"], data["_atom_site.auth_seq_id"],
++                data.get("_atom_site.pdbx_PDB_ins_code", ["?"] * len(data["_atom_site.id"])), strict=True):
++            atom_numbering.setdefault((chain, label, atom), set()).add((int(author), insertion))
++        for i, kind in enumerate(data.get("_struct_conn.conn_type_id", ())):
++            if not (kind.startswith("covale") or kind == "disulf"):
++                continue
++            # analyze_interface uses physical label chains for mmCIF, even
++            # when several physical copies share the same author chain ID.
++            ends = [data[f"_struct_conn.ptnr{partner}_label_asym_id"][i] for partner in (1, 2)]
++            if targets.intersection(ends):
++                endpoints = []
++                for partner, chain in zip((1, 2), ends):
++                    insertion = data.get(f"_struct_conn.pdbx_ptnr{partner}_PDB_ins_code", ["?"] *
++                                         len(data["_struct_conn.conn_type_id"]))[i]
++                    if insertion not in {"?", ".", ""}:
++                        raise NotImplementedError("Qualified covalent audit does not support insertion codes")
++                    atom = data[f"_struct_conn.ptnr{partner}_label_atom_id"][i]
++                    label = data[f"_struct_conn.ptnr{partner}_label_seq_id"][i]
++                    numbers = atom_numbering.get((chain, label, atom), set())
++                    if len(numbers) != 1:
++                        raise ValueError("Covalent connection has no unique source atom endpoint")
++                    author, atom_insertion = next(iter(numbers))
++                    if atom_insertion not in {"?", ".", ""}:
++                        raise NotImplementedError("Qualified covalent audit does not support insertion codes")
++                    endpoints.append((chain, author, atom))
++                yield frozenset(endpoints)
++    else:
++        atoms, connections = {}, []
++        for line in path.read_text().splitlines():
++            if line.startswith(("ATOM  ", "HETATM")):
++                atoms[int(line[6:11])] = (line[21:22], int(line[22:26]), line[12:16].strip())
++            elif line.startswith("LINK  ") and targets.intersection((line[21:22], line[51:52])):
++                if line[26:27].strip() or line[56:57].strip():
++                    raise NotImplementedError("Qualified covalent audit does not support insertion codes")
++                yield frozenset(((line[21:22], int(line[22:26]), line[12:16].strip()),
++                                 (line[51:52], int(line[52:56]), line[42:46].strip())))
++            elif line.startswith("CONECT"):
++                ids = [int(line[j:j + 5]) for j in range(6, len(line), 5) if line[j:j + 5].strip()]
++                connections.extend((ids[0], other) for other in ids[1:])
++        for first, second in connections:
++            a, b = atoms[first], atoms[second]
++            if a[:2] != b[:2] and targets.intersection((a[0], b[0])):
++                yield frozenset((a, b))
++
++
++def _check_source_connections(path, target_chains):
++    if next(_source_connections(path, target_chains), None) is not None:
++        raise ValueError("interface-audit source declares a covalent ligand connection; "
++                         "a qualified covalent Pose consumer is required.")
++
++
++def _bound_feedback(args, config, options):
++    from astrolabe.mutators.rfd4_feedback import analyze_pose_interface
++    from astrolabe.utils.qualified_covalent_pose import load_qualified_cys_ligand_pose
++
++    bonds = config.get("covalent_bonds") or ()
++    numbering = _source_numbering(args.structure)
++    if len(bonds) != 1 or set(config.get("seqs", {})) != set(numbering):
++        raise NotImplementedError("Qualified audit requires one covalent bond with one physical chain per task protomer")
++    endpoints = []
++    for key in ("atom1", "atom2"):
++        end = bonds[0][key]
++        chain, ordinal = end["chain_id"], int(end["resseq"])
++        if chain not in numbering or not 1 <= ordinal <= len(numbering[chain]):
++            raise ValueError("Covalent task endpoint is outside the physical chain")
++        number, insertion = numbering[chain][ordinal - 1]
++        if insertion:
++            raise NotImplementedError("Qualified covalent audit does not support insertion codes")
++        endpoints.append((chain, number, end["atom_name"]))
++    protein = [end for end in endpoints if end[0] in args.binder_chains]
++    ligand = [end for end in endpoints if end[0] in args.target_chains]
++    if len(protein) != 1 or len(ligand) != 1:
++        raise ValueError("Qualified covalent bond must connect one binder protein and one target ligand")
++    declared = set(_source_connections(args.structure, args.target_chains))
++    if declared and declared != {frozenset(endpoints)}:
++        raise ValueError("Source covalent connection differs from the task's sequence-mapped endpoints")
++    protein, ligand = protein[0], ligand[0]
++    loaded = load_qualified_cys_ligand_pose(
++        args.structure, ccd_path=args.covalent_ccd, protein_chain=protein[0],
++        protein_residue_number=protein[1], protein_atom=protein[2], ligand_chain=ligand[0],
++        ligand_residue_number=ligand[1], ligand_atom=ligand[2],
++        output_dir=Path(args.output).with_suffix(".covalent"), molfile_to_params=args.molfile_to_params)
++    feedback = analyze_pose_interface(loaded.pose, args.binder_chains, args.target_chains,
++                                      qualified_covalent=loaded.qualification, **options)
++    polar_atoms = tuple(replace(atom, source_present=(atom.atom.chain, atom.atom.position, atom.atom.atom)
++                               in loaded.source_atoms) for atom in feedback.polar_atoms)
++    return replace(feedback, polar_atoms=polar_atoms, provenance=feedback.provenance + loaded.provenance)
+diff --git a/astrolabe/utils/qualified_covalent_pose.py b/astrolabe/utils/qualified_covalent_pose.py
+new file mode 100644
+index 00000000..361d2054
+--- /dev/null
++++ b/astrolabe/utils/qualified_covalent_pose.py
+@@ -0,0 +1,277 @@
++"""Qualified bound Cys--ligand Pose loading for atom-resolved observations.
++
++The supported chemistry is deliberately the measured case: neutral ligand CCD,
++one leaving H on a saturated CH2 carbon, replaced by the Cys SG connection.
++The resulting thioether geometry is retained, not relaxed or energy calibrated.
++"""
++from __future__ import annotations
++
++from dataclasses import dataclass
++import hashlib
++from io import StringIO
++import json
++import math
++from pathlib import Path
++import subprocess
++import sys
++
++
++@dataclass(frozen=True)
++class QualifiedCovalentConnection:
++    """Bound chemistry evidence that must match the analyzed Pose exactly."""
++
++    protein: tuple[str, int, str]
++    ligand: tuple[str, int, str]
++    source_heavy: tuple
++    source_chains: tuple[str, ...]
++    ligand_atoms: frozenset[tuple[str, str]]
++    ligand_bonds: frozenset[tuple[str, str]]
++
++    def validate_pose(self, pose) -> frozenset[int]:
++        """Check actual connectivity, valence, polar roles, and source geometry."""
++        info = pose.pdb_info()
++        if info is None:
++            raise ValueError("Qualified covalent Pose requires physical chain identities")
++        chains = tuple(info.chain(pose.chain_begin(i)) for i in range(1, pose.num_chains() + 1))
++        if chains != self.source_chains:
++            raise ValueError("Qualified covalent Pose changed physical chains")
++        expected = {(chain, number, name): (element, xyz)
++                    for chain, number, name, element, xyz in self.source_heavy}
++        observed = set()
++        for index in range(1, pose.total_residue() + 1):
++            residue = pose.residue(index)
++            for atom in range(1, residue.nheavyatoms() + 1):
++                if residue.atom_type(atom).is_virtual():
++                    continue
++                key = (info.chain(index), info.number(index), residue.atom_name(atom).strip())
++                if key not in expected:
++                    if key[2] == "OXT" and residue.is_upper_terminus():
++                        continue
++                    raise ValueError(f"Qualified covalent Pose added heavy atom {key}")
++                element, xyz = expected[key]
++                if (residue.atom_type(atom).element() != element
++                        or tuple(residue.xyz(atom)) != xyz):
++                    raise ValueError(f"Qualified covalent Pose changed source heavy atom {key}")
++                observed.add(key)
++        if observed != set(expected):
++            raise ValueError("Qualified covalent Pose lost source heavy atoms")
++        pi = info.pdb2pose(self.protein[0], self.protein[1])
++        li = info.pdb2pose(self.ligand[0], self.ligand[1])
++        if not pi or not li:
++            raise ValueError("Qualified covalent endpoints are absent")
++        protein, ligand = pose.residue(pi), pose.residue(li)
++        if (protein.name3() != "CYS" or "SidechainConjugation" not in protein.type().name()
++                or protein.has("HG") or not ligand.is_ligand()):
++            raise ValueError("Qualified covalent endpoints changed chemistry")
++        atoms, bonds = _residue_graph(ligand)
++        if atoms != self.ligand_atoms or bonds != self.ligand_bonds:
++            raise ValueError("Qualified covalent ligand atom or proton connectivity changed")
++        links = _connections(ligand)
++        if links != [(self.ligand[2], pi)]:
++            raise ValueError("Qualified covalent ligand connection set differs from declared endpoints")
++        sulfur_links = [(atom, other) for atom, other in _connections(protein) if atom == "SG"]
++        if sulfur_links != [("SG", li)]:
++            raise ValueError("Qualified covalent Cys connection is not reciprocal")
++        from pyrosetta.rosetta.core.id import AtomID
++        if not pose.conformation().is_bonded(
++                AtomID(protein.atom_index("SG"), pi), AtomID(ligand.atom_index(self.ligand[2]), li)):
++            raise ValueError("Qualified covalent bond is absent from native Conformation")
++        sulfur_neighbors = [i for i in protein.bonded_neighbor(protein.atom_index("SG"))
++                            if not protein.atom_type(i).is_virtual()]
++        if [protein.atom_name(i).strip() for i in sulfur_neighbors] != ["CB"]:
++            raise ValueError("Qualified Cys SG has an extra internal neighbor or hydrogen")
++        donor_atoms = {protein.atom_base(h) for h in protein.Hpos_polar()}
++        if protein.atom_index("SG") in donor_atoms | set(protein.accpt_pos()):
++            raise ValueError("Qualified Cys SG has an unsupported native polar role")
++        return frozenset({li})
++
++
++@dataclass(frozen=True)
++class QualifiedCovalentPose:
++    pose: object
++    qualification: QualifiedCovalentConnection
++    params_path: Path
++    provenance: tuple[tuple[str, str], ...]
++    source_atoms: frozenset[tuple[str, int, str]]
++
++
++def _sha(path):
++    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
++
++
++def _residue_graph(residue):
++    atoms = frozenset((residue.atom_name(i).strip(), residue.atom_type(i).element())
++                      for i in range(1, residue.natoms() + 1) if not residue.atom_type(i).is_virtual())
++    bonds = frozenset(tuple(sorted((residue.atom_name(i).strip(), residue.atom_name(j).strip())))
++                      for i in range(1, residue.natoms() + 1) if not residue.atom_type(i).is_virtual()
++                      for j in residue.bonded_neighbor(i) if not residue.atom_type(j).is_virtual())
++    return atoms, bonds
++
++
++def _connections(residue):
++    return [(residue.atom_name(residue.type().residue_connection(i).atomno()).strip(),
++             residue.connected_residue_at_resconn(i))
++            for i in range(1, residue.type().n_possible_residue_connections() + 1)
++            if residue.connected_residue_at_resconn(i)]
++
++
++def _source(path):
++    from Bio.PDB import MMCIFIO, MMCIFParser, PDBIO, PDBParser
++    from Bio.PDB.MMCIF2Dict import MMCIF2Dict
++
++    if path.suffix.lower() in {".cif", ".mmcif"}:
++        record = MMCIF2Dict(str(path))
++        atom_record = {key: value for key, value in record.items()
++                       if key == "data_" or key.startswith("_atom_site.")}
++        atom_record["_atom_site.auth_asym_id"] = list(record["_atom_site.label_asym_id"])
++        atom_record.setdefault("_atom_site.B_iso_or_equiv", ["0.0"] * len(record["_atom_site.id"]))
++        writer = MMCIFIO(); writer.set_dict(atom_record)
++        text = StringIO(); writer.save(text)
++        models = list(MMCIFParser(QUIET=True).get_structure("bound", StringIO(text.getvalue())))
++        rows = zip(record["_atom_site.label_asym_id"], record["_atom_site.auth_seq_id"],
++                   record["_atom_site.label_atom_id"], record["_atom_site.type_symbol"],
++                   record["_atom_site.Cartn_x"], record["_atom_site.Cartn_y"], record["_atom_site.Cartn_z"], strict=True)
++    else:
++        models = list(PDBParser(QUIET=True, PERMISSIVE=False).get_structure("bound", str(path)))
++        rows = [(line[21], line[22:26], line[12:16].strip(), line[76:78].strip(),
++                 line[30:38], line[38:46], line[46:54]) for line in path.read_text().splitlines()
++                if line.startswith(("ATOM  ", "HETATM"))]
++    if len(models) != 1:
++        raise ValueError("Qualified covalent reader requires one source model")
++    model = models[0]
++    if any(len(c.id) != 1 or not c.id.strip() for c in model):
++        raise NotImplementedError("Qualified covalent reader requires one-character physical chains")
++    if any(residue.is_disordered() or residue.id[2].strip() for c in model for residue in c):
++        raise NotImplementedError("Qualified covalent reader does not support alternate conformers or insertion codes")
++    heavy = tuple((c, int(n), a, e, (float(x), float(y), float(z)))
++                  for c, n, a, e, x, y, z in rows if e not in {"H", "D"})
++    if len({(c, n, a) for c, n, a, e, xyz in heavy}) != len(heavy):
++        raise ValueError("Source heavy atom identities are not unique")
++    if any(not all(math.isfinite(x) for x in xyz) for c, n, a, e, xyz in heavy):
++        raise ValueError("Source coordinates must be finite")
++    source_atoms = frozenset((chain.id, ordinal, atom.name) for chain in model
++                            for ordinal, residue in enumerate(chain, 1) for atom in residue)
++    writer = PDBIO(); writer.set_structure(model)
++    pdb = StringIO(); writer.save(pdb)
++    return model, heavy, source_atoms, pdb.getvalue()
++
++
++def load_qualified_cys_ligand_pose(
++        structure_path, *, ccd_path, protein_chain, protein_residue_number,
++        ligand_chain, ligand_residue_number, ligand_atom, output_dir,
++        molfile_to_params, protein_atom="SG") -> QualifiedCovalentPose:
++    """Load one declared Cys-SG to ligand CH bond with authoritative CCD chemistry.
++
++    Endpoints use physical label chains and source author residue numbers.
++    The caller owns task/source connection agreement; this reader owns the bound
++    chemistry, exact source heavy coordinates and actual native connection set.
++    """
++    from Bio.PDB.MMCIF2Dict import MMCIF2Dict
++    from Bio.PDB.vectors import Vector, calc_angle, calc_dihedral
++    from rdkit import Chem
++    import numpy as np
++    import pyrosetta
++    from astrolabe.utils.extra_residues import _build_rdkit_mol_from_ccd_entry, _write_mol2_from_rdkit_mol
++    from astrolabe.utils.mmcif_fallback import _generate_nonstandard_residue_set
++    from astrolabe.utils.pyrosetta_init import ensure_pyrosetta_initialized
++
++    if protein_atom != "SG" or protein_chain == ligand_chain:
++        raise NotImplementedError("Qualified reader supports one separate-chain Cys SG--ligand bond")
++    path, ccd_path, parameterizer = (Path(p).resolve(strict=True)
++                                  for p in (structure_path, ccd_path, molfile_to_params))
++    model, heavy, source_atoms, pdb_text = _source(path)
++    chains = tuple(chain.id for chain in model)
++    ligand_residues = list(model[ligand_chain])
++    if len(ligand_residues) != 1 or ligand_residues[0].id[1] != ligand_residue_number:
++        raise NotImplementedError("Qualified reader supports one ligand residue in its physical chain")
++    protein = next((residue for residue in model[protein_chain]
++                    if residue.id[1] == protein_residue_number), None)
++    if protein is None or protein.resname != "CYS":
++        raise ValueError("Declared protein endpoint is not source CYS")
++    entry = MMCIF2Dict(str(ccd_path))
++    code = entry["_chem_comp.id"][0]
++    if code != ligand_residues[0].resname or len(code) > 3:
++        raise ValueError("CCD identity must equal the source ligand residue name")
++    names, elements = entry["_chem_comp_atom.atom_id"], entry["_chem_comp_atom.type_symbol"]
++    elements = dict(zip(names, elements, strict=True))
++    if any(int(charge) != 0 for charge in entry["_chem_comp_atom.charge"]):
++        raise NotImplementedError("This qualified connection supports neutral CCD atoms only")
++    leaving = [name for name, flag in zip(names, entry["_chem_comp_atom.pdbx_leaving_atom_flag"], strict=True) if flag == "Y"]
++    if len(leaving) != 1 or elements[leaving[0]] != "H" or elements.get(ligand_atom) != "C":
++        raise NotImplementedError("Qualified connection requires one CCD leaving H on carbon")
++    edges = list(zip(entry["_chem_comp_bond.atom_id_1"], entry["_chem_comp_bond.atom_id_2"],
++                     entry["_chem_comp_bond.value_order"], entry["_chem_comp_bond.pdbx_aromatic_flag"], strict=True))
++    neighbors = [(b if a == ligand_atom else a, order) for a, b, order, aromatic in edges if ligand_atom in (a, b)]
++    if (len(neighbors) != 4 or any(order != "SING" for _, order in neighbors)
++            or leaving[0] not in {name for name, _ in neighbors}
++            or sum(elements[name] == "H" for name, _ in neighbors) != 2):
++        raise NotImplementedError("Qualified connection supports saturated CH2 losing one H to become connected CH")
++    expected_atoms = frozenset((name, elements[name]) for name in names if name != leaving[0])
++    expected_orders = {tuple(sorted((a, b))): ("4" if aromatic == "Y" else {"SING": "1", "DOUB": "2", "TRIP": "3"}[order])
++                       for a, b, order, aromatic in edges if leaving[0] not in (a, b)}
++    source_ligand = {(a, e) for c, n, a, e, xyz in heavy if c == ligand_chain and n == ligand_residue_number}
++    if source_ligand != {(a, e) for a, e in expected_atoms if e != "H"}:
++        raise ValueError("Source ligand heavy atoms differ from authoritative CCD")
++    out = Path(output_dir).resolve()
++    out.mkdir(parents=True, exist_ok=True)
++    molecule = _build_rdkit_mol_from_ccd_entry(entry, code)
++    rw = Chem.RWMol(molecule); rw.RemoveAtom(names.index(leaving[0]))
++    molecule = rw.GetMol()
++    next(atom for atom in molecule.GetAtoms() if atom.GetProp("atom_name") == ligand_atom).SetNoImplicit(True)
++    mol2 = out / f"{code}_bound.mol2"
++    _write_mol2_from_rdkit_mol(molecule, mol2, code)
++    command = [sys.executable, str(parameterizer), "--keep-names", "--clobber", "-n", code, str(mol2)]
++    result = subprocess.run(command, cwd=str(out), capture_output=True, text=True)
++    (out / "parameterization.log").write_text(result.stdout + result.stderr)
++    if result.returncode:
++        raise RuntimeError(f"Native molfile_to_params failed; see {out / 'parameterization.log'}")
++    params = out / f"{code}.params"
++    generated = params.read_text()
++    observed_orders = {tuple(sorted(line.split()[1:3])): line.split()[3]
++                       for line in generated.splitlines() if line.startswith("BOND_TYPE ")}
++    observed_names = {line.split()[1] for line in generated.splitlines() if line.startswith("ATOM ")}
++    if observed_orders != expected_orders or observed_names != {name for name, element in expected_atoms}:
++        raise ValueError("Native params changed authoritative CCD atom names or bond orders")
++    xyz = {(c, n, a): value for c, n, a, e, value in heavy}
++    sg = np.array(xyz[(protein_chain, protein_residue_number, "SG")])
++    carbon = np.array(xyz[(ligand_chain, ligand_residue_number, ligand_atom)])
++    # Use the parameterizer's existing internal-coordinate atom tree as frame.
++    frame = next(line.split()[-3:] for line in generated.splitlines()
++                 if line.startswith("ICOOR_INTERNAL") and line.split()[1] == ligand_atom)
++    parent, grandparent = frame[0], frame[1]
++    p = np.array(xyz[(ligand_chain, ligand_residue_number, parent)])
++    gp = np.array(xyz[(ligand_chain, ligand_residue_number, grandparent)])
++    distance = float(np.linalg.norm(sg - carbon))
++    if not 1.5 <= distance <= 2.5:
++        raise ValueError("Source Cys--ligand bond is outside the existing task's qualified 1.5--2.5 A interval")
++    theta = 180.0 - math.degrees(calc_angle(Vector(*sg), Vector(*carbon), Vector(*p)))
++    phi = math.degrees(calc_dihedral(Vector(*gp), Vector(*p), Vector(*carbon), Vector(*sg)))
++    params.write_text(generated + f"\nCONNECT {ligand_atom}\nICOOR_INTERNAL CONN1 {phi:.12f} {theta:.12f} {distance:.12f} {ligand_atom} {parent} {grandparent}\n")
++    ensure_pyrosetta_initialized(pyrosetta, "-mute all")
++    r = pyrosetta.rosetta
++    pose = pyrosetta.Pose()
++    _generate_nonstandard_residue_set(pyrosetta, pose, [str(params)])
++    r.core.import_pose.pose_from_pdbstring(pose, pdb_text)
++    info = pose.pdb_info()
++    pi, li = info.pdb2pose(protein_chain, protein_residue_number), info.pdb2pose(ligand_chain, ligand_residue_number)
++    r.core.pose.add_variant_type_to_pose_residue(pose, r.core.chemical.VariantType.SIDECHAIN_CONJUGATION, pi)
++    pose.conformation().declare_chemical_bond(pi, "SG", li, ligand_atom)
++    for chain, number, atom, element, point in heavy:
++        index = info.pdb2pose(chain, number)
++        if not index or not pose.residue(index).has(atom):
++            raise ValueError(f"Native import dropped source heavy atom {chain}:{number}:{atom}")
++        pose.set_xyz(r.core.id.AtomID(pose.residue(index).atom_index(atom), index), r.numeric.xyzVector_double_t(*point))
++    qualification = QualifiedCovalentConnection((protein_chain, protein_residue_number, "SG"),
++                    (ligand_chain, ligand_residue_number, ligand_atom), heavy, chains,
++                    expected_atoms, frozenset(expected_orders))
++    qualification.validate_pose(pose)
++    connection = pose.residue(li).type().residue_connection(1).icoor().build(pose.residue(li), pose.conformation())
++    if float(np.linalg.norm(np.array(tuple(connection)) - sg)) > 1e-6:
++        raise ValueError("Native connection ICOOR failed to reconstruct source endpoint")
++    provenance = (("structure_sha256", _sha(path)), ("covalent_ccd_sha256", _sha(ccd_path)),
++                  ("extra_residue_params", json.dumps([{"name": params.name, "sha256": _sha(params)}], sort_keys=True)),
++                  ("covalent_parameterizer_sha256", _sha(parameterizer)),
++                  ("qualified_covalent_connection", json.dumps({"protein": qualification.protein, "ligand": qualification.ligand,
++                     "leaving_hydrogen": leaving[0], "cys_variant": "CYS:SidechainConjugation", "source_heavy_atoms": len(heavy),
++                     "heavy_coordinate_delta_angstrom": 0.0, "scope": "Bound native polar roles; retained SH1/charge is not calibrated thioether energetics; no separated apo calculation"}, sort_keys=True)))
++    return QualifiedCovalentPose(pose, qualification, params, provenance, source_atoms)

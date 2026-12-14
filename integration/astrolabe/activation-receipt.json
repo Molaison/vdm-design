@@ -1,0 +1,62 @@
+{
+  "schema": "vdm.runtime_activation.v1",
+  "core_code_commit": "6198ac4631abbc96df1a7fee817c760e3f29b014",
+  "version": "0.2.0",
+  "package": {
+    "version": "0.2.0",
+    "wheel": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/wheels-release/vdm_design-0.2.0-py3-none-any.whl",
+    "wheel_sha256": "52eca4df9fcb3e4a440477c2247e2bf93676986efb6f81d2675d731cf9faa8c5",
+    "package_target": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0-release",
+    "runtime_python_modules_equal_to_native_canary_wheel": 23,
+    "different_runtime_modules": [],
+    "metadata_change": "README records current main adapter and approved output categories",
+    "install_exit": 0
+  },
+  "steps": [
+    "recorded originals and fetched reviewed main commit",
+    "installed 0.2.0 into existing CPU runtime",
+    "switched existing core-only bind to installed 0.2.0",
+    "fast-forwarded existing Astrolabe main to reviewed tested adapter"
+  ],
+  "cpu_before": {
+    "version": "0.1.0",
+    "origin": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib64/python3.11/site-packages/vdm_design/__init__.py",
+    "package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib/python3.11/site-packages/vdm_design",
+    "dist_info": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib64/python3.11/site-packages/vdm_design-0.1.0.dist-info",
+    "native_worker": null
+  },
+  "mounted_before": {
+    "version": "0.1.0",
+    "origin": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/vdm_design/__init__.py",
+    "package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/vdm_design",
+    "dist_info": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/vdm_design-0.1.0.dist-info",
+    "native_worker": null
+  },
+  "astrolabe_before": "ea2f6b26b8f9153e14d3b52b6d7f9cf77f0b6bf0",
+  "working_tree_changes_before": [
+    " M vendor/protenix",
+    "?? .claude/"
+  ],
+  "backups": {
+    "cpu_package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/backups/cpu-vdm-design-0.1.0.tar.gz",
+    "mounted_package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/backups/core-only-0.1.0"
+  },
+  "cpu_after": {
+    "version": "0.2.0",
+    "origin": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib64/python3.11/site-packages/vdm_design/__init__.py",
+    "package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib/python3.11/site-packages/vdm_design",
+    "dist_info": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib64/python3.11/site-packages/vdm_design-0.2.0.dist-info",
+    "native_worker": "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/lib64/python3.11/site-packages/vdm_design/native_worker.py"
+  },
+  "mounted_after": {
+    "version": "0.2.0",
+    "origin": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/vdm_design/__init__.py",
+    "package": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/runtime-packages/vdm-design-0.2.0-release/vdm_design",
+    "dist_info": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/vdm_design-0.2.0.dist-info",
+    "native_worker": "/xcf26/zpzeng/gitrepo/vdm-design/.local/core-only/vdm_design/native_worker.py"
+  },
+  "astrolabe_after": "2c76c7a4e74eb837926997aab499c9a174c02775",
+  "working_tree_changes_preserved": true,
+  "astrolabe_remote_push": false,
+  "status": "activated"
+}

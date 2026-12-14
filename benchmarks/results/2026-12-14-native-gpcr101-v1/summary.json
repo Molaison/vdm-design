@@ -1,0 +1,255 @@
+{
+  "schema": "vdm.native_candidate_repair.summary.v1",
+  "reconstructed_from_persisted_records": true,
+  "termination": "walltime_budget",
+  "operational_limit_seconds": 900,
+  "process_wall_seconds": 904.3245096206665,
+  "driver_reporting_error": {
+    "type": "KeyError",
+    "message": "status",
+    "location": "Final summary of incomplete phase; subsequently fixed in driver"
+  },
+  "scientific_exhaustions": 0,
+  "snapshot_resume": {
+    "status": "not_started_due_to_walltime"
+  },
+  "attempts": 3,
+  "accepted": 2,
+  "unique_sequences": 2,
+  "native_admissions": 281,
+  "native_admission_reasons": {
+    "accepted": 2,
+    "unverified_claimed_hbond": 277,
+    "new_buried_unsatisfied_atoms": 2
+  },
+  "final_observer_counts": {
+    "native_observations": 281,
+    "admission_accepted": 2,
+    "admission_unverified_claimed_hbond": 669,
+    "observation_cache_hits": 394,
+    "admission_new_buried_unsatisfied_atoms": 4
+  },
+  "all_phase_targets_met": false,
+  "source_evidence": {
+    "records": {
+      "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v1/records.jsonl",
+      "sha256": "8b3fb3d715adfe930de2f344c4c55b76d05aa21d2b8a33fc53960de8f5a5913e"
+    },
+    "admissions": {
+      "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v1/core/interaction-validation/admissions.jsonl",
+      "sha256": "13e89c0bb0beddd98c7bca625b904eff306367178c0255c5f3c4a59683a902e9"
+    },
+    "manifest": {
+      "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v1/manifest.json",
+      "sha256": "b1c5e6e7e2b7fbbcd188d6d4a08bd84f96ee63b1fd7589772b18dcbbd676119f"
+    },
+    "log": {
+      "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v1.log",
+      "sha256": "82011e715040cc98c7e4325708ce593c363d5fd884e257d7f32a4ec568cfd49d"
+    }
+  },
+  "results": [
+    {
+      "step": 1,
+      "status": "accepted",
+      "seconds": 139.02167410007678,
+      "checks": {
+        "actual_edit_count": 1,
+        "preview_identity": {
+          "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v1/previews/step-1-2a69cb6efdb14c348b25ad2593f8ceca-preview.cif",
+          "sha256": "552da149b849e9826b259882b9835332f3a82a74a958bec680c655d04c823879"
+        },
+        "sequence_sha256": "01ba90be1928da5809d47430d08a11cccd26b99efb009e54b0c6238cefc886dc",
+        "declared_edges": 1,
+        "verified_edges": 1,
+        "new_complex_buns": 0
+      },
+      "observer_counts": {
+        "native_observations": 1,
+        "admission_accepted": 1
+      },
+      "edit_budget": 1,
+      "seed": 3706692381,
+      "edits": [
+        {
+          "position": 283,
+          "residue_number": 284,
+          "from": "N",
+          "to": "K"
+        }
+      ],
+      "verified_edges": [
+        {
+          "id": "edge-1",
+          "kind": "direct",
+          "endpoint_a": {
+            "chain": "A",
+            "position": 284,
+            "atom": "NZ"
+          },
+          "endpoint_b": {
+            "chain": "B",
+            "position": 1,
+            "atom": "N3"
+          },
+          "modules": [
+            "module-1"
+          ],
+          "native_hbonds": [
+            {
+              "acceptor": {
+                "atom": "N3",
+                "chain": "B",
+                "position": 1
+              },
+              "acceptor_xyz": [
+                5.40500020980835,
+                -10.600000381469727,
+                10.723999977111816
+              ],
+              "crossgroup": true,
+              "donor": {
+                "atom": "NZ",
+                "chain": "A",
+                "position": 284
+              },
+              "donor_xyz": [
+                6.840000152587891,
+                -10.00100040435791,
+                8.017000198364258
+              ],
+              "energy": -0.14102900591069797,
+              "hydrogen": {
+                "atom": "3HZ",
+                "chain": "A",
+                "position": 284
+              },
+              "hydrogen_xyz": [
+                6.26145588926833,
+                -10.631817942752422,
+                8.552971607340634
+              ],
+              "interchain": true,
+              "qualifying": true,
+              "weight": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "status": "accepted",
+      "seconds": 83.59398308908567,
+      "checks": {
+        "actual_edit_count": 2,
+        "preview_identity": {
+          "path": "/xcf26/zpzeng/gitrepo/vdm-design/.local/candidate-repair-20261214/native-gpcr101-v1/previews/step-2-00f33dae59a64c54a7abe483cd827e64-preview.cif",
+          "sha256": "bbb136225dfe78f6fc3ac67705652227ac13211532becebfe998e57094455b06"
+        },
+        "sequence_sha256": "8bb34ee961abd7eb71bbe0d3c78da944223c1ed0e73996d4e87f4e0326ba76b0",
+        "declared_edges": 1,
+        "verified_edges": 1,
+        "new_complex_buns": 0
+      },
+      "observer_counts": {
+        "native_observations": 31,
+        "admission_accepted": 2,
+        "admission_unverified_claimed_hbond": 62,
+        "observation_cache_hits": 37,
+        "admission_new_buried_unsatisfied_atoms": 4
+      },
+      "edit_budget": 2,
+      "seed": 3706692382,
+      "edits": [
+        {
+          "position": 85,
+          "residue_number": 86,
+          "from": "V",
+          "to": "R"
+        },
+        {
+          "position": 170,
+          "residue_number": 171,
+          "from": "Y",
+          "to": "T"
+        }
+      ],
+      "verified_edges": [
+        {
+          "id": "edge-1",
+          "kind": "direct",
+          "endpoint_a": {
+            "chain": "A",
+            "position": 86,
+            "atom": "NH2"
+          },
+          "endpoint_b": {
+            "chain": "A",
+            "position": 175,
+            "atom": "OG"
+          },
+          "modules": [
+            "module-1"
+          ],
+          "native_hbonds": [
+            {
+              "acceptor": {
+                "atom": "OG",
+                "chain": "A",
+                "position": 175
+              },
+              "acceptor_xyz": [
+                1.2970000505447388,
+                -10.833000183105469,
+                16.06800079345703
+              ],
+              "crossgroup": false,
+              "donor": {
+                "atom": "NH2",
+                "chain": "A",
+                "position": 86
+              },
+              "donor_xyz": [
+                2.821000099182129,
+                -8.897000312805176,
+                17.459999084472656
+              ],
+              "energy": -1.6895254498338246,
+              "hydrogen": {
+                "atom": "1HH2",
+                "chain": "A",
+                "position": 86
+              },
+              "hydrogen_xyz": [
+                2.2789455880417164,
+                -9.65256170570181,
+                17.063456692027806
+              ],
+              "interchain": false,
+              "qualifying": true,
+              "weight": 1.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "status": "walltime_budget",
+      "seconds": 677.1263817569707,
+      "checks": null,
+      "observer_counts": {
+        "native_observations": 281,
+        "admission_accepted": 2,
+        "admission_unverified_claimed_hbond": 669,
+        "observation_cache_hits": 394,
+        "admission_new_buried_unsatisfied_atoms": 4
+      },
+      "edit_budget": 4,
+      "seed": 3706692391
+    }
+  ],
+  "qualification_stage": "intermediate HB/BUN-only; native energy gate subsequently rejected delivered proposals",
+  "final_candidate_acceptance_established": false
+}
