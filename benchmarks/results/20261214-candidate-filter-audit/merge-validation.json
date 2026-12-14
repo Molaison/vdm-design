@@ -1,0 +1,74 @@
+{
+  "backend_snapshot": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/backend",
+  "base_source_checks": 13,
+  "patch_result_checks": 10,
+  "runs": [
+    {
+      "name": "core_with_backend",
+      "command": [
+        "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests"
+      ],
+      "cwd": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214",
+      "exit_code": 0,
+      "seconds": 1.455,
+      "log": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/core_with_backend.log",
+      "output_tail": ".........................................                                [100%]\n41 passed in 1.03s\n"
+    },
+    {
+      "name": "backend_native_differential",
+      "command": [
+        "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "verification/verify_typed_geometry.py",
+        "tests/test_typed_batch.py",
+        "tests/test_compact_noop.py"
+      ],
+      "cwd": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/backend",
+      "exit_code": 2,
+      "seconds": 1.17,
+      "log": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/backend_native_differential.log",
+      "output_tail": "\n==================================== ERRORS ====================================\n____________ ERROR collecting verification/verify_typed_geometry.py ____________\nImportError while importing test module '/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/backend/verification/verify_typed_geometry.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib64/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nverification/verify_typed_geometry.py:21: in <module>\n    from vdm_core.pl_spatial import SpatialPL, cell_code\nvdm_core/pl_spatial.py:15: in <module>\n    from .compiled_catalog import sha256\nvdm_core/compiled_catalog.py:11: in <module>\n    import polars as pl\nE   ModuleNotFoundError: No module named 'polars'\n__________________ ERROR collecting tests/test_typed_batch.py __________________\nImportError while importing test module '/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/backend/tests/test_typed_batch.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/lib64/python3.11/importlib/__init__.py:126: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntests/test_typed_batch.py:24: in <module>\n    from vdm_core import batch_pl\nvdm_core/batch_pl.py:9: in <module>\n    from .pl_spatial import cell_code\nvdm_core/pl_spatial.py:15: in <module>\n    from .compiled_catalog import sha256\nvdm_core/compiled_catalog.py:11: in <module>\n    import polars as pl\nE   ModuleNotFoundError: No module named 'polars'\n=========================== short test summary info ============================\nERROR verification/verify_typed_geometry.py\nERROR tests/test_typed_batch.py\n!!!!!!!!!!!!!!!!!!! Interrupted: 2 errors during collection !!!!!!!!!!!!!!!!!!!!\n2 errors in 0.80s\n"
+    },
+    {
+      "name": "backend_native_differential_retry1",
+      "command": [
+        "/xcf26/zpzeng/gitrepo/vdm-design/.local/cpu/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "verification/verify_typed_geometry.py",
+        "tests/test_typed_batch.py",
+        "tests/test_compact_noop.py"
+      ],
+      "cwd": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/backend",
+      "exit_code": 0,
+      "seconds": 6.886,
+      "log": "/xcf26/zpzeng/gitrepo/vdm-design__worktrees/main-consolidation-20261214/.local/merge-validation/backend_native_differential_retry1.log",
+      "output_tail": "............                                                             [100%]\n12 passed in 6.41s\n",
+      "polars": "1.35.1"
+    }
+  ],
+  "tested_head": "3a7db1628f6049f4a4aa508dab3fb7b9b19cb096",
+  "production_backend_post_test": {
+    "head": "a5408891cc6f0b9327d313adcc45400b68b76821",
+    "porcelain": ""
+  },
+  "logs_sha256": {
+    "core_with_backend.log": "dfc53bd2426c1b26c14a4b9ce91ce469208907814fd8e59a1a07faf82f9d64ac",
+    "backend_native_differential.log": "f7b81c96feede0b91b85e840f6ab6cce833e480ce2f05986120fa2eecb3bdb61",
+    "backend_native_differential_retry1.log": "93a385b11bd679676a912240075ac39fe2516f9bcc4b949016404d9c9c8b12fc",
+    "install-polars.log": "e695c9f7673b230471e26ca98ca8d6150711eb6e75390a08266b7f8d5504c92f"
+  }
+}

@@ -1,0 +1,1018 @@
+{
+  "schema": "vdm.interaction_evidence.v1",
+  "date": "2026-12-14",
+  "scope": {
+    "repository": "Molaison/vdm-design",
+    "source_snapshot_commit_as_provided_by_parent": "20fbec79",
+    "source_snapshot_root": "/workspace/scratch/32b7af04aef9/vdm-design",
+    "source_file_sha256": {
+      "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/engine.py": "d6df77444eca652ad804c5a9e5e0ec336686f4ae8c6fc1cf6d02a2d99e3bdbfa",
+      "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/constraints.py": "bacc6b232af7a9f871f7f2e0e1d4fffe78a4090447675d7124f723914a05f7b8",
+      "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py": "e8a40197694cf5e794a6555806a39a575eb84e78e9898aca65cd06a3e5481909",
+      "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/polar_geometry.py": "0fec5e72f25e22ac6c070a6b5ab6710a14c5ff2d1dc371541e9fd625dc3daf56",
+      "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/live.py": "fa43bc6ce2ede5a6bd99fb88d8f264b5204863004b4c4166fcd409a0080dcd16",
+      "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/geometry.py": "3fc71944e6b208f88985f30dfe5555a58d0da9b21339fe9344934f075d49a66c",
+      "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/preview.py": "7dfb938b0411acd38713719b8a7f609c5cc1404176f1bfbf351127b10a60d213",
+      "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/diagnostics.py": "01cc4bf792e72233b218201f621704f2b1230acfc00aba78354c91107b45d88e",
+      "/workspace/scratch/32b7af04aef9/vdm-design/benchmarks/audit_replay.py": "1a7f60466fd57cdceab2cc0692acc35551ec3dae2f332fba40a4a1212b2f642a",
+      "/workspace/scratch/32b7af04aef9/vdm-design/backend-patches/a540889-scientific-refinement.patch": "d90178371803bc4389034828fab4b227cbbf9922df85e04397be3bb70bcd28fa"
+    },
+    "archive_root": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101",
+    "archive_generator_git_commit": null,
+    "archive_backend_source_sha256": "145893c7160c4b4506cee2d85f025ee785364007f66281c04169a8e2e2a4493c",
+    "readonly": true,
+    "filter_thresholds_modified": false,
+    "acceptance_policy_added": false,
+    "qualification": "源代码审查针对提供的当前 snapshot；native 数字来自已有 archive，不能冒充合并后最新代码的新运行，也不是全库 census。"
+  },
+  "conclusions": [
+    "当前 filter 的硬条件包括 heavy-atom clash、精确 edit count、unseen sequence；没有要求每条最终 proposal 的声明 polar contact 通过 native HBondSet。",
+    "首父本 3 条 retained proposals 的 4 个 pair 模块共声明 8 条 polar heavy-atom proximity edge，既有 native audit 确认 1 条；0 个 pair 模块的两条边同时 qualifying，0 条 proposal 的所有声明边均 qualifying。数字只适用于这 3 条样本。",
+    "这些证据支持现有 filter 不保证输出全部已有实际 interaction 证据；未匹配 edge 不能直接解释成在重定向 H、选择其它 microstate 或改变 heavy coordinates 后仍物理不可能。"
+  ],
+  "source_findings": [
+    {
+      "id": "final_contract",
+      "status": "confirmed",
+      "finding": "_compute_combination_at_budget 最终仅查 pool.clash、designed not in seen、placement 数及真实 sequence diff 等于 edit_count。materialize 写 preview 并返回 Proposal，无 native interaction admission。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/engine.py",
+          "lines": [
+            573,
+            583
+          ],
+          "function": "_compute_combination_at_budget"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/engine.py",
+          "lines": [
+            812,
+            826
+          ],
+          "function": "materialize"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/engine.py",
+          "lines": [
+            157,
+            185
+          ],
+          "function": "_LigandPool.clash"
+        }
+      ]
+    },
+    {
+      "id": "soft_polar_geometry",
+      "status": "confirmed",
+      "finding": "live polar_center_radius_A=4.0；_direct/_pair 的局部 witness 要求 role complement 与 radius 内 proximity。distance/angle error 主要排序，未构成最终 Hbond 硬阈值；protein target 的 PolarGeometry.errors 直接返回 abs(distance−2.9)，不计算方向项。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/live.py",
+          "lines": [
+            186,
+            194
+          ],
+          "function": "prepare_live_goals"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            106,
+            142
+          ],
+          "function": "_direct/_pair"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/polar_geometry.py",
+          "lines": [
+            37,
+            57
+          ],
+          "function": "errors"
+        }
+      ]
+    },
+    {
+      "id": "fallback",
+      "status": "confirmed",
+      "finding": "完整 bank fallback 可选择任何满足 clash/replacement constraints 的 assignment，goal_evidence 可为 None。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/constraints.py",
+          "lines": [
+            118,
+            196
+          ],
+          "function": "draw_unique"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/constraints.py",
+          "lines": [
+            75,
+            116
+          ],
+          "function": "_geometry"
+        }
+      ]
+    },
+    {
+      "id": "joint_contact",
+      "status": "confirmed",
+      "finding": "组合会保护显式 witness 所依赖的 parent target sidechain，并重查联合 clash；无两条声明 contact 同时满足 native HBondSet 的要求。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            419,
+            481
+          ],
+          "function": "_protected_sites/draw"
+        }
+      ]
+    },
+    {
+      "id": "burial",
+      "status": "confirmed",
+      "finding": "estimated SASA、possible partner 与 unmatched polar centers 是 target priority/soft penalty，不是 native satisfaction 硬条件。step 1 的 unmatched_polar_centers=0，但没有新侧链 qualifying Hbond。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/live.py",
+          "lines": [
+            88,
+            164
+          ],
+          "function": "_polar_sites"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            144,
+            189
+          ],
+          "function": "_risk"
+        }
+      ]
+    },
+    {
+      "id": "histidine_state_fidelity",
+      "status": "source_evidence_gap",
+      "finding": "roles 同时枚举 HIS/HIS_D；direct.state 与 pair anchor state 有局部一致性检查。preview 只写 seq3(aa) 普通 HIS 和 heavy atoms，不消费 witness.state，因此特定 tautomer 的 role 没有被证明与后续 native residue type 一致。live target role 又用 setdefault 选首个 catalog state，而非读取该 parent residue 的实际 microstate。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            29,
+            35
+          ],
+          "function": "__init__"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            76,
+            142
+          ],
+          "function": "_centers/_direct/_pair"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/preview.py",
+          "lines": [
+            158,
+            181
+          ],
+          "function": "write_ligand_preview"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/geometry.py",
+          "lines": [
+            19,
+            26
+          ],
+          "function": "replace_preview_sidechain"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/live.py",
+          "lines": [
+            92,
+            99
+          ],
+          "function": "_polar_sites"
+        }
+      ],
+      "native_catalog": {
+        "path": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-pl-260-20261210/astrolabe/posthoc/interface_audit.py",
+        "lines": [
+          169,
+          195
+        ],
+        "states": [
+          "HIS / neutral_epsilon_H",
+          "HIS_D / neutral_delta_H"
+        ]
+      },
+      "sample_limit": "3 条样本无 HIS substitution；未估计 HIS 错误发生率。"
+    },
+    {
+      "id": "joint_packing",
+      "status": "source_confirmed_inference",
+      "finding": "_packing_gain 仅计算单 substitution 对冻结 parent grid 的净 gain；cavity 单点需 gain>0，protein_ligand contact 不要求。多替换的旧共享覆盖同时删除或新共享覆盖重复计数会使联合 gain 不等于单点 gain 和；draw 最终只有 clash gate。需复用 vdm_packing.compare 在联合 preview 复算。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            53,
+            74
+          ],
+          "function": "_packing_gain"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            264,
+            270
+          ],
+          "function": "_plans"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            461,
+            481
+          ],
+          "function": "draw"
+        }
+      ],
+      "qualification": "这是代码推得的组合证据缺口，不是本次观察到的 cavity-only 样本失败率。"
+    },
+    {
+      "id": "mode_semantics",
+      "status": "confirmed",
+      "finding": "polar removal、cavity packing、仅解决 displacement 的 pair 不都宣称新 Hbond；_modules 可接受无 complementary_proximity 的 displacement pair。step 2 的 S175A removal 模块没有 polar edge，已从 8 条分母排除。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            82,
+            104
+          ],
+          "function": "_replacement"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/goal_order.py",
+          "lines": [
+            399,
+            416
+          ],
+          "function": "_modules"
+        }
+      ]
+    },
+    {
+      "id": "backend_transfer_geometry",
+      "status": "confirmed",
+      "finding": "typed center/axis/plane transfer error 可硬筛，role signature 精确匹配；patch 明确这些是 transfer error，而非 donor–acceptor interaction distances。",
+      "references": [
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/backend-patches/a540889-scientific-refinement.patch",
+          "lines": [
+            1017,
+            1020
+          ],
+          "function": "typed_geometry contract"
+        },
+        {
+          "path": "/workspace/scratch/32b7af04aef9/vdm-design/backend-patches/a540889-scientific-refinement.patch",
+          "lines": [
+            1081,
+            1092
+          ],
+          "function": "accepted"
+        }
+      ]
+    }
+  ],
+  "native_sample": {
+    "archive_root": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101",
+    "parent_id": 0,
+    "parent_structure_path": "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/runs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/20_adrb2_nvp_ty_ligand_vdm/ty/adrb2_nvp/001_run/.native_refinement/measurement-input_evaluate_0/AB-step_000_AB_model.cif",
+    "parent_structure_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+    "parent_audit_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/parent-0.json",
+    "records_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/records.jsonl",
+    "workload_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/workload.json",
+    "original_quality_command_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality-command.txt",
+    "original_quality_test_path": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-pl-260-20261210/tests/test_vdm_trajectory_quality.py",
+    "placement_bank": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/862d21643dcc4b5fac7d5dd4dd6a3dbc/placements.sqlite",
+    "selection": {
+      "archive_successful_steps": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "schedule": [
+        0,
+        0,
+        0,
+        3,
+        3,
+        3,
+        3,
+        3,
+        8,
+        8
+      ],
+      "selected_steps": [
+        1,
+        2,
+        3
+      ],
+      "rule": "archive 中 parent==0 的全部 3 条 retained successful proposals。",
+      "bias": "上游 goal ordering/sampling 已选择 proposals；不是对全部 candidate bank 的均匀随机抽样。",
+      "full_bank_denominator_measured": false,
+      "current_merged_code_rerun": false,
+      "inference_limit": "不能用 1/8 或 0/3 推算整库或最新版失败率。真实反例足以否定全部都已被该协议确认。"
+    },
+    "method": {
+      "numbering": "audit position 为 chain 内 1-based ordinal；placement.position 为 0-based。",
+      "direct_edge": "anchor atom/position 与 polar_targets[target_id]；replacement 使用 witness.partner。",
+      "pair_edge": "atoms[0] 属于 anchor_position，atoms[1] 属于另一 module position。",
+      "matching": "对 exact donor/acceptor heavy-atom AtomRef 的无序两端集合匹配，qualifying 保留真实 donor/acceptor direction；多 donor-H 对同一 edge 只记一条。",
+      "distances": "原始 witness distance_A，未另加阈值。",
+      "qualifying": "沿用 native JSON qualifying；源码 hb.energy()<hbond_energy_cutoff，archive cutoff=0.0。",
+      "policy": "all_declared_edges_qualify 只是诊断统计，未被预设为用户 acceptance policy。"
+    },
+    "aggregate": {
+      "selected_proposals": 3,
+      "pair_modules": 4,
+      "declared_polar_edges": 8,
+      "declared_polar_edges_qualifying": 1,
+      "pair_modules_all_declared_edges_qualifying": 0,
+      "proposals_all_declared_edges_qualifying": 0,
+      "proposals_any_qualifying_hbond_touching_edited_sidechain": 1,
+      "non_edge_removal_modules_excluded": 1
+    },
+    "proposals": [
+      {
+        "step": 1,
+        "parent": 0,
+        "parent_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+        "edits": [
+          {
+            "position_1based": 136,
+            "residue_number": 136,
+            "old": "T",
+            "new": "S"
+          },
+          {
+            "position_1based": 179,
+            "residue_number": 179,
+            "old": "S",
+            "new": "D"
+          }
+        ],
+        "preview_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-1-f914ebef4b124913828f19e024f73874-preview.cif",
+        "goal_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/f3b965dcae1d451b8b906551557f6e31/goals.json",
+        "audit_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-1.json",
+        "modules": [
+          {
+            "kind": "pair",
+            "positions_1based": [
+              136,
+              179
+            ],
+            "evidence": "polar_proximity",
+            "declared_state": "ASP",
+            "complementary_states": [
+              "ASP",
+              "SER"
+            ],
+            "edges": [
+              {
+                "kind": "direct",
+                "endpoint_a": {
+                  "chain": "A",
+                  "position": 179,
+                  "atom": "OD2"
+                },
+                "endpoint_b": {
+                  "chain": "A",
+                  "position": 175,
+                  "atom": "OG"
+                },
+                "distance_A": 2.931951335020323,
+                "qualifying": false,
+                "native_hbonds": []
+              },
+              {
+                "kind": "pair",
+                "endpoint_a": {
+                  "chain": "A",
+                  "position": 179,
+                  "atom": "OD1"
+                },
+                "endpoint_b": {
+                  "chain": "A",
+                  "position": 136,
+                  "atom": "OG"
+                },
+                "distance_A": 3.9420904041148175,
+                "qualifying": false,
+                "native_hbonds": []
+              }
+            ],
+            "all_declared_polar_edges_qualify": false
+          }
+        ],
+        "qualifying_hbond_count_touching_edited_sidechain": 0,
+        "all_declared_polar_edges_qualify": false
+      },
+      {
+        "step": 2,
+        "parent": 0,
+        "parent_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+        "edits": [
+          {
+            "position_1based": 175,
+            "residue_number": 175,
+            "old": "S",
+            "new": "A"
+          },
+          {
+            "position_1based": 284,
+            "residue_number": 284,
+            "old": "N",
+            "new": "D"
+          },
+          {
+            "position_1based": 288,
+            "residue_number": 288,
+            "old": "Y",
+            "new": "K"
+          }
+        ],
+        "preview_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-2-2bb6a1a3dc7043d9a6d4e509c6ef518d-preview.cif",
+        "goal_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/f3b965dcae1d451b8b906551557f6e31/goals.json",
+        "audit_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-2.json",
+        "modules": [
+          {
+            "kind": "pair",
+            "positions_1based": [
+              284,
+              288
+            ],
+            "evidence": "polar_proximity",
+            "declared_state": "LYS",
+            "complementary_states": [
+              "LYS",
+              "ASP"
+            ],
+            "edges": [
+              {
+                "kind": "direct",
+                "endpoint_a": {
+                  "chain": "A",
+                  "position": 288,
+                  "atom": "NZ"
+                },
+                "endpoint_b": {
+                  "chain": "A",
+                  "position": 85,
+                  "atom": "OD1"
+                },
+                "distance_A": 2.9653523019901367,
+                "qualifying": false,
+                "native_hbonds": []
+              },
+              {
+                "kind": "pair",
+                "endpoint_a": {
+                  "chain": "A",
+                  "position": 288,
+                  "atom": "NZ"
+                },
+                "endpoint_b": {
+                  "chain": "A",
+                  "position": 284,
+                  "atom": "OD1"
+                },
+                "distance_A": 3.174514675020828,
+                "qualifying": false,
+                "native_hbonds": []
+              }
+            ],
+            "all_declared_polar_edges_qualify": false
+          },
+          {
+            "kind": "protein",
+            "positions_1based": [
+              175
+            ],
+            "evidence": "sidechain_polar_removal",
+            "declared_state": null,
+            "complementary_states": null,
+            "edges": [],
+            "all_declared_polar_edges_qualify": null
+          }
+        ],
+        "qualifying_hbond_count_touching_edited_sidechain": 0,
+        "all_declared_polar_edges_qualify": false
+      },
+      {
+        "step": 3,
+        "parent": 0,
+        "parent_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+        "edits": [
+          {
+            "position_1based": 81,
+            "residue_number": 81,
+            "old": "W",
+            "new": "N"
+          },
+          {
+            "position_1based": 85,
+            "residue_number": 85,
+            "old": "D",
+            "new": "Q"
+          },
+          {
+            "position_1based": 86,
+            "residue_number": 86,
+            "old": "V",
+            "new": "R"
+          },
+          {
+            "position_1based": 171,
+            "residue_number": 171,
+            "old": "Y",
+            "new": "E"
+          }
+        ],
+        "preview_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-3-6fbc679d4e084094b6e72c5cad563582-preview.cif",
+        "goal_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/f3b965dcae1d451b8b906551557f6e31/goals.json",
+        "audit_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-3.json",
+        "modules": [
+          {
+            "kind": "pair",
+            "positions_1based": [
+              86,
+              171
+            ],
+            "evidence": "polar_proximity",
+            "declared_state": "ARG",
+            "complementary_states": [
+              "ARG",
+              "GLU"
+            ],
+            "edges": [
+              {
+                "kind": "direct",
+                "endpoint_a": {
+                  "chain": "A",
+                  "position": 86,
+                  "atom": "NH2"
+                },
+                "endpoint_b": {
+                  "chain": "A",
+                  "position": 175,
+                  "atom": "OG"
+                },
+                "distance_A": 2.8298714292994562,
+                "qualifying": true,
+                "native_hbonds": [
+                  {
+                    "donor": {
+                      "chain": "A",
+                      "position": 86,
+                      "atom": "NH2"
+                    },
+                    "hydrogen": {
+                      "chain": "A",
+                      "position": 86,
+                      "atom": "1HH2"
+                    },
+                    "acceptor": {
+                      "chain": "A",
+                      "position": 175,
+                      "atom": "OG"
+                    },
+                    "energy": -1.6895254498338246,
+                    "qualifying": true
+                  }
+                ]
+              },
+              {
+                "kind": "pair",
+                "endpoint_a": {
+                  "chain": "A",
+                  "position": 86,
+                  "atom": "NH2"
+                },
+                "endpoint_b": {
+                  "chain": "A",
+                  "position": 171,
+                  "atom": "OE2"
+                },
+                "distance_A": 3.2572556738439187,
+                "qualifying": false,
+                "native_hbonds": []
+              }
+            ],
+            "all_declared_polar_edges_qualify": false
+          },
+          {
+            "kind": "pair",
+            "positions_1based": [
+              81,
+              85
+            ],
+            "evidence": "polar_replacement_proximity",
+            "declared_state": "GLN",
+            "complementary_states": [
+              "GLN",
+              "ASN"
+            ],
+            "edges": [
+              {
+                "kind": "replacement",
+                "endpoint_a": {
+                  "chain": "A",
+                  "position": 85,
+                  "atom": "OE1"
+                },
+                "endpoint_b": {
+                  "chain": "A",
+                  "position": 288,
+                  "atom": "OH"
+                },
+                "distance_A": 2.985333416838474,
+                "qualifying": false,
+                "native_hbonds": []
+              },
+              {
+                "kind": "pair",
+                "endpoint_a": {
+                  "chain": "A",
+                  "position": 85,
+                  "atom": "NE2"
+                },
+                "endpoint_b": {
+                  "chain": "A",
+                  "position": 81,
+                  "atom": "OD1"
+                },
+                "distance_A": 2.7371038394350875,
+                "qualifying": false,
+                "native_hbonds": []
+              }
+            ],
+            "all_declared_polar_edges_qualify": false
+          }
+        ],
+        "qualifying_hbond_count_touching_edited_sidechain": 3,
+        "all_declared_polar_edges_qualify": false
+      }
+    ],
+    "step_3_all_qualifying_hbonds_touching_edits": [
+      {
+        "donor": {
+          "chain": "A",
+          "position": 86,
+          "atom": "NH2"
+        },
+        "hydrogen": {
+          "chain": "A",
+          "position": 86,
+          "atom": "1HH2"
+        },
+        "acceptor": {
+          "chain": "A",
+          "position": 175,
+          "atom": "OG"
+        },
+        "energy": -1.6895254498338246,
+        "qualifying": true
+      },
+      {
+        "donor": {
+          "chain": "A",
+          "position": 86,
+          "atom": "NH2"
+        },
+        "hydrogen": {
+          "chain": "A",
+          "position": 86,
+          "atom": "2HH2"
+        },
+        "acceptor": {
+          "chain": "A",
+          "position": 136,
+          "atom": "O"
+        },
+        "energy": -0.5127147482264601,
+        "qualifying": true
+      },
+      {
+        "donor": {
+          "chain": "A",
+          "position": 86,
+          "atom": "NH1"
+        },
+        "hydrogen": {
+          "chain": "A",
+          "position": 86,
+          "atom": "2HH1"
+        },
+        "acceptor": {
+          "chain": "A",
+          "position": 137,
+          "atom": "O"
+        },
+        "energy": -0.2638100288283658,
+        "qualifying": true
+      }
+    ],
+    "artifact_sha256": {
+      "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/records.jsonl": "1322b85a2c783fb6f0bba156cbee2a4f42aab9861e55f8ccef138980591be1d0",
+      "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/parent-0.json": "9fa55c959c9218165d90581132bf63eef0f555cd0454e04e4930f214898c6627",
+      "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-1.json": "e43fadb1c63d0fcf9596051fa579e3965e763900979961ef4a45e02ba7caaefe",
+      "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-2.json": "1f638c84759d01a3b7674073df32c7973822feb36ee4f74707c01c72905b34c3",
+      "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-3.json": "9b052d67c179351160db9ca30111b454cc076266971f218d71b29631ce1b18e9"
+    }
+  },
+  "native_protocol": {
+    "recorded": {
+      "provenance": {
+        "burial_definition": "bound-complex atomic SASA <= buried_sasa_cutoff; not interface-induced delta SASA",
+        "buried_sasa_cutoff": "1.0",
+        "hbond_energy_cutoff": "0.0",
+        "hbond_method": "Rosetta HBondSet; donor=physical shadow-normalized atom_base(don_hatm); energy < cutoff",
+        "interface_definition": "nearest other-group heavy atom distance <= interface_distance; not HB definition",
+        "interface_distance": "5.0",
+        "polar_role_definition": "donor=physical shadow-normalized atom_base(Hpos_polar); acceptor=accpt_pos; current Rosetta residue type including variants; BOTH=both roles",
+        "residue_identity": "physical chain and one-based chain ordinal; author number is metadata only",
+        "scorefunction": "ref2015",
+        "satisfaction_definition": "any qualifying HB at the polar heavy atom, including same-chain; not valence-complete saturation",
+        "source_chain_namespace": "mmCIF _atom_site.label_asym_id",
+        "sasa_method": "SasaCalc; LeGrand; explicit hydrogens",
+        "sasa_probe_radius": "1.4",
+        "structure_sha256": "a884f7c2289608a3c6fbbe9381090af43e853d324885a7287f5c957826e436c3",
+        "extra_residue_params": "[{\"name\": \"NVP.params\", \"sha256\": \"0e4c184ecfee898289c53dfd1c3d5f4c0c479009246bca9095a7c73ede928f77\"}]"
+      },
+      "qualification": "Existing HBondSet + LeGrand SASA atom observations on retained coordinates; distinct from the DAlphaBall BuriedUnsatHbonds filter and from prediction confidence.",
+      "task_config": {
+        "path": "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/config/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/33_b3489095_pocket_and_template_validation/12_47205_exact_parent.yaml",
+        "sha256": "c65f5b27b5722478e89dea2474d4006bf681ce38db0a266865795aa1e975e1ea"
+      },
+      "sha256s": {
+        "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/records.jsonl": "1322b85a2c783fb6f0bba156cbee2a4f42aab9861e55f8ccef138980591be1d0",
+        "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/parent-0.json": "9fa55c959c9218165d90581132bf63eef0f555cd0454e04e4930f214898c6627",
+        "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-1.json": "e43fadb1c63d0fcf9596051fa579e3965e763900979961ef4a45e02ba7caaefe",
+        "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-2.json": "1f638c84759d01a3b7674073df32c7973822feb36ee4f74707c01c72905b34c3",
+        "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-3.json": "9b052d67c179351160db9ca30111b454cc076266971f218d71b29631ce1b18e9"
+      }
+    },
+    "hydrogen": {
+      "source_observation": "Rosetta 添加 H；审查代码验证保留的 source heavy atoms，然后 import→ref2015 score→fill_hbond_set。代码没有显式 H rotamer optimization / minimize / relax。",
+      "source_snapshot": {
+        "path": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-pl-260-20261210/astrolabe/mutators/rfd4_feedback.py",
+        "sha256": "8da739ff64bd8a619030854888540b73a2414f3d41efb96cc42bfcf8b811fd57",
+        "excerpts": [
+          {
+            "line": 160,
+            "text": "    \"\"\"Analyze a fresh accepted structure using physical, one-based chain ordinals."
+          },
+          {
+            "line": 163,
+            "text": "    noncovalent, nonpolymeric ligand. Rosetta-added hydrogens are expected;"
+          },
+          {
+            "line": 235,
+            "text": "    ensure_pyrosetta_initialized(pyrosetta, \"-mute all\")"
+          },
+          {
+            "line": 258,
+            "text": "                pyrosetta.rosetta.core.import_pose.pose_from_pdbstring(pose, pdb_text.getvalue())"
+          },
+          {
+            "line": 260,
+            "text": "                pyrosetta.pose_from_file(pose, str(path))"
+          },
+          {
+            "line": 262,
+            "text": "            pose = pyrosetta.pose_from_file(str(path))"
+          },
+          {
+            "line": 299,
+            "text": "                if name not in raw or any(abs(a - float(b)) > 0.002 for a, b in zip(_xyz(residue, atom), raw[name].coord)):"
+          },
+          {
+            "line": 300,
+            "text": "                    raise ValueError(f\"Missing or altered heavy atom at {chain_id}:{ordinal + 1}:{name}\")"
+          },
+          {
+            "line": 311,
+            "text": "    feedback = analyze_pose_interface(pose, binder_chains, target_chains, **options)"
+          },
+          {
+            "line": 396,
+            "text": "    scorefxn = pyrosetta.create_score_function(\"ref2015\")"
+          },
+          {
+            "line": 397,
+            "text": "    energy_options = r.core.scoring.methods.EnergyMethodOptions(scorefxn.energy_method_options())"
+          },
+          {
+            "line": 398,
+            "text": "    energy_options.hbond_options().decompose_bb_hb_into_pair_energies(True)"
+          },
+          {
+            "line": 399,
+            "text": "    scorefxn.set_energy_method_options(energy_options)"
+          },
+          {
+            "line": 400,
+            "text": "    scorefxn(pose)"
+          },
+          {
+            "line": 425,
+            "text": "    hbond_options = r.core.scoring.hbonds.HBondOptions(energy_options.hbond_options())"
+          },
+          {
+            "line": 426,
+            "text": "    hbond_set = r.core.scoring.hbonds.HBondSet(hbond_options)"
+          },
+          {
+            "line": 427,
+            "text": "    r.core.scoring.hbonds.fill_hbond_set(pose, False, hbond_set)"
+          },
+          {
+            "line": 429,
+            "text": "    for index in range(1, hbond_set.nhbonds() + 1):"
+          },
+          {
+            "line": 430,
+            "text": "        hb = hbond_set.hbond(index)"
+          },
+          {
+            "line": 431,
+            "text": "        di, ai, hydrogen, acceptor = hb.don_res(), hb.acc_res(), hb.don_hatm(), hb.acc_atm()"
+          },
+          {
+            "line": 432,
+            "text": "        donor = _hbond_donor_atom(pose.residue(di), hydrogen)"
+          },
+          {
+            "line": 433,
+            "text": "        donor_ref, acceptor_ref = atom_ref(di, donor), atom_ref(ai, acceptor)"
+          },
+          {
+            "line": 434,
+            "text": "        crossgroup = (refs[di].chain in binder) != (refs[ai].chain in binder)"
+          },
+          {
+            "line": 435,
+            "text": "        energy = float(hb.energy())"
+          },
+          {
+            "line": 436,
+            "text": "        if not math.isfinite(energy):"
+          },
+          {
+            "line": 437,
+            "text": "            raise ValueError(\"Nonfinite HBondSet energy\")"
+          },
+          {
+            "line": 438,
+            "text": "        qualifying = energy < hbond_energy_cutoff"
+          }
+        ],
+        "explicit_optimizer_token_lines": []
+      },
+      "init_source_path": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-pl-260-20261210/astrolabe/utils/pyrosetta_init.py",
+      "init_source_lines": [
+        90,
+        156
+      ],
+      "official_default": {
+        "url": "https://docs.rosettacommons.org/docs/latest/rosetta_basics/options/packing-options",
+        "web_refs": [
+          "turn565268991search0",
+          "turn565268991view0"
+        ],
+        "paraphrase": "官方 packing:no_optH 默认 true，即默认不在 PDB load 时优化 H placement。"
+      },
+      "receipt_limit": "archive provenance 未保存完整实际 PyRosetta init flags；ensure_pyrosetta_initialized 可能复用已初始化进程。能确认无显式独立 H 优化；不能仅据此复原所有全局 init flags。",
+      "implication": "未确认的 contact 可能依赖 H orientation / microstate；此 audit 不是在所有 H 优化或构象变化后物理不可行的证明。"
+    },
+    "satisfaction_scope": "该 polar heavy atom 有任一 qualifying HB 即 satisfied，包括 same-chain；不是 valence-complete saturation。bound-complex atomic SASA 定义 burial；interface distance 不是 Hbond 定义。"
+  },
+  "reusable_audit": {
+    "benchmark": "/workspace/scratch/32b7af04aef9/vdm-design/benchmarks/audit_replay.py",
+    "diagnostics": "/workspace/scratch/32b7af04aef9/vdm-design/src/vdm_design/diagnostics.py",
+    "production_test": "/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-pl-260-20261210/tests/test_vdm_trajectory_quality.py",
+    "method": "复用同一 parent/params/protocol，对实际 joint preview 运行 interface_audit，parent 只审计一次；diagnostics.proposal_delta 分开记录 HB gained/lost、polar removal/exposure 与 new/retained BUN；vdm_packing.compare 复算联合 packing。",
+    "missing_join": "现有 diagnostics 比较 actual atom observations；本次额外进行只读 witness-to-HBond exact endpoint join。",
+    "conditional_placement_limit": "需要 displacement 的 candidate 必须先形成满足义务的联合 proposal，不能把单点失败/未构造的 pair 直接计成 interaction fail。",
+    "no_new_thresholds": true
+  },
+  "native_receipts": [
+    {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-contact-exact-step-1-1214",
+        "status": "exited",
+        "stdout": "{\"step\":1,\"parent\":0,\"parent_sha256\":\"0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b\",\"edits\":[{\"position_1based\":136,\"residue_number\":136,\"old\":\"T\",\"new\":\"S\"},{\"position_1based\":179,\"residue_number\":179,\"old\":\"S\",\"new\":\"D\"}],\"preview_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-1-f914ebef4b124913828f19e024f73874-preview.cif\",\"goal_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/f3b965dcae1d451b8b906551557f6e31/goals.json\",\"audit_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-1.json\",\"modules\":[{\"kind\":\"pair\",\"positions_1based\":[136,179],\"evidence\":\"polar_proximity\",\"declared_state\":\"ASP\",\"complementary_states\":[\"ASP\",\"SER\"],\"edges\":[{\"kind\":\"direct\",\"endpoint_a\":{\"chain\":\"A\",\"position\":179,\"atom\":\"OD2\"},\"endpoint_b\":{\"chain\":\"A\",\"position\":175,\"atom\":\"OG\"},\"distance_A\":2.931951335020323,\"qualifying\":false,\"native_hbonds\":[]},{\"kind\":\"pair\",\"endpoint_a\":{\"chain\":\"A\",\"position\":179,\"atom\":\"OD1\"},\"endpoint_b\":{\"chain\":\"A\",\"position\":136,\"atom\":\"OG\"},\"distance_A\":3.9420904041148175,\"qualifying\":false,\"native_hbonds\":[]}],\"all_declared_polar_edges_qualify\":false}],\"qualifying_hbond_count_touching_edited_sidechain\":0,\"all_declared_polar_edges_qualify\":false}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "1ce9d441-07fb-4b3f-af5c-95895b359024"
+    },
+    {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-contact-exact-step-2-1214",
+        "status": "exited",
+        "stdout": "{\"step\":2,\"parent\":0,\"parent_sha256\":\"0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b\",\"edits\":[{\"position_1based\":175,\"residue_number\":175,\"old\":\"S\",\"new\":\"A\"},{\"position_1based\":284,\"residue_number\":284,\"old\":\"N\",\"new\":\"D\"},{\"position_1based\":288,\"residue_number\":288,\"old\":\"Y\",\"new\":\"K\"}],\"preview_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-2-2bb6a1a3dc7043d9a6d4e509c6ef518d-preview.cif\",\"goal_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/f3b965dcae1d451b8b906551557f6e31/goals.json\",\"audit_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-2.json\",\"modules\":[{\"kind\":\"pair\",\"positions_1based\":[284,288],\"evidence\":\"polar_proximity\",\"declared_state\":\"LYS\",\"complementary_states\":[\"LYS\",\"ASP\"],\"edges\":[{\"kind\":\"direct\",\"endpoint_a\":{\"chain\":\"A\",\"position\":288,\"atom\":\"NZ\"},\"endpoint_b\":{\"chain\":\"A\",\"position\":85,\"atom\":\"OD1\"},\"distance_A\":2.9653523019901367,\"qualifying\":false,\"native_hbonds\":[]},{\"kind\":\"pair\",\"endpoint_a\":{\"chain\":\"A\",\"position\":288,\"atom\":\"NZ\"},\"endpoint_b\":{\"chain\":\"A\",\"position\":284,\"atom\":\"OD1\"},\"distance_A\":3.174514675020828,\"qualifying\":false,\"native_hbonds\":[]}],\"all_declared_polar_edges_qualify\":false},{\"kind\":\"protein\",\"positions_1based\":[175],\"evidence\":\"sidechain_polar_removal\",\"declared_state\":null,\"complementary_states\":null,\"edges\":[],\"all_declared_polar_edges_qualify\":null}],\"qualifying_hbond_count_touching_edited_sidechain\":0,\"all_declared_polar_edges_qualify\":false}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "b0283341-c514-4c45-abb1-c20ce3b55cff"
+    },
+    {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-contact-exact-step-3-1214",
+        "status": "exited",
+        "stdout": "{\"step\":3,\"parent\":0,\"parent_sha256\":\"0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b\",\"edits\":[{\"position_1based\":81,\"residue_number\":81,\"old\":\"W\",\"new\":\"N\"},{\"position_1based\":85,\"residue_number\":85,\"old\":\"D\",\"new\":\"Q\"},{\"position_1based\":86,\"residue_number\":86,\"old\":\"V\",\"new\":\"R\"},{\"position_1based\":171,\"residue_number\":171,\"old\":\"Y\",\"new\":\"E\"}],\"preview_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/native/structures/vdm_ligand/step-3-6fbc679d4e084094b6e72c5cad563582-preview.cif\",\"goal_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/f3b965dcae1d451b8b906551557f6e31/goals.json\",\"audit_path\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-3.json\",\"modules\":[{\"kind\":\"pair\",\"positions_1based\":[86,171],\"evidence\":\"polar_proximity\",\"declared_state\":\"ARG\",\"complementary_states\":[\"ARG\",\"GLU\"],\"edges\":[{\"kind\":\"direct\",\"endpoint_a\":{\"chain\":\"A\",\"position\":86,\"atom\":\"NH2\"},\"endpoint_b\":{\"chain\":\"A\",\"position\":175,\"atom\":\"OG\"},\"distance_A\":2.8298714292994562,\"qualifying\":true,\"native_hbonds\":[{\"donor\":{\"chain\":\"A\",\"position\":86,\"atom\":\"NH2\"},\"hydrogen\":{\"chain\":\"A\",\"position\":86,\"atom\":\"1HH2\"},\"acceptor\":{\"chain\":\"A\",\"position\":175,\"atom\":\"OG\"},\"energy\":-1.6895254498338246,\"qualifying\":true}]},{\"kind\":\"pair\",\"endpoint_a\":{\"chain\":\"A\",\"position\":86,\"atom\":\"NH2\"},\"endpoint_b\":{\"chain\":\"A\",\"position\":171,\"atom\":\"OE2\"},\"distance_A\":3.2572556738439187,\"qualifying\":false,\"native_hbonds\":[]}],\"all_declared_polar_edges_qualify\":false},{\"kind\":\"pair\",\"positions_1based\":[81,85],\"evidence\":\"polar_replacement_proximity\",\"declared_state\":\"GLN\",\"complementary_states\":[\"GLN\",\"ASN\"],\"edges\":[{\"kind\":\"replacement\",\"endpoint_a\":{\"chain\":\"A\",\"position\":85,\"atom\":\"OE1\"},\"endpoint_b\":{\"chain\":\"A\",\"position\":288,\"atom\":\"OH\"},\"distance_A\":2.985333416838474,\"qualifying\":false,\"native_hbonds\":[]},{\"kind\":\"pair\",\"endpoint_a\":{\"chain\":\"A\",\"position\":85,\"atom\":\"NE2\"},\"endpoint_b\":{\"chain\":\"A\",\"position\":81,\"atom\":\"OD1\"},\"distance_A\":2.7371038394350875,\"qualifying\":false,\"native_hbonds\":[]}],\"all_declared_polar_edges_qualify\":false}],\"qualifying_hbond_count_touching_edited_sidechain\":3,\"all_declared_polar_edges_qualify\":false}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "8276e9df-00e2-430f-9020-34e8c4d00f23"
+    },
+    {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-contact-protocol-evidence-1214",
+        "status": "exited",
+        "stdout": "{\"provenance\":{\"burial_definition\":\"bound-complex atomic SASA <= buried_sasa_cutoff; not interface-induced delta SASA\",\"buried_sasa_cutoff\":\"1.0\",\"hbond_energy_cutoff\":\"0.0\",\"hbond_method\":\"Rosetta HBondSet; donor=physical shadow-normalized atom_base(don_hatm); energy < cutoff\",\"interface_definition\":\"nearest other-group heavy atom distance <= interface_distance; not HB definition\",\"interface_distance\":\"5.0\",\"polar_role_definition\":\"donor=physical shadow-normalized atom_base(Hpos_polar); acceptor=accpt_pos; current Rosetta residue type including variants; BOTH=both roles\",\"residue_identity\":\"physical chain and one-based chain ordinal; author number is metadata only\",\"scorefunction\":\"ref2015\",\"satisfaction_definition\":\"any qualifying HB at the polar heavy atom, including same-chain; not valence-complete saturation\",\"source_chain_namespace\":\"mmCIF _atom_site.label_asym_id\",\"sasa_method\":\"SasaCalc; LeGrand; explicit hydrogens\",\"sasa_probe_radius\":\"1.4\",\"structure_sha256\":\"a884f7c2289608a3c6fbbe9381090af43e853d324885a7287f5c957826e436c3\",\"extra_residue_params\":\"[{\\\"name\\\": \\\"NVP.params\\\", \\\"sha256\\\": \\\"0e4c184ecfee898289c53dfd1c3d5f4c0c479009246bca9095a7c73ede928f77\\\"}]\"},\"qualification\":\"Existing HBondSet + LeGrand SASA atom observations on retained coordinates; distinct from the DAlphaBall BuriedUnsatHbonds filter and from prediction confidence.\",\"task_config\":{\"path\":\"/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/config/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/33_b3489095_pocket_and_template_validation/12_47205_exact_parent.yaml\",\"sha256\":\"c65f5b27b5722478e89dea2474d4006bf681ce38db0a266865795aa1e975e1ea\"},\"sha256s\":{\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/records.jsonl\":\"1322b85a2c783fb6f0bba156cbee2a4f42aab9861e55f8ccef138980591be1d0\",\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/parent-0.json\":\"9fa55c959c9218165d90581132bf63eef0f555cd0454e04e4930f214898c6627\",\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-1.json\":\"e43fadb1c63d0fcf9596051fa579e3965e763900979961ef4a45e02ba7caaefe\",\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-2.json\":\"1f638c84759d01a3b7674073df32c7973822feb36ee4f74707c01c72905b34c3\",\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/quality/step-3.json\":\"9b052d67c179351160db9ca30111b454cc076266971f218d71b29631ce1b18e9\"}}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "5eedd05b-6802-4f4b-8165-2ad63ad4801c"
+    },
+    {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-contact-scope-evidence-1214",
+        "status": "exited",
+        "stdout": "{\"source_structure\":\"/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/runs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/20_adrb2_nvp_ty_ligand_vdm/ty/adrb2_nvp/001_run/.native_refinement/measurement-input_evaluate_0/AB-step_000_AB_model.cif\",\"backend_source_sha256\":\"145893c7160c4b4506cee2d85f025ee785364007f66281c04169a8e2e2a4493c\",\"placement_bank\":\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/862d21643dcc4b5fac7d5dd4dd6a3dbc/placements.sqlite\",\"schedule\":[0,0,0,3,3,3,3,3,8,8],\"successful_archived_steps\":[1,2,3,4,5,6,7,8,9,10],\"parent_0_steps\":[1,2,3],\"step_3_qualifying_hbonds_touching_edits\":[{\"donor\":{\"chain\":\"A\",\"position\":86,\"atom\":\"NH2\"},\"hydrogen\":{\"chain\":\"A\",\"position\":86,\"atom\":\"1HH2\"},\"acceptor\":{\"chain\":\"A\",\"position\":175,\"atom\":\"OG\"},\"energy\":-1.6895254498338246,\"qualifying\":true},{\"donor\":{\"chain\":\"A\",\"position\":86,\"atom\":\"NH2\"},\"hydrogen\":{\"chain\":\"A\",\"position\":86,\"atom\":\"2HH2\"},\"acceptor\":{\"chain\":\"A\",\"position\":136,\"atom\":\"O\"},\"energy\":-0.5127147482264601,\"qualifying\":true},{\"donor\":{\"chain\":\"A\",\"position\":86,\"atom\":\"NH1\"},\"hydrogen\":{\"chain\":\"A\",\"position\":86,\"atom\":\"2HH1\"},\"acceptor\":{\"chain\":\"A\",\"position\":137,\"atom\":\"O\"},\"energy\":-0.2638100288283658,\"qualifying\":true}]}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "c7eed7db-09a4-4d8d-b9d3-e18dca6b003a"
+    },
+    {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-contact-auditor-source-1214",
+        "status": "exited",
+        "stdout": "{\"path\":\"/xcf26/zpzeng/gitrepo/Astrolabe__worktrees/vdm-pl-260-20261210/astrolabe/mutators/rfd4_feedback.py\",\"sha256\":\"8da739ff64bd8a619030854888540b73a2414f3d41efb96cc42bfcf8b811fd57\",\"excerpts\":[{\"line\":160,\"text\":\"    \\\"\\\"\\\"Analyze a fresh accepted structure using physical, one-based chain ordinals.\"},{\"line\":163,\"text\":\"    noncovalent, nonpolymeric ligand. Rosetta-added hydrogens are expected;\"},{\"line\":235,\"text\":\"    ensure_pyrosetta_initialized(pyrosetta, \\\"-mute all\\\")\"},{\"line\":258,\"text\":\"                pyrosetta.rosetta.core.import_pose.pose_from_pdbstring(pose, pdb_text.getvalue())\"},{\"line\":260,\"text\":\"                pyrosetta.pose_from_file(pose, str(path))\"},{\"line\":262,\"text\":\"            pose = pyrosetta.pose_from_file(str(path))\"},{\"line\":299,\"text\":\"                if name not in raw or any(abs(a - float(b)) > 0.002 for a, b in zip(_xyz(residue, atom), raw[name].coord)):\"},{\"line\":300,\"text\":\"                    raise ValueError(f\\\"Missing or altered heavy atom at {chain_id}:{ordinal + 1}:{name}\\\")\"},{\"line\":311,\"text\":\"    feedback = analyze_pose_interface(pose, binder_chains, target_chains, **options)\"},{\"line\":396,\"text\":\"    scorefxn = pyrosetta.create_score_function(\\\"ref2015\\\")\"},{\"line\":397,\"text\":\"    energy_options = r.core.scoring.methods.EnergyMethodOptions(scorefxn.energy_method_options())\"},{\"line\":398,\"text\":\"    energy_options.hbond_options().decompose_bb_hb_into_pair_energies(True)\"},{\"line\":399,\"text\":\"    scorefxn.set_energy_method_options(energy_options)\"},{\"line\":400,\"text\":\"    scorefxn(pose)\"},{\"line\":425,\"text\":\"    hbond_options = r.core.scoring.hbonds.HBondOptions(energy_options.hbond_options())\"},{\"line\":426,\"text\":\"    hbond_set = r.core.scoring.hbonds.HBondSet(hbond_options)\"},{\"line\":427,\"text\":\"    r.core.scoring.hbonds.fill_hbond_set(pose, False, hbond_set)\"},{\"line\":429,\"text\":\"    for index in range(1, hbond_set.nhbonds() + 1):\"},{\"line\":430,\"text\":\"        hb = hbond_set.hbond(index)\"},{\"line\":431,\"text\":\"        di, ai, hydrogen, acceptor = hb.don_res(), hb.acc_res(), hb.don_hatm(), hb.acc_atm()\"},{\"line\":432,\"text\":\"        donor = _hbond_donor_atom(pose.residue(di), hydrogen)\"},{\"line\":433,\"text\":\"        donor_ref, acceptor_ref = atom_ref(di, donor), atom_ref(ai, acceptor)\"},{\"line\":434,\"text\":\"        crossgroup = (refs[di].chain in binder) != (refs[ai].chain in binder)\"},{\"line\":435,\"text\":\"        energy = float(hb.energy())\"},{\"line\":436,\"text\":\"        if not math.isfinite(energy):\"},{\"line\":437,\"text\":\"            raise ValueError(\\\"Nonfinite HBondSet energy\\\")\"},{\"line\":438,\"text\":\"        qualifying = energy < hbond_energy_cutoff\"}],\"explicit_optimizer_token_lines\":[]}\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "3c4dbe46-b256-4dc3-bcc0-18c6caa41211"
+    },
+    {
+      "execution": "accepted",
+      "result": {
+        "processId": "vdm-contact-init-flags-1214",
+        "status": "exited",
+        "stdout": "TOTAL 156\n19:    options: tuple[str, ...] | None\n24:    rng_contract: str = \"native init options; no additional RNG draws\"\n27:def pyrosetta_was_initialized(pyrosetta_module: Any) -> bool:\n28:    \"\"\"Return whether PyRosetta has already been initialized.\"\"\"\n29:    is_initialized = getattr(pyrosetta_module, \"is_initialized\", None)\n30:    if callable(is_initialized):\n31:        return bool(is_initialized())\n35:def _option_paths(tokens: tuple[str, ...], flags: set[str]) -> tuple[Path, ...]:\n40:            collecting = token in flags\n64:    # PyRosetta's own resolver supplies the same database default used by init.\n79:    def _verify_initialized(self, module: Any) -> None:\n81:            if not pyrosetta_was_initialized(module):\n83:                    \"PyRosetta native runtime is not initialized; use a fresh process\"\n90:    def ensure(\n91:        self, module: Any, options: str, *, explicit: bool = False,\n100:                self._verify_initialized(module)\n101:            elif pyrosetta_was_initialized(module):\n105:            if self.receipt is not None and self.receipt.options is None:\n108:                        \"externally initialized PyRosetta is INITIALIZED_UNATTESTED; \"\n114:            tokens = tuple(shlex.split(options))\n118:                if explicit and tokens != receipt.options:\n119:                    raise PyRosettaInitializationError(\"conflicting explicit PyRosetta init options\")\n125:                if _database_identity(module, receipt.options) != receipt.database:\n131:                    raise PyRosettaInitializationError(\"required params absent from PyRosetta init options\")\n134:                    module.init(options)\n135:                    self._verify_initialized(module)\n155:def ensure_pyrosetta_initialized(module: Any, options: str, **requirements) -> PyRosettaInitReceipt:\n156:    return _OWNER.ensure(module, options, **requirements)\n",
+        "stderr": "",
+        "exitCode": 0,
+        "outputTruncated": false,
+        "outputBytesCap": 4096
+      },
+      "requestId": "9050c2b3-fadd-43a1-8d36-c1126ac7c75d"
+    }
+  ]
+}

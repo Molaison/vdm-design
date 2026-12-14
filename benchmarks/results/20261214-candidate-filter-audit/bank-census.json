@@ -1,0 +1,525 @@
+{
+  "schema": "vdm_design.read_only_first_parent_bank_audit.v1",
+  "audit_date": "2026-12-14",
+  "author_task": "dedup_audit",
+  "scope": {
+    "repository": "Molaison/vdm-design",
+    "local_review_snapshot": "20fbec79",
+    "benchmark": "composition-4/natural/gpcr101",
+    "scope_statement": "Complete census of the existing first-parent placement bank's current width-8 page; not an exhaustive full-library traversal or enumeration of all mutation combinations.",
+    "parent_id": 0,
+    "record_step": 1,
+    "record_run_id": "bd5108760d5145fb86b961a834d48677",
+    "record_file": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/records.jsonl",
+    "request_file": "/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence/gpcr101.json",
+    "parent_structure": "/xcf26/zpzeng/project_run_log/wtjiang_task/004_gpcr_design/runs/006_gpcr_ligand_redesign/03_ligandmpnn_mol1_no_docking/20_adrb2_nvp_ty_ligand_vdm/ty/adrb2_nvp/001_run/.native_refinement/measurement-input_evaluate_0/AB-step_000_AB_model.cif",
+    "parent_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+    "receptor_chain": "A",
+    "ligand_chain": "B",
+    "ligand_ccd": "NVP",
+    "edit_budget": 4,
+    "mutable_position_indices_zero_based": [
+      64,
+      65,
+      80,
+      81,
+      84,
+      85,
+      88,
+      89,
+      135,
+      170,
+      171,
+      172,
+      174,
+      175,
+      178,
+      257,
+      260,
+      261,
+      264,
+      268,
+      276,
+      279,
+      280,
+      283,
+      287
+    ],
+    "immutable_read_only_sqlite": true,
+    "remote_code_or_artifacts_modified": false
+  },
+  "exact_bank_census": {
+    "aa_types": 20,
+    "actual_positions": 26,
+    "bank_bytes": 23035904,
+    "bank_path": "/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101/raw/vdm/862d21643dcc4b5fac7d5dd4dd6a3dbc/placements.sqlite",
+    "bank_sha256": "835c3e3f356954de56240ad28dcbbba490d42c9db88cd09e7aaf5bb263a4fc96",
+    "coordinate_shape_invalid_rows": 0,
+    "distinct_linked_source_ids": 31051,
+    "distinct_paths": 45345,
+    "duplicate_source_link_groups": 0,
+    "empty_coords_rows": 24,
+    "exact_duplicate_groups_and_excess_rows": [
+      0,
+      0
+    ],
+    "gly_rows": 24,
+    "gly_source_links": 3456,
+    "ligand_chain": "B",
+    "merged_geometry_matches": 6743,
+    "no_op_rows": 0,
+    "outside_mask_rows": [
+      {
+        "aa": "K",
+        "path": "A:00000146:K:70688bbdbfe3fdf7d106f778652f1c92ec38982f0e3bdc2caba8ffbe24856a73",
+        "position0": 145
+      }
+    ],
+    "parent_id": 0,
+    "parent_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+    "placements": 45345,
+    "receptor_chain": "A",
+    "run_id": "bd5108760d5145fb86b961a834d48677",
+    "schema": "astrolabe.vdm_ligand_placement_bank.v2",
+    "site_aa_identities": 451,
+    "skipped": {
+      "incomplete_sidechain": 0,
+      "no_op_or_noncanonical": 857,
+      "unmapped": 0
+    },
+    "source_counts": {
+      "COMBS": 12,
+      "COMBS_goal": 35382,
+      "protein_ligand": 9951
+    },
+    "source_linked_paths": 45345,
+    "source_links": 52088,
+    "step": 1,
+    "traversal": {
+      "complete": false,
+      "deferred_source_assignments": 31198541,
+      "traversal": "dyadic within each complete backbone range",
+      "width": 8
+    }
+  },
+  "identity_semantics": {
+    "placement_key": "physical chain + physical residue number + amino-acid identity + SHA256(canonical atom-name-ordered little-endian float64 world-coordinate bytes); signed zero is normalized",
+    "source_link": "(placement path, source record ID); preserves aliases supporting one coordinate placement",
+    "site_aa_identity": "(zero-based polymer position, amino-acid identity); distinct conformers share one site-AA identity",
+    "dispatched_sequence": "Full receptor sequence is checked against the current-parent pool.seen and batch reservations; dispatch records sequence in persistent state",
+    "cautions": [
+      "451 site-AA identities are neither full sequences nor 451 distinct valid proposals.",
+      "45,345 bank rows are geometry alternatives before all final eligibility and native combination checks.",
+      "31,051 distinct linked source IDs are identifiers in this bank and are not a count of independent PDB structures.",
+      "Metadata source_counts classify inserted placements by the producer and are not an independent count of support observations.",
+      "No exact chemical-symmetry atom relabeling or approximate RMSD clustering is applied.",
+      "Multiple conformers for one site-AA are deliberately retained because alternative conformations can rescue pair feasibility."
+    ]
+  },
+  "near_duplicate_diagnostic": {
+    "method": "Group each (position0, AA) by atom-name-ordered world coordinates rounded to the stated decimal places, after normalizing signed zero. For each collided rounding group, compute direct heavy-sidechain RMSD without superposition.",
+    "thresholds": [
+      {
+        "coordinate_decimal_places": 6,
+        "duplicate_groups": 0,
+        "excess_rows": 0
+      },
+      {
+        "coordinate_decimal_places": 4,
+        "duplicate_groups": 0,
+        "excess_rows": 0
+      },
+      {
+        "coordinate_decimal_places": 3,
+        "duplicate_groups": 6,
+        "excess_rows": 6
+      }
+    ],
+    "instances": [
+      {
+        "aa": "A",
+        "members": [
+          {
+            "path": "A:00000085:A:533d36d93cd5a85eaff59f00353133c36aad999602ce55c9fc5e9a4db3b3d8cd",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -7091,
+                "observation_id": "ea977db79c26481ef52a2b6dd3f12f3b3ccee62d542df858aeb3332cb7ee515f"
+              }
+            ]
+          },
+          {
+            "path": "A:00000085:A:877d201714d1665e9189f2cefc438a48723c0853bd0f500d4713d549e790f75e",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -7089,
+                "observation_id": "7cae23c0b36be1df21f7c1ed86b679b7e7475938e915e4cb1c39314470553a0d"
+              }
+            ]
+          }
+        ],
+        "position0": 84,
+        "residue_number": 85,
+        "rmsd_A": 0.0006350244839249296
+      },
+      {
+        "aa": "A",
+        "members": [
+          {
+            "path": "A:00000086:A:6feb04f55d3a80ae3d034016db188bda6c053df768ac6386f992632b686c5bd9",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -10150,
+                "observation_id": "3cb0c68a6e88ffbcba7d726f2ea5f8cfae99c1f69d6d723429ea4319ad4421b1"
+              }
+            ]
+          },
+          {
+            "path": "A:00000086:A:f4cc5dd0696d30d5d571dbe742fb19aa4dea3be21951410b2d942945af9574af",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -10151,
+                "observation_id": "4c1f96471212cf0c440e0df08df1d85c43a7d6f4865638e5e993e6a9c2eb69d8"
+              }
+            ]
+          }
+        ],
+        "position0": 85,
+        "residue_number": 86,
+        "rmsd_A": 0.000695120207746779
+      },
+      {
+        "aa": "A",
+        "members": [
+          {
+            "path": "A:00000086:A:1adb14ee3cd49cddaaf72757b1695c8591ab672a0382f18f7d2f18d0b7ce9af7",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -12702,
+                "observation_id": "e77e036cfa56e0e772668d088fce2557bd49fc1a92de96dcfbbc5129ae55dc83"
+              },
+              {
+                "channel": "typed_contact_frame",
+                "id": -12701,
+                "observation_id": "88d0511a18dc194ed21c13fe6be6cef0445f614ad8f9d8438da807720caf4272"
+              }
+            ]
+          },
+          {
+            "path": "A:00000086:A:e615f8a0e201109d476de42e2978588eaecc5715b5c73cbd511e2860bd44621e",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -12696,
+                "observation_id": "35e8afd462fa13eb3fc44fbf68ade103694e57a9def78d49e39defd9cdc70bbc"
+              }
+            ]
+          }
+        ],
+        "position0": 85,
+        "residue_number": 86,
+        "rmsd_A": 0.00020032525230964912
+      },
+      {
+        "aa": "S",
+        "members": [
+          {
+            "path": "A:00000089:S:a66d46d175694f6bcfe2fc754d7dd3690ab7b42cc7daf1e35933422e69b307b0",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -5496,
+                "observation_id": "0c4f7d33d3c4732fa7279b1b371a5d61118b1598f32b5c6b5c9b26abeb3ef4f1"
+              }
+            ]
+          },
+          {
+            "path": "A:00000089:S:d4c1d41c98f0231dba8d6b1485a87e4186d68864420b6d19dcf5f433ea5f02a9",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -5497,
+                "observation_id": "3cfd383201e6cd8b152bae81ef73e0e23a84bcdc56db324dd79450d90ed967ec"
+              }
+            ]
+          }
+        ],
+        "position0": 88,
+        "residue_number": 89,
+        "rmsd_A": 0.0006270168762420747
+      },
+      {
+        "aa": "S",
+        "members": [
+          {
+            "path": "A:00000172:S:276ec5250d124b28929dbe62a91b2d92576cf9ebad6304deb68dcc2530636941",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -11039,
+                "observation_id": "bb70d83adf511f61337b391cd71e05110e27146ed219128601ee5616b5894185"
+              }
+            ]
+          },
+          {
+            "path": "A:00000172:S:458a3693ca83ee2de15018a3690ebc214efab91f2d2a5dd331b82c5a059b8bcc",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -11040,
+                "observation_id": "ed78e1241d0b1162fe4e166144d66f3015d93102d46d47cb9b8615482c1647b6"
+              }
+            ]
+          }
+        ],
+        "position0": 171,
+        "residue_number": 172,
+        "rmsd_A": 0.0007070893520517522
+      },
+      {
+        "aa": "C",
+        "members": [
+          {
+            "path": "A:00000265:C:4512f966a4030c5a5cf19617789798d10d3de4382ec3512971c9c477622561b4",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -10455,
+                "observation_id": "1047c05287cdfd4d1dd0f423b2575e6552b3ac622db4e0e1f9207e9b8b67d312"
+              }
+            ]
+          },
+          {
+            "path": "A:00000265:C:bb5e4aeae8e7d1e0666dc73a1bccced08ec42fdd84d4f505e123c57de43a291c",
+            "sources": [
+              {
+                "channel": "typed_contact_frame",
+                "id": -10456,
+                "observation_id": "2c9ce3c804cf9f71c105b2d33c26107de8b503b1a21dc81e790b87662bb5867e"
+              }
+            ]
+          }
+        ],
+        "position0": 264,
+        "residue_number": 265,
+        "rmsd_A": 0.0005192186423761551
+      }
+    ],
+    "limitation": "Rounding cells provide a diagnostic only. This is not an exhaustive RMSD-radius nearest-neighbor census, a chemical-symmetry search, or a deduplication policy. A geometrically close pair can fall into adjacent rounding cells.",
+    "inference": "The exact-key audit excludes exact duplicate inflation in this bank. The six demonstrated sub-milliangstrom alternatives are too few to explain the 45,345-row bank, but no global near-duplicate prevalence is inferred from the rounding diagnostic."
+  },
+  "native_single_placement_clash_census": {
+    "clash_scale": 0.75,
+    "conditional_required_site_histogram": {
+      "1": 8701,
+      "2": 2102,
+      "3": 97,
+      "4": 1
+    },
+    "counts": {
+      "conditional_replacement": 10901,
+      "fixed_context_clash": 4990,
+      "individually_clash_free": 29453
+    },
+    "elapsed_s": 5.116772334906273,
+    "engine_module": "/xcf26/zpzeng/gitrepo/vdm-design/src/vdm_design/engine.py",
+    "engine_source_sha256": "683a8751972364d39a98ceb0065a80bde34e996b3672ccc9f93f0e18901e0b32",
+    "examined": 45344,
+    "examples": {
+      "conditional_replacement": {
+        "aa": "K",
+        "displaced_position0": [
+          [
+            64,
+            80
+          ]
+        ],
+        "path": "A:00000065:K:07e4bd75fed921fa09c3d3dc54a3135602908894678b3ca4682358261c5cb407",
+        "position0": 64,
+        "reason": null
+      },
+      "fixed_context_clash": {
+        "aa": "D",
+        "displaced_position0": [],
+        "path": "A:00000082:D:054082b4564076eace3e39535056ce285e1a35abfcc36c1140bc4a2f4a7426e9",
+        "position0": 81,
+        "reason": "retained_atom_clash"
+      },
+      "individually_clash_free": {
+        "aa": "D",
+        "displaced_position0": [],
+        "path": "A:00000065:D:076d3cb585365d721565fb7dbe51609c623ee682db349b420f770191d2531eac",
+        "position0": 64,
+        "reason": null
+      }
+    },
+    "native_predicate_sha256": "a0929833dc8ba5d4c7552103c5728f9d14e902988d3dc99a4c9abe5b25b13a2b",
+    "outside_mask": 1,
+    "parent_id": 0,
+    "parent_sha256": "0764e2f0de501d40381d37844b5232bec9dfa338abdc82273deae4537aaf1d9b",
+    "positions0": [
+      64,
+      65,
+      80,
+      81,
+      84,
+      85,
+      88,
+      89,
+      135,
+      170,
+      171,
+      172,
+      174,
+      175,
+      178,
+      257,
+      260,
+      261,
+      264,
+      268,
+      276,
+      279,
+      280,
+      283,
+      287
+    ],
+    "reasons": {
+      "backbone_clash": 1454,
+      "ligand_clash": 930,
+      "retained_atom_clash": 2606
+    },
+    "complete_scan": true,
+    "classification": {
+      "individually_clash_free": "pool.clash([row], ligand_chain, vacated_positions=all_mutable_sites) returns no reason and no displaced contacts; equivalent to a single replacement passing the current native clash rule against the original parent",
+      "conditional_replacement": "Returns no fixed-context clash, but one or more old sidechains at other mutable positions must be removed by jointly changing those positions in the same proposal",
+      "fixed_context_clash": "Returns a clash reason even while all allowed old sidechains are provisionally vacated; cannot be rescued by merely changing allowed sidechains under this fixed-backbone clash model",
+      "outside_mask": "Not offered to this request's compatible-site search"
+    },
+    "conditional_lower_bound": {
+      "placements_requiring_four_other_sites": 1,
+      "minimum_total_edits_for_that_placement": 5,
+      "current_request_edit_budget": 4,
+      "conclusion": "At least one conditional placement cannot be used in any proposal under this request's edit budget."
+    },
+    "interpretation": [
+      "29,453 + 10,901 + 4,990 = 45,344 mask-eligible placements; one additional bank placement lies outside the request mask.",
+      "Reason counts report the first clash detected by the native predicate and are not an enumeration of every simultaneous clash.",
+      "Conditional replacement is a necessary geometric dependency, not a guarantee that mutually compatible replacement conformers exist.",
+      "All final mutation combinations still require the native whole-proposal check with retained and newly placed sidechains together.",
+      "Clash-free status alone does not establish a chemically valid interaction; this census does not evaluate contact type, angles, energetic support, or post-relaxation persistence.",
+      "The 24 Gly placements have no sidechain coordinates. Their absence of sidechain clashes does not demonstrate a new sidechain interaction."
+    ],
+    "performance": "Full single-placement scan completed in 5.12 s; no combination enumeration or new bank generation."
+  },
+  "implementation_evidence": [
+    {
+      "file": "designer-allowed-pl/vdm_core/compact_pl.py",
+      "functions": [
+        "_transforms",
+        "insert"
+      ],
+      "behavior": "Sort atom names, normalize signed zero, transform to world coordinates and use exact float64 bytes to merge coordinate placements while recording source aliases."
+    },
+    {
+      "file": "designer-allowed-pl/vdm_core/placement_bank.py",
+      "functions": [
+        "_insert_compact"
+      ],
+      "behavior": "Canonical atom order plus chain/residue/AA/coordinate hash, INSERT OR IGNORE for placements and source links."
+    },
+    {
+      "file": "src/vdm_design/bank.py",
+      "functions": [
+        "PlacementBank.prepare",
+        "PlacementBank.materialize",
+        "WeightedSites._index",
+        "WeightedSites.values"
+      ],
+      "behavior": "Retain all conformers; compact-bank identity priors are uniform; one traversal emits each path once. placements_in_pool reflects the full bank count before mask filtering."
+    },
+    {
+      "file": "src/vdm_design/constraints.py",
+      "functions": [
+        "CompatibleSites._candidate",
+        "CompatibleSites._allowed",
+        "CompatibleSites._geometry",
+        "CompatibleSites.draw_unique"
+      ],
+      "behavior": "Native single-placement conditional clash checks, replacement dependencies and pair checks; full-sequence seen check before geometry search."
+    },
+    {
+      "file": "src/vdm_design/engine.py",
+      "functions": [
+        "_LigandPool.build",
+        "_LigandPool.clash",
+        "DesignEngine._compute_combination_at_budget",
+        "DesignEngine.record_dispatched_combination",
+        "DesignEngine.snapshot_state",
+        "DesignEngine.restore_state"
+      ],
+      "behavior": "Native all-atom clash authority; mandatory whole-proposal recheck; current-parent sequence deduplication and saved seen-state restoration."
+    }
+  ],
+  "reproducibility": {
+    "environment": "f102; /xcf26/zpzeng/miniconda/bin/python; PYTHONDONTWRITEBYTECODE=1",
+    "sqlite_connection": "sqlite3.connect(Path(bank).as_uri() + '?mode=ro&immutable=1', uri=True)",
+    "sql": {
+      "placement_count": "SELECT count(*) FROM placements",
+      "exact_duplicates": "SELECT count(*),coalesce(sum(n-1),0) FROM (SELECT count(*) n FROM placements GROUP BY pos,aa,coords HAVING count(*)>1)",
+      "site_aa_identities": "SELECT count(*) FROM (SELECT DISTINCT pos,aa FROM placements)",
+      "source_links": "SELECT count(*),count(DISTINCT path),count(DISTINCT source_id) FROM placement_sources",
+      "duplicate_source_links": "SELECT count(*) FROM (SELECT path,source_id FROM placement_sources GROUP BY path,source_id HAVING count(*)>1)",
+      "no_op_rows": "SELECT count(*) FROM placements p JOIN sites s USING(pos) WHERE p.aa=s.original",
+      "empty_sidechains": "SELECT aa,count(*) FROM placements WHERE length(coords)=0 GROUP BY aa"
+    },
+    "near_duplicate_code_summary": "Read SELECT path,pos,residue,aa,coords FROM placements; decode coords as <f8 reshape(-1,3); key (pos,aa,np.round(coords,d).tobytes()) for d in (6,4,3), normalizing signed zero. For collided cells calculate sqrt(mean(sum((a-b)**2,axis=1))). Join placement_sources to source_records and read provenance.observation_id/search_channel.",
+    "native_clash_code_summary": "Read parent and request from recorded first benchmark record. Build canonical receptor residue-number-to-polymer-index map and _LigandPool from the unchanged parent model, with the request's empty covalent_bonds set. Read bank atom dictionaries and every placement row within mutable_sites. Call pool.clash([({'position':pos,'to':aa},names,np.frombuffer(coords,dtype='<f8').reshape(-1,3),radii)], ligand_chain, vacated_positions=allowed). Count first reason, no reason with displaced dependencies, and no reason without dependencies. The loop has a 50-second soft bound and reported complete_scan=True after 45,344 examined placements.",
+    "native_clash_python": "import sys,json,sqlite3,time,hashlib,inspect\nfrom pathlib import Path\nfrom collections import Counter\nsys.path.insert(0,\"/xcf26/zpzeng/gitrepo/vdm-design/src\")\nimport numpy as np\nfrom Bio.SeqUtils import seq1\nfrom vdm_design.engine import _LigandPool,_read_parent_model\nfrom vdm_design.bank import PlacementBank\nfrom vdm_design.geometry import CANONICAL_AA,CLASH_SCALE\nstart=time.monotonic()\nroot=Path(\"/xcf26/zpzeng/practice_arena/260_van_der_mer_merge_sbff/native-benchmark/composition-4/natural/gpcr101\")\nrecord=json.loads(next(root.joinpath(\"records.jsonl\").open()))\nt=record[\"telemetry\"]\njob=json.loads(Path(\"/xcf26/zpzeng/gitrepo/vdm-design/.local/evidence/gpcr101.json\").read_text())\nq=job[\"request\"]\nmodel=_read_parent_model(Path(t[\"source_structure\"]))\nresidues=[r for r in model[q[\"receptor_chain\"]] if r.id[0]!=\"W\" and seq1(r.resname) in CANONICAL_AA]\nfeatures={\"structure\":Path(t[\"source_structure\"]),\"receptor_chain\":q[\"receptor_chain\"],\"residue_positions\":{r.id[1]:i for i,r in enumerate(residues)},\"covalent_receptor_atoms\":set()}\nassert not q.get(\"covalent_bonds\")\npool=_LigandPool.build((\"dedup_audit\",),features,model)\nbank=PlacementBank(t[\"placement_bank\"])\ndb=bank.connect();bank.prepare(db)\nallowed=set(q[\"mutable_sites\"])\ncounts=Counter(); reasons=Counter(); needs=Counter(); examples={}; examined=0; skipped=0\nfor path,pos,aa,coords in db.execute(\"SELECT path,pos,aa,coords FROM placements\"):\n if pos not in allowed:\n  skipped+=1;continue\n names,radii=bank.atom_types[aa]\n row=({\"position\":pos,\"to\":aa},names,np.frombuffer(coords,dtype=\"<f8\").reshape(-1,3),radii)\n reason,displaced=pool.clash([row],q[\"ligand_chain\"],vacated_positions=allowed)\n kind=\"fixed_context_clash\" if reason else \"conditional_replacement\" if displaced else \"individually_clash_free\"\n counts[kind]+=1\n if reason:reasons[reason]+=1\n if displaced:needs[str(len(set(other for _,other in displaced)))]+=1\n if kind not in examples:examples[kind]={\"path\":path,\"position0\":pos,\"aa\":aa,\"reason\":reason,\"displaced_position0\":displaced}\n examined+=1\n if examined%1000==0 and time.monotonic()-start>50:break\nelse:\n counts[\"complete_scan\"]=1\nout={\"parent_id\":t[\"parent_id\"],\"parent_sha256\":record[\"parent_sha256\"],\"positions0\":sorted(allowed),\"examined\":examined,\"outside_mask\":skipped,\"counts\":dict(counts),\"reasons\":dict(reasons),\"conditional_required_site_histogram\":dict(needs),\"examples\":examples,\"elapsed_s\":time.monotonic()-start,\"clash_scale\":CLASH_SCALE,\"engine_module\":inspect.getfile(_LigandPool),\"engine_source_sha256\":hashlib.sha256(Path(inspect.getfile(_LigandPool)).read_bytes()).hexdigest(),\"native_predicate_sha256\":hashlib.sha256(inspect.getsource(_LigandPool.clash).encode()).hexdigest()}\nprint(json.dumps(out,sort_keys=True))\n"
+  },
+  "native_receipts": [
+    {
+      "process_id": "vdm-dedup-bank-census-01",
+      "purpose": "Initial exact counts; output later truncated during optional site inventory"
+    },
+    {
+      "process_id": "vdm-dedup-near-census-01",
+      "purpose": "Rounding census at 6, 4 and 3 decimal places; complete output"
+    },
+    {
+      "process_id": "vdm-dedup-near-detail-01",
+      "purpose": "Initial six near-pair RMSDs and source attribution"
+    },
+    {
+      "process_id": "vdm-dedup-parent-info-02",
+      "request_id": "6293c593-da02-4b3f-933a-ecdac9e5c4a0",
+      "purpose": "Recorded parent, source structure, mutable sites and request"
+    },
+    {
+      "process_id": "vdm-dedup-census-export-01",
+      "request_id": "ad6fa3cc-b02e-4dd9-b644-8db2a6bcc289",
+      "purpose": "Complete compact exact census, bank SHA256, page state, mask and Gly counts"
+    },
+    {
+      "process_id": "vdm-dedup-near-provenance-0",
+      "request_id": "e6a6c7f6-576d-4eef-9763-c0c47ef62db2",
+      "purpose": "First three near pairs, paths and nested provenance"
+    },
+    {
+      "process_id": "vdm-dedup-near-provenance-1",
+      "request_id": "1019f49c-5794-4d95-9bd8-c31b1e2fb6d7",
+      "purpose": "Last three near pairs, paths and nested provenance"
+    },
+    {
+      "process_id": "vdm-dedup-native-clash-census-01",
+      "request_id": "8752b1c3-3296-4217-ae66-3f14162acaa0",
+      "completion_read_request_id": "fea08cc1-5225-4b2f-8d02-1d694ee9c8f0",
+      "purpose": "Native single-placement clash census completed; no remote writes"
+    }
+  ]
+}
