@@ -1,7 +1,8 @@
 """Lazy finite-domain search over the immutable ligand placement bank.
 
-The bank remains the complete candidate domain.  Scores change traversal order,
-never membership.  Old sidechains at a jointly mutable site are conditional
+The bank remains the complete source domain. Scores change traversal order;
+the explicit whole-pose admission predicate determines output eligibility.
+Old sidechains at a jointly mutable site are conditional
 obstacles: a collision requires that site to be replaced in the same proposal.
 Only the resolved native mutation budget bounds the size of a combination.
 """
@@ -9,6 +10,7 @@ from __future__ import annotations
 
 from collections import Counter, OrderedDict
 from functools import lru_cache
+from itertools import chain
 import hashlib
 import math
 import random
@@ -23,7 +25,7 @@ class CompatibleSites:
     problem.  A final native whole-proposal check remains mandatory at dispatch.
     """
 
-    def __init__(self, weighted, pool, ligand_chain, sequence):
+    def __init__(self, weighted, pool, ligand_chain, sequence, *, admission=None):
         self.weighted = weighted
         self.pool = pool
         self.ligand_chain = ligand_chain
@@ -35,7 +37,10 @@ class CompatibleSites:
         self.infeasible = OrderedDict()
         self.goal_order = None
         self.goal_evidence = None
-        if getattr(weighted, "representatives", None):
+        self.admission = admission
+        self.validation_evidence = None
+        goal_reference = getattr(getattr(weighted, "bank", None), "metadata", {}).get("goal_reference", {})
+        if getattr(weighted, "representatives", None) or goal_reference.get("context"):
             from .goal_order import GoalOrder
             self.goal_order = GoalOrder(weighted, pool)
         # Bounded caches accelerate revisits without making candidate availability
@@ -47,6 +52,39 @@ class CompatibleSites:
         self.candidate.cache_clear()
         self.compatible.cache_clear()
         self.infeasible.clear()
+
+    def accept(self, rows, witness=None):
+        """Apply one final predicate to goal search and complete fallback alike.
+
+        Rejection belongs to this geometry and goal claim. It must not reserve
+        the sequence, since a different conformer can still realize the goal.
+        """
+        if self.admission is None:
+            return True  # The geometry-only kernel remains usable as an oracle.
+        witnesses = (witness,)
+        if witness is None and self.goal_order is not None:
+            witnesses = self.goal_order.witnesses_for(rows)
+        elif witness is not None and self.goal_order is not None:
+            from .interaction_contract import same_goal_intent
+            alternatives = (alternative for alternative in self.goal_order.witnesses_for(rows)
+                            if same_goal_intent(witness, alternative, rows=rows,
+                                                context=self.goal_order.context))
+            witnesses = chain((witness,), alternatives)
+        attempted = False
+        for evidence in witnesses:
+            attempted = True
+            self.stats["interaction_checks"] += 1
+            result = self.admission(rows, evidence)
+            if result.get("accepted") is True:
+                self.goal_evidence = evidence
+                self.validation_evidence = result
+                self.stats["interaction_accepted"] += 1
+                return True
+            self.stats["interaction_rejected"] += 1
+            self.stats["interaction_" + str(result.get("reason", "unconfirmed"))] += 1
+        if not attempted:
+            self.stats["interaction_missing_goal_evidence"] += 1
+        return False
 
     def _candidate(self, path):
         row = self.weighted.materialize(path)
@@ -89,7 +127,8 @@ class CompatibleSites:
             self.stats["geometry_nodes"] += 1
             remaining = assigned_sites - selected.keys()
             if not remaining:
-                return [self.candidate(path)[0] for _, path in sorted(selected.items())]
+                rows = [self.candidate(path)[0] for _, path in sorted(selected.items())]
+                return rows if self.accept(rows) else None
             domain = (required - selected.keys()) or remaining
             pos = min(domain, key=lambda p: (self.counts[p, assignment[p]], p))
             for path in self.weighted.values(pos, assignment[pos], rng):
@@ -125,6 +164,7 @@ class CompatibleSites:
         self.usage = Counter(pos for seq in seen for pos, (old, new) in
                              enumerate(zip(self.sequence, seq)) if old != new)
         self.goal_evidence = None
+        self.validation_evidence = None
         if edit_count is None:
             sizes = list(range(1, min(cap, len(self.sites)) + 1))
             rng.shuffle(sizes)

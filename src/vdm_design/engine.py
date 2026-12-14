@@ -13,7 +13,7 @@ import re
 import subprocess
 import time
 import uuid
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from contextlib import ExitStack, closing
 from dataclasses import dataclass, field
 from io import StringIO
@@ -31,6 +31,10 @@ from .assets import installed_index, eligible_installation, source_digest, load_
 from .live import DesignerSession, prepare_live_goals
 from .bank import PlacementBank, WeightedSites
 from .constraints import CompatibleSites
+from .eligibility import EligibleSites
+from .interaction_client import NativeObserver, configuration as interaction_configuration
+from .admission import InteractionAdmission
+from .interaction_contract import ENERGY_POLICY_SHA256
 from .preview import write_ligand_preview
 from .geometry import CANONICAL_AA, CLASH_SCALE, MAINCHAIN, RADII, _model_sequences
 from .request import DesignRequest, Proposal, ProposalInfeasible
@@ -42,6 +46,21 @@ MOTIF = re.compile(r"Lig-0_key_(\d+)-(\d+)_rmsd_([^_]+)_([^_]+)__(.+)\.pdb")
 TARGET = re.compile(r"res_(-?\d+)_([A-Z]{3})")
 
 HYDROGEN_ELEMENTS = {"H", "D"}
+
+
+def _has_current_energy_certificate(validation):
+    requirements = validation.get("requirements") or {}
+    energy = validation.get("native_pair_energy")
+    return (isinstance(energy, dict)
+            and validation.get("energy_policy_sha256") == ENERGY_POLICY_SHA256
+            and requirements.get("energy_policy_sha256") == ENERGY_POLICY_SHA256
+            and energy.get("energy_policy_sha256") == ENERGY_POLICY_SHA256
+            and energy.get("candidate_and_parent_complete") is True
+            and energy.get("new_unfavorable_repulsive_pairs") == []
+            and bool(validation.get("candidate_structure_sha256"))
+            and bool(validation.get("parent_structure_sha256"))
+            and energy.get("candidate_structure_sha256") == validation["candidate_structure_sha256"]
+            and energy.get("parent_structure_sha256") == validation["parent_structure_sha256"])
 
 
 def _sidechain_elements(aa):
@@ -154,30 +173,58 @@ class _LigandPool:
         return cls(identity, path, model, None, atom_rows,
                    cKDTree([row[3] for row in atom_rows]), predecessors)
 
+    def _environment_contacts(self, row, radius_scale):
+        """Share covalent exclusions between hard clashes and soft ordering."""
+        placement, names, coords, radii = row
+        pos, aa = placement["position"], placement["to"]
+        neighbors_by_atom = self.tree.query_ball_point(coords, radius_scale * (radii + max(RADII.values())))
+        for name, coord, radius, neighbors in zip(names, coords, radii, neighbors_by_atom):
+            bonded = _bonded_backbone_atoms(aa, name)
+            for index in neighbors:
+                other_pos, atom, chain, other_coord, other_radius = self.environment[index]
+                distance = np.linalg.norm(coord - other_coord)
+                radius_sum = radius + other_radius
+                if distance >= radius_scale * radius_sum:
+                    continue
+                if other_pos == pos and atom in bonded:
+                    continue
+                if (aa == "P" and name == "CD" and other_pos == pos - 1 and atom == "C"
+                        and pos in self.peptide_predecessors):
+                    continue
+                yield other_pos, atom, chain, distance, radius_sum
+
+    def compression_risk(self, selected, *, vacated_positions=()):
+        """Soft heavy-atom overlap, accounting for joint sidechain replacement.
+
+        Element radii are only an ordering proxy. Native typed energies control
+        admission; this metric does not remove any placement from the domain.
+        """
+        targets = {row[0]["position"] for row in selected} | set(vacated_positions)
+        overlap = 0.
+        for row in selected:
+            for pos, atom, _, distance, radius_sum in self._environment_contacts(row, 1.):
+                if pos in targets and atom not in MAINCHAIN:
+                    continue
+                overlap = max(overlap, radius_sum - distance)
+        for (_, _, xyz, radii), (_, _, other, other_radii) in combinations(selected, 2):
+            delta = radii[:, None] + other_radii - np.linalg.norm(xyz[:, None] - other, axis=-1)
+            if delta.size:
+                overlap = max(overlap, float(delta.max()))
+        return float(overlap)
+
     def clash(self, selected, ligand_chain, *, vacated_positions=()):
         targets = {placement["position"] for placement, _, _, _ in selected} | set(vacated_positions)
         displaced = set()
-        for placement, names, coords, radii in selected:
-            pos, aa = placement["position"], placement["to"]
-            neighbors_by_atom = self.tree.query_ball_point(coords, CLASH_SCALE * (radii + max(RADII.values())))
-            for name, coord, radius, neighbors in zip(names, coords, radii, neighbors_by_atom):
-                bonded = _bonded_backbone_atoms(aa, name)
-                for index in neighbors:
-                    other_pos, atom, chain, other_coord, other_radius = self.environment[index]
-                    if np.linalg.norm(coord - other_coord) >= CLASH_SCALE * (radius + other_radius):
-                        continue
-                    if other_pos in targets and atom not in MAINCHAIN:
-                        if other_pos != pos:
-                            displaced.add((pos, other_pos))
-                        continue
-                    if other_pos == pos and atom in bonded:
-                        continue
-                    if (aa == "P" and name == "CD" and other_pos == pos - 1 and atom == "C"
-                            and pos in self.peptide_predecessors):
-                        continue
-                    return ("ligand_clash" if chain == ligand_chain else
-                            "backbone_clash" if other_pos is not None and atom in MAINCHAIN else
-                            "retained_atom_clash"), []
+        for row in selected:
+            pos = row[0]["position"]
+            for other_pos, atom, chain, _, _ in self._environment_contacts(row, CLASH_SCALE):
+                if other_pos in targets and atom not in MAINCHAIN:
+                    if other_pos != pos:
+                        displaced.add((pos, other_pos))
+                    continue
+                return ("ligand_clash" if chain == ligand_chain else
+                        "backbone_clash" if other_pos is not None and atom in MAINCHAIN else
+                        "retained_atom_clash"), []
         for (_, _, coords, radii), (_, _, other, other_radii) in combinations(selected, 2):
             thresholds = CLASH_SCALE * (radii[:, None] + other_radii)
             if np.any(np.linalg.norm(coords[:, None] - other, axis=-1) < thresholds):
@@ -217,7 +264,7 @@ class DesignEngine:
                  compiled_catalog=None, pl_catalog=None, pl_query_groups=None,
                  indexed_backbone_gate="exact", goal_context=None, compiled_pl_catalog=None,
                  rotamer_policy="random", source_channels="all", pl_backbone_gate="none",
-                 typed_tolerances=None):
+                 typed_tolerances=None, interaction_validation=None):
         if type(multi_site) is not bool:
             raise ValueError("vdm_ligand.multi_site must be a boolean.")
         if rotamer_policy not in {"random", "representatives_first"}:
@@ -252,6 +299,10 @@ class DesignEngine:
         self.cg_atommap = Path(cg_atommap).expanduser().resolve(strict=True)
         self.index = None
         self._session = None
+        self._native_observer = None
+        self._validation_native_identity = None
+        self._validation_native_protocol = None
+        self.validation_stats = Counter()
         self._parsed = None
         self.library_references = {}
         self.backend_source_sha256 = None
@@ -268,6 +319,11 @@ class DesignEngine:
                 pl_catalog, pl_query_groups = self.index["pl_catalog"], self.index["pl_query_groups"]
                 compiled_pl_catalog = self.index["compiled_pl_catalog"]
                 logger.info("vdm_ligand installed index %s backend=%s", ref, self.index["backend"])
+        if interaction_validation is None and self.index:
+            interaction_validation = self.index.get("interaction_validation")
+        if interaction_validation is None and os.environ.get("VDM_DESIGN_INTERACTION_VALIDATION"):
+            interaction_validation = json.loads(Path(os.environ["VDM_DESIGN_INTERACTION_VALIDATION"]).read_text())
+        self.interaction_validation = interaction_configuration(interaction_validation)
         self.compiled_catalog = None if compiled_catalog is None else Path(compiled_catalog).expanduser().resolve(strict=True)
         self.pl_catalog = None if pl_catalog is None else Path(pl_catalog).expanduser().resolve(strict=True)
         self.compiled_pl_catalog = (None if compiled_pl_catalog is None else
@@ -334,9 +390,29 @@ class DesignEngine:
                 raise ValueError(f"vdm_ligand database is missing chemical group {entry['cg']!r}.")
 
     def shutdown(self):
+        if self._native_observer is not None:
+            self._native_observer.close()
+            self._native_observer = None
         if self._session is not None:
             self._drain()
             self._session = None
+
+    def _require_interaction_validation(self):
+        if self.interaction_validation is None:
+            raise ValueError(
+                "Verified vdM proposals require interaction_validation (resident native observer). "
+                "Configure it in the installation, constructor or VDM_DESIGN_INTERACTION_VALIDATION; "
+                "a proximity-only proposal will not be dispatched.")
+
+    def _interaction_observer(self):
+        self._require_interaction_validation()
+        if (self._native_observer is not None
+                and self._native_observer.settings != interaction_configuration(self.interaction_validation)):
+            raise ValueError("The interaction observer configuration changed within an active trajectory")
+        if self._native_observer is None:
+            self._native_observer = NativeObserver(self.interaction_validation,
+                                                   self.output_dir / "interaction-validation")
+        return self._native_observer
 
     def _start_designer(self):
         if self._session is None:
@@ -461,42 +537,10 @@ class DesignEngine:
             yield placement
 
     def sample(self, features, budget, *, warm_only=False):
-        if self.multi_site:
-            return self._compute_combination_at_budget(features, budget, warm_only=warm_only)
-        if not features["positions"]:
-            raise self.infeasible(CANDIDATES_EXHAUSTED, "vdm_ligand has no eligible receptor sites.")
-        started = time.perf_counter()
-        ranked = features["ranked"]
-        reused = False
-        if self.cg_atommap.read_text() != self.map_text:
-            raise ValueError("vdm_ligand chemical-group map changed during the run.")
-        if ranked is None:
-            placements = self._sample(features)
-        else:
-            parent_id, width, excluded, sequence_label = ranked
-            identity = (hashlib.sha256(features["structure"].read_bytes()).digest(),
-                        tuple(features["positions"].items()), tuple(sorted(features["excluded_aas"])))
-            cached = self.parent_placements.pop(parent_id, None)
-            reused = cached is not None and cached[0] == identity
-            placements = cached[1] if reused else self._sample(features)
-            self.parent_placements[parent_id] = (identity, placements)
-            while len(self.parent_placements) > width:
-                self.parent_placements.popitem(last=False)
-        sequence = features["sequence"]
-        seen = set()
-        for placement in placements:
-            pos, aa = placement["position"], placement["to"]
-            if (pos, aa) in seen:
-                continue
-            seen.add((pos, aa))
-            designed = sequence[:pos] + aa + sequence[pos + 1:]
-            if ranked is not None and sequence_label(features["receptor"], designed) in excluded:
-                continue
-            return features, placement, len(seen), reused, time.perf_counter() - started
-        logger.info("vdm_ligand exhausted step=%s parent=%s geometry=%s distinct_substitutions=%d",
-                    features.get("step"), ranked[0] if ranked is not None else None,
-                    "reused" if reused else "built", len(seen))
-        raise self.infeasible(CANDIDATES_EXHAUSTED, "vdm_ligand has no unused ligand-anchored substitution.")
+        self._require_interaction_validation()
+        if not self.multi_site:
+            raise ValueError("Verified single substitutions use multi_site=True with edit_budget=1")
+        return self._compute_combination_at_budget(features, budget, warm_only=warm_only)
 
     @staticmethod
     def _draw_edit_count(rng, limit):
@@ -521,10 +565,12 @@ class DesignEngine:
 
             def view(bank):
                 if bank.path not in views:
-                    sampler = WeightedSites(bank, features["positions"].keys(), features["excluded_aas"],
-                                            rotamer_policy=self.rotamer_policy)
-                    resources.callback(sampler.close)
+                    weighted = WeightedSites(bank, features["positions"].keys(), features["excluded_aas"],
+                                             rotamer_policy=self.rotamer_policy)
+                    resources.callback(weighted.close)
+                    sampler = EligibleSites(weighted, pool, features["ligand_chain"], edit_budget=budget)
                     kernel = CompatibleSites(sampler, pool, features["ligand_chain"], sequence)
+                    kernel.admission = InteractionAdmission(self, features, pool, kernel.goal_order)
                     resources.callback(kernel.close)
                     views[bank.path] = sampler, kernel
                 return views[bank.path]
@@ -578,6 +624,9 @@ class DesignEngine:
                 if (reason is not None or designed in seen or len(selected) != edit_count
                         or sum(a != b for a, b in zip(designed, sequence)) != edit_count):
                     raise RuntimeError("Constraint search violated the native proposal contract.")
+                validation = compatible.validation_evidence
+                if not validation or validation.get("accepted") is not True:
+                    raise RuntimeError("Constraint search returned an interaction-unverified proposal")
                 seen.add(designed)
                 telemetry = {
                     "geometry": "reused" if reused else "built",
@@ -595,6 +644,10 @@ class DesignEngine:
                     "repair_witness": compatible.goal_evidence,
                     "rotamer_policy": self.rotamer_policy,
                     "placements_in_pool": sampler.count, "clash_radius_scale": CLASH_SCALE,
+                    "eligible_placements": sampler.eligible_count,
+                    "placement_eligibility": sampler.eligibility_stats,
+                    "interaction_validation": validation,
+                    "interaction_observer_counts": dict(self.validation_stats),
                     "displaced_old_sidechain_contacts": [[a+1, b+1] for a,b in displaced],
                 }
                 reused = True
@@ -610,7 +663,24 @@ class DesignEngine:
                 binding.window.warm(binding, key=key, factory=factory, directory=self.output_dir)
                 return
             result = binding.window.claim(binding, key=key, factory=factory, directory=self.output_dir)
+        # A native draw window may own its speculative worker. Publish its
+        # validated protocol into the caller before checkpointing or delivery.
+        self._bind_native_validation(result[-1]["interaction_validation"])
         return (features, *result)
+
+    def _bind_native_validation(self, validation):
+        required = (("_validation_native_identity", "native_identity_sha256"),
+                    ("_validation_native_protocol", "native_protocol_sha256"))
+        if (validation.get("accepted") is not True
+                or validation.get("schema") != "vdm.validated_proposal.v1"
+                or not _has_current_energy_certificate(validation)):
+            raise RuntimeError("Native draw did not return a validated proposal certificate")
+        for attribute, field in required:
+            actual = validation.get(field)
+            if not actual or getattr(self, attribute, None) not in (None, actual):
+                raise RuntimeError("Native draw protocol differs from the trajectory state")
+        for attribute, field in required:
+            setattr(self, attribute, validation[field])
 
     def _geometry(self, features, identity):
         if self.goal_context is not None and identity[-1] != self.goal_source_sha256:
@@ -676,7 +746,9 @@ class DesignEngine:
                 options[name] = value
         return {"binding": binding, "database": str(self.database_path), "groups": self.groups,
                 "designer": str(self.repo_path), "multi_site": self.multi_site,
-                **({"sampling_policy": "compositional-partitions-v1"} if self.multi_site else {}),
+                **({"sampling_policy": "compositional-validated-v3"} if self.multi_site else {}),
+                "interaction_energy_policy_sha256": ENERGY_POLICY_SHA256,
+                "interaction_validation": getattr(self, "interaction_validation", None),
                 "binder_chain": self.binder_chain, "ligand_chain": self.ligand_chain,
                 "library_references": self.library_references,
                 **({"backend_source_sha256": self.backend_source_sha256} if self.index else {}),
@@ -693,18 +765,28 @@ class DesignEngine:
                if pool.live_goals else {}),
             "identity": list(pool.identity[1:]), "bank": pool.bank_reference, "seen": sorted(pool.seen),
         }
-        return self.state_type.create("ligand-vdm-bank", self._state_identity(binding), {"pool": saved})
+        return self.state_type.create("ligand-vdm-bank", self._state_identity(binding), {
+            "pool": saved,
+            "native_validation_identity": self._validation_native_identity,
+            "native_validation_protocol": self._validation_native_protocol})
 
     def restore_state(self, state, *, binding):
-        saved = self.state_type.validate(state, "ligand-vdm-bank", self._state_identity(binding))["pool"]
-        if (self._standalone_run in (None, binding) and self._restored_binding in (None, binding) and
-                self.snapshot_state(binding=binding).payload["pool"] == saved):
-            self._restored_binding = binding
-            return  # live journal readback; the worker owns its speculative suffix
+        payload = self.state_type.validate(state, "ligand-vdm-bank", self._state_identity(binding))
+        saved = payload["pool"]
+        native_identity = payload.get("native_validation_identity")
+        native_protocol = payload.get("native_validation_protocol")
         if saved is not None:
             validate_reference(saved["bank"])
             for reference in saved.get("live_goals", {}).values():
                 validate_reference(reference)
+        if (self._standalone_run in (None, binding) and self._restored_binding in (None, binding) and
+                self._validation_native_identity == native_identity and
+                self._validation_native_protocol == native_protocol and
+                self.snapshot_state(binding=binding).payload["pool"] == saved):
+            self._restored_binding = binding
+            return  # live journal readback; the worker owns its speculative suffix
+        self._validation_native_identity = native_identity
+        self._validation_native_protocol = native_protocol
         self.combination_pool = None
         self._retained = saved
         self._restored_binding = binding
@@ -721,7 +803,8 @@ class DesignEngine:
     @classmethod
     def open(cls, *, asset_root, cg_atommap, python_bin, output_dir, library_version=None,
              scan_workers=None, binder_chain=None, ligand_chain=None, rotamer_policy="random",
-             source_channels="all", pl_backbone_gate="none", typed_tolerances=None):
+             source_channels="all", pl_backbone_gate="none", typed_tolerances=None,
+             interaction_validation=None):
         """Open the indexed installation; library_version pins its manifest SHA-256."""
         index, ref = load_index(asset_root, cg_atommap)
         if library_version is not None and ref["sha256"] != library_version:
@@ -731,7 +814,7 @@ class DesignEngine:
                    output_dir=output_dir, scan_workers=scan_workers, multi_site=True,
                    binder_chain=binder_chain, ligand_chain=ligand_chain, rotamer_policy=rotamer_policy,
                    source_channels=source_channels, pl_backbone_gate=pl_backbone_gate,
-                   typed_tolerances=typed_tolerances)
+                   typed_tolerances=typed_tolerances, interaction_validation=interaction_validation)
 
     def __enter__(self):
         return self
@@ -741,6 +824,7 @@ class DesignEngine:
 
     def prepare(self, request: DesignRequest):
         """Bind physical chains, covalent endpoints and the mutable mask to this parent."""
+        self._require_interaction_validation()
         if type(request.edit_budget) is not int or request.edit_budget < 0:
             raise ValueError("edit_budget must be a nonnegative integer")
         if request.edit_budget == 0:
@@ -811,6 +895,20 @@ class DesignEngine:
 
     def materialize(self, sampled, directory, step):
         features, pool, designed, selected, telemetry = sampled
+        validation = telemetry.get("interaction_validation")
+        if not validation or validation.get("accepted") is not True:
+            raise RuntimeError("Refusing to materialize an interaction-unverified proposal")
+        requirements = validation.get("requirements") or {}
+        if (validation.get("schema") != "vdm.validated_proposal.v1"
+                or requirements.get("valid") is not True
+                or not _has_current_energy_certificate(validation)
+                or not self._validation_native_identity or not self._validation_native_protocol
+                or validation.get("native_identity_sha256") != self._validation_native_identity
+                or validation.get("native_protocol_sha256") != self._validation_native_protocol
+                or requirements.get("candidate_structure_sha256") != validation.get("candidate_structure_sha256")
+                or requirements.get("parent_structure_sha256") != validation.get("parent_structure_sha256")
+                or validation.get("parent_structure_sha256") != pool.identity[-1]):
+            raise RuntimeError("Refusing to materialize an incomplete or mismatched native validation certificate")
         suffix = '.pdb' if pool.source.suffix.lower() == '.pdb' else '.cif'
         directory = Path(directory)
         directory.mkdir(parents=True, exist_ok=True)
@@ -818,6 +916,9 @@ class DesignEngine:
         preview = directory / f'{prefix}-{uuid.uuid4().hex}-preview{suffix}'
         placements = [row[0] for row in selected]
         path = write_ligand_preview(pool.source, pool.model, features, selected, designed, preview)
+        if file_reference(path)["sha256"] != validation.get("candidate_structure_sha256"):
+            preview.unlink()
+            raise RuntimeError("Materialized proposal differs from its validated joint pose")
         evidence = dict(mutation_count=len(placements), receptor_chain=features['receptor_chain'],
                         ligand_chain=features['ligand_chain'], ligand_ccd=features['ligand_ccd'],
                         placements=placements, **telemetry, preview_path=path)

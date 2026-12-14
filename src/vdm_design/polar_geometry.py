@@ -3,6 +3,19 @@ import json
 from pathlib import Path
 
 import numpy as np
+from Bio.SeqUtils import seq1
+
+
+_HEAVY_BASES = {
+    "N": ("CA",), "O": ("C",), "OXT": ("C",),
+    "OG": ("CB",), "OG1": ("CB",), "OH": ("CZ",), "SG": ("CB",), "NZ": ("CE",),
+    "NH1": ("CZ",), "NH2": ("CZ",), "ND2": ("CG",), "NE": ("CD", "CZ"),
+    "NE1": ("CD1", "CE2"), "ND1": ("CG", "CE1"),
+    "OD1": ("CG",), "OD2": ("CG",), "OE1": ("CD",), "OE2": ("CD",),
+}
+_TETRAHEDRAL = frozenset({"OG", "OG1", "OH", "SG", "NZ"})
+_PLANAR_REF = {("N", "ND2"): "CB", ("Q", "NE2"): "CG",
+               ("R", "NH1"): "NE", ("R", "NH2"): "NE"}
 
 
 def _unit(a):
@@ -15,9 +28,27 @@ def _deviation(origin, bases, other, preferred_cos):
     if not inward:
         return 0.
     if len(inward) >= 2:
-        # Two planar ring bonds define the direction outside the ring.
+        # Two planar heavy bonds define an approximate outward direction.
         return np.linalg.norm(direction + _unit(inward[0] + inward[1]), axis=-1)
     return np.abs(np.sum(inward[0] * direction, axis=-1) - preferred_cos)
+
+
+def _protein_direction(aa, name, origin, coords, other):
+    """A heavy-base ordering proxy, not an explicit-H hydrogen-bond test.
+
+    In particular an OH/SH heavy bond does not specify its H or acceptor lone
+    pairs. Missing bases/plane references contribute no directional penalty.
+    """
+    names = (("CD2", "CE1") if aa == "H" else ("CD",)) if name == "NE2" else _HEAVY_BASES.get(name, ())
+    bases = [np.asarray(coords[n]) for n in names if n in coords]
+    error = _deviation(origin, bases, other, -1./3 if name in _TETRAHEDRAL else -.5)
+    reference = _PLANAR_REF.get((aa, name))
+    if bases and reference in coords:
+        # The original ligand ordering used this planar-donor preference.
+        # Apply the same soft term to either end of a protein contact.
+        normal = _unit(np.cross(origin - bases[0], np.asarray(coords[reference]) - bases[0]))
+        error += np.abs(np.sum(normal * _unit(other - origin), axis=-1))
+    return error
 
 
 class PolarGeometry:
@@ -26,6 +57,23 @@ class PolarGeometry:
     def __init__(self, context, pool):
         groups = json.loads(Path(context["ligand_query_groups"]["path"]).read_text())["groups"]
         ligand = {name: xyz for _, name, chain, xyz, _ in pool.environment if chain == context["ligand_chain"]}
+        self.receptor = context["receptor_chain"]
+        self.retained = {}
+        ambiguous = set()
+        for pos, name, chain, xyz, _ in pool.environment:
+            # The native pool supplies receptor ordinals. Other chains may have
+            # pos=None; do not borrow the receptor's identically numbered base.
+            if pos is None:
+                continue
+            key = chain, pos, name
+            atoms = self.retained.setdefault((chain, pos), {})
+            if key in ambiguous:
+                continue
+            if name in atoms and not np.array_equal(atoms[name], xyz):
+                ambiguous.add(key)
+                del atoms[name]
+            else:
+                atoms[name] = np.asarray(xyz)
         self.bases = {}
         for group in groups:
             center = group["center_atom"]
@@ -36,36 +84,40 @@ class PolarGeometry:
 
     def errors(self, target, aa, name, coords):
         atom = np.asarray(target["xyz"])
-        center = coords[name]
+        center = np.asarray(coords[name])
         distance = np.linalg.norm(center - atom, axis=-1)
         error = np.abs(distance - 2.9)
-        if target["kind"] not in {"ligand", "partner"}:
-            return error
-        bases = self.bases.get(target["atom"], ()) if target["kind"] == "ligand" else ()
-        error += _deviation(atom, bases, center, -.5)
-        bonds = {"OG": ["CB"], "OG1": ["CB"], "OH": ["CZ"], "SG": ["CB"], "NZ": ["CE"],
-                 "NH1": ["CZ"], "NH2": ["CZ"], "ND2": ["CG"], "NE": ["CD", "CZ"],
-                 "NE1": ["CD1", "CE2"], "ND1": ["CG", "CE1"], "NE2": ["CD2", "CE1"] if aa == "H" else ["CD"],
-                 "OD1": ["CG"], "OD2": ["CG"], "OE1": ["CD"], "OE2": ["CD"]}
-        bonded = [coords[n] for n in bonds.get(name, ())]
-        error += _deviation(center, bonded, atom, -1./3 if aa in "STKCY" else -.5)
-        if aa in "NQR" and name in ("ND2", "NE2", "NH1", "NH2"):
-            # Both terminal amide and guanidinium donors are planar.
-            ref = coords[{"N": "CB", "Q": "CG", "R": "NE"}[aa]]
-            normal = _unit(np.cross(center - bonded[0], ref - bonded[0]))
-            error += np.abs(np.sum(normal * _unit(atom - center), axis=-1))
+        if target["kind"] == "ligand":
+            error += _deviation(atom, self.bases.get(target["atom"], ()), center, -.5)
+        else:
+            if target["kind"] == "partner":
+                other_coords, other_aa = target.get("coords", {}), target.get("aa", "")
+            else:
+                other_coords = self.retained.get((target.get("chain"), target.get("position")), {})
+                residue = str(target.get("residue_name", "")).split(":")[0].split("_")[0]
+                other_aa = seq1(residue) if residue else ""
+            if target["atom"] in other_coords:
+                error += _protein_direction(other_aa, target["atom"], atom, other_coords, center)
+        error += _protein_direction(aa, name, center, coords, atom)
         return error
 
-    def rank_ligand(self, weighted, targets, roles, radius):
-        """Order each first-page ligand hit, preserving alternatives and provenance."""
+    def rank_targets(self, weighted, targets, roles, radius, *, replacement_error=None):
+        """Order eligible page hits without removing any path from the domain.
+
+        A same-site protein-sidechain target is replaced rather than contacted.
+        Its optional callback ranks removal/replacement using that goal's actual
+        semantics. Missing directional information remains a neutral soft term.
+        """
         from collections import defaultdict
 
+        if not targets:
+            return
         grouped = defaultdict(list)
         for pos, aa, target, path, blob in weighted.db.execute(
                 "SELECT p.pos,p.aa,m.target_id,p.path,p.coords FROM goal_matches m "
                 "JOIN placements p ON p.path=m.path WHERE m.target_id IN (" +
                 ",".join("?" for _ in targets) + ") ORDER BY p.path,m.target_id", tuple(targets)):
-            if (pos, aa) in weighted.identity_counts:
+            if (pos, aa) in weighted.identity_counts and getattr(weighted, "allows", lambda p: True)(path):
                 grouped[aa, target].append((pos, path, blob))
         for (aa, i), rows in grouped.items():
             target = targets[i]
@@ -73,19 +125,27 @@ class PolarGeometry:
             xyz = np.frombuffer(b"".join(row[2] for row in rows), dtype="<f8").reshape(len(rows), len(names), 3)
             coords = {name: xyz[:, k] for k, name in enumerate(names)}
             best = np.full(len(rows), np.inf)
+            same_site = np.array([target["kind"] == "protein_sidechain" and
+                                  target.get("chain") == self.receptor and pos == target.get("position")
+                                  for pos, _, _ in rows])
             for name in names:
                 for donor, acceptor, _ in roles.get((aa, name), ()):
                     if not ((donor and target["role"] in {"ACCEPTOR", "BOTH"}) or
                             (acceptor and target["role"] in {"DONOR", "BOTH"})):
                         continue
                     errors = self.errors(target, aa, name, coords)
-                    valid = np.linalg.norm(coords[name] - target["xyz"], axis=-1) <= radius
+                    valid = (np.linalg.norm(coords[name] - target["xyz"], axis=-1) <= radius) & ~same_site
                     best[valid] = np.minimum(best[valid], errors[valid])
+            for n in np.flatnonzero(same_site):
+                row = ({"position": rows[n][0], "to": aa}, names, xyz[n], weighted.bank.atom_types[aa][1])
+                best[n] = 0. if replacement_error is None else float(replacement_error(row))
             for n in np.argsort(best, kind="stable"):
-                if not np.isfinite(best[n]):
-                    break
                 pos, path, _ = rows[n]
                 yield pos, aa, i, path
+
+    def rank_ligand(self, weighted, targets, roles, radius):
+        """Compatibility wrapper for the original ligand-only ordering API."""
+        yield from self.rank_targets(weighted, targets, roles, radius)
 
     def partners(self, weighted, roles, anchor, used_atom, radius, required_sites):
         """Rank a second polar residue against unused atoms of a direct anchor.
@@ -112,6 +172,8 @@ class PolarGeometry:
                     continue
                 rows = weighted.db.execute("SELECT path,coords FROM placements WHERE pos=? AND aa=? "
                                            "ORDER BY path", (pos, aa)).fetchall()
+                if hasattr(weighted, "allows"):
+                    rows = [(path, blob) for path, blob in rows if weighted.allows(path)]
                 if not rows:
                     continue
                 xyz = np.frombuffer(b"".join(blob for _, blob in rows), dtype="<f8").reshape(len(rows), len(atom_names), 3)
@@ -125,9 +187,11 @@ class PolarGeometry:
                         near = distances <= radius
                         if not near.any():
                             continue
-                        first = {"kind": "partner", "xyz": coords[a], "atom": a}
-                        second = {"kind": "partner", "xyz": atoms[b], "atom": b}
-                        error = self.errors(first, aa, b, atoms) + self.errors(second, p["to"], a, coords)
+                        first = {"kind": "partner", "xyz": coords[a], "atom": a,
+                                 "aa": p["to"], "coords": coords}
+                        # One distance term plus both endpoint directions, as
+                        # in direct ligand/protein scoring. No angle cutoff.
+                        error = self.errors(first, aa, b, atoms)
                         best[near] = np.minimum(best[near], error[near])
                 # Test new sidechains against each other before loading full
                 # provenance. Keep near-boundary cases for the native check.

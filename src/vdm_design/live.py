@@ -90,12 +90,18 @@ def _polar_sites(features, pool, index, chemistry):
 
     receptor, ligand = features["receptor_chain"], features["ligand_chain"]
     states = json.loads(Path(index["protein_roles"]).read_text())["states"]
-    roles = {}
+    role_options = {}
     for state in states:
         for atom in state["atoms"]:
             d, a = atom["donor"], atom["acceptor"]
-            if d or a:
-                roles.setdefault((state["aa"], atom["name"]), "BOTH" if d and a else "DONOR" if d else "ACCEPTOR")
+            role_options.setdefault((state["aa"], atom["name"]), set()).add((bool(d), bool(a)))
+    roles = {}
+    for key, options in role_options.items():
+        donor, acceptor = any(x[0] for x in options), any(x[1] for x in options)
+        if donor or acceptor:
+            # Search across possible states; this union is never an actual
+            # microstate. Final native validation fixes one consistent state.
+            roles[key] = "BOTH" if donor and acceptor else "DONOR" if donor else "ACCEPTOR"
     inventory, ids, targets = [], [], []
     xyz = pool.tree.data
     radii = np.asarray([row[4] for row in pool.environment]) + 1.4
@@ -123,6 +129,7 @@ def _polar_sites(features, pool, index, chemistry):
                 ids.append(i)
                 inventory.append(dict(atom=dict(chain=chain.id, position=position + 1, atom=name),
                                       xyz=xyz[i].tolist(), role=role, source_present=True,
+                                      role_ambiguous=len(role_options.get((aa, name), ())) > 1,
                                       residue_name=residue.resname, residue_number=number))
     count = 162
     theta = (np.pi * (3. - np.sqrt(5.))) * np.arange(count)
@@ -149,7 +156,7 @@ def _polar_sites(features, pool, index, chemistry):
             if np.linalg.norm(xyz[i] - xyz[ids[j]]) >= 2.4:
                 paired = True
                 break
-        ambiguous = False
+        ambiguous = row["role_ambiguous"]
         if chain == ligand:
             typed = chemistry["atom_types"][name]
             ambiguous = (typed["donor"], typed["acceptor"]) != (role != "ACCEPTOR", role != "DONOR")

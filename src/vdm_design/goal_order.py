@@ -5,8 +5,8 @@ eliminate an amino acid or imply that the complete domain is exhausted.
 """
 from collections import defaultdict
 from functools import lru_cache
-from heapq import nsmallest
-from itertools import islice, tee
+from heapq import heappop, heappush, nsmallest
+from itertools import count, islice, zip_longest
 import json
 from pathlib import Path
 
@@ -60,7 +60,7 @@ class GoalOrder:
             for pos, name, chain, center, radius in self.pool.environment:
                 if chain == self.context["ligand_chain"]:
                     continue
-                owner = pos if name not in {"N", "CA", "C", "O", "OXT"} else None
+                owner = pos if chain == self.receptor and name not in MAINCHAIN else None
                 for idx in self._coverage(tuple(center), radius):
                     self.owners[idx].add(owner)
                     self.old[owner].add(idx)
@@ -73,18 +73,116 @@ class GoalOrder:
         lost = sum(self.owners[idx] == {pos} for idx in self.old[pos] - filled)
         return len(filled & self.free) - lost
 
+    def joint_packing(self, rows):
+        """Recompute the complete replacement on one frozen parent grid.
+
+        Shared old coverage is lost only when every owner is replaced. Shared
+        new coverage is counted once, rather than summing per-edit gains.
+        """
+        if not rows:
+            return {"net_voxel_gain": 0, "added_voxels": 0, "lost_voxels": 0}
+        self._packing_gain(rows[0])  # Initialize the existing parent occupancy.
+        changed = {row[0]["position"] for row in rows}
+        filled = set()
+        for _, _, coords, radii in rows:
+            for center, radius in zip(coords, radii):
+                filled.update(self._coverage(tuple(center), radius))
+        added = len(filled & self.free)
+        lost = sum(owners <= changed and index not in filled for index, owners in self.owners.items())
+        return {"net_voxel_gain": added - lost, "added_voxels": added, "lost_voxels": lost}
+
+    def same_goal_intent(self, original, alternative, *, rows):
+        from .interaction_contract import same_goal_intent
+        return same_goal_intent(original, alternative, rows=rows, context=self.context)
+
+    def witnesses_for(self, rows):
+        """Reconstruct explicit goals for a complete-search geometry.
+
+        A fallback hit is a geometry, not a goal certificate. Enumerate valid
+        single/pair goal descriptions covering every edit, then let the same
+        native admission used by prioritized search verify them. Alternate
+        descriptions reuse one joint-pose observation in the admission cache.
+        """
+        by_pos = {row[0]["position"]: row for row in rows}
+        sites = frozenset(by_pos)
+        modules, known = [], set()
+
+        def add(group, evidence):
+            key = (tuple(sorted(group)), json.dumps(evidence, sort_keys=True))
+            if key not in known:
+                known.add(key)
+                modules.append((frozenset(group), evidence))
+
+        for pos, row in sorted(by_pos.items()):
+            _, displaced = self.pool.clash([row], self.context["ligand_chain"], vacated_positions=sites)
+            needs = {other for _, other in displaced}
+            direct_options = []
+            for index, target in enumerate(self.targets):
+                if (target["kind"] == "protein_sidechain" and target["chain"] == self.receptor
+                        and target["position"] in sites - {pos}):
+                    continue  # A removed parent sidechain cannot support a goal.
+                for error, direct in self._direct_options(row, index, sites - {pos}):
+                    direct = {**direct, "target_id": index, "role_status": target["role_status"]}
+                    kind = "ligand" if target["kind"] == "ligand" else "protein"
+                    direct_options.append((error, kind, direct))
+            gain = self._packing_gain(row)
+            if gain > 0:
+                direct_options.append((-gain, "cavity", {"evidence": "net_voxel_gain", "gain_voxels": gain}))
+            for _, kind, direct in sorted(direct_options, key=lambda value: value[0]):
+                if direct["evidence"] != "requires_new_partner":
+                    add({pos}, {"kind": kind, **direct})
+                for other_pos, other in sorted(by_pos.items()):
+                    if other_pos == pos:
+                        continue
+                    contacts = self._pair_options(row, other, direct)
+                    _, more = self.pool.clash([other], self.context["ligand_chain"], vacated_positions=sites)
+                    displaced_pair = other_pos in needs or pos in {p for _, p in more}
+                    if not contacts and displaced_pair and direct["evidence"] != "requires_new_partner":
+                        contacts = [(0., {})]
+                    for _, contact in contacts:
+                        add({pos, other_pos}, {
+                            "kind": "pair", "anchor_kind": kind, "anchor_position": pos,
+                            "anchor": direct, "complementary_proximity": contact,
+                            "requires_displacement": displaced_pair,
+                        })
+
+        def cover(remaining, parts):
+            if not remaining:
+                if len(parts) == 1:
+                    yield parts[0]["witness"]
+                else:
+                    yield {"kind": "composition", "modules": parts}
+                return
+            first = min(remaining)
+            for group, evidence in modules:
+                if first in group and group <= remaining:
+                    yield from cover(remaining - group, parts + [
+                        {"positions": sorted(group), "witness": evidence}])
+
+        yield from cover(sites, [])
+        # Two replacements can refill each other's vacated volume. Neither
+        # individual gain need be positive even when the actual joint gain is.
+        # This is one whole-proposal objective, never invented per-edit gains.
+        if len(sites) > 1:
+            gain = self.joint_packing(rows)["net_voxel_gain"]
+            if gain > 0:
+                yield {"kind": "joint_packing", "evidence": "net_voxel_gain",
+                       "positions": sorted(sites), "gain_voxels": gain}
+
     def _centers(self, row):
         placement, names, coords, _ = row
         for name, xyz in zip(names, coords):
             for donor, acceptor, state in self.roles.get((placement["to"], name), ()):
                 yield name, xyz, donor, acceptor, state
 
-    def _replacement(self, row, needs):
+    def _replacement_options(self, row, needs):
+        """All chemically typed replacement descriptions, ordered by proxy."""
         centers = list(self._centers(row))
         if not centers:
-            return 0., {"evidence": "sidechain_polar_removal"}
+            return [(0., {"evidence": "sidechain_polar_removal"})]
         matches = []
         pos = row[0]["position"]
+        coords = dict(zip(row[1], row[2]))
         for name, xyz, donor, acceptor, state in centers:
             for idx in self.neighbor_tree.query_ball_point(xyz, self.radius):
                 atom = self.neighbors[idx]
@@ -96,19 +194,29 @@ class GoalOrder:
                         (acceptor and role in {"DONOR", "BOTH"})):
                     continue
                 d = float(np.linalg.norm(xyz - atom["xyz"]))
-                matches.append((abs(d - 2.9), name, state, idx, d))
+                ligand = ref["chain"] == self.context["ligand_chain"]
+                target = {"kind": "ligand" if ligand else "protein_backbone" if ref["atom"] in MAINCHAIN
+                          else "protein_sidechain", "chain": ref["chain"],
+                          "position": None if ligand else ref["position"] - 1, "atom": ref["atom"],
+                          "xyz": atom["xyz"], "residue_name": atom.get("residue_name", "")}
+                error = float(self.polar.errors(target, row[0]["to"], name, coords))
+                matches.append((error, name, state, idx, d))
         if not matches:
-            return 1., {"evidence": "requires_new_partner"}
-        error, name, state, idx, d = min(matches)
-        return error, {"evidence": "polar_replacement_proximity", "atom": name, "state": state,
-                       "partner": self.neighbors[idx]["atom"], "distance_A": d}
+            return [(1., {"evidence": "requires_new_partner"})]
+        return [(error, {"evidence": "polar_replacement_proximity", "atom": name, "state": state,
+                         "partner": self.neighbors[idx]["atom"], "distance_A": distance, "ordering_error": error})
+                for error, name, state, idx, distance in sorted(set(matches))]
 
-    def _direct(self, row, target_id, needs):
+    def _replacement(self, row, needs):
+        return self._replacement_options(row, needs)[0]
+
+    def _direct_options(self, row, target_id, needs):
+        """Enumerate atom/state alternatives; distance ranks, not certifies."""
         target = self.targets[target_id]
-        if row[0]["position"] == target["position"]:
+        if target["chain"] == self.receptor and row[0]["position"] == target["position"]:
             if target["kind"] == "protein_sidechain":
-                return self._replacement(row, needs)
-            return None
+                return self._replacement_options(row, needs)
+            return []
         matches = []
         for name, xyz, donor, acceptor, state in self._centers(row):
             role = target["role"]
@@ -117,14 +225,17 @@ class GoalOrder:
                 if d <= self.radius:
                     error = self.polar.errors(target, row[0]["to"], name, dict(zip(row[1], row[2])))
                     matches.append((float(error), name, state, d))
-        if not matches:
-            return None
-        error, name, state, distance = min(matches)
-        return error, {"evidence": "polar_proximity", "atom": name, "state": state, "distance_A": distance,
-                       "ordering_error": error}
+        return [(error, {"evidence": "polar_proximity", "atom": name, "state": state,
+                         "distance_A": distance, "ordering_error": error})
+                for error, name, state, distance in sorted(set(matches))]
 
-    def _pair(self, first, second, direct, *, unused_only=False):
+    def _direct(self, row, target_id, needs):
+        return next(iter(self._direct_options(row, target_id, needs)), None)
+
+    def _pair_options(self, first, second, direct, *, unused_only=False):
+        """Keep every complementary pair consistent with the anchor state."""
         matches = []
+        first_coords, second_coords = dict(zip(first[1], first[2])), dict(zip(second[1], second[2]))
         for a, x, d1, a1, s1 in self._centers(first):
             if unused_only and direct.get("atom") == a:
                 continue
@@ -135,11 +246,15 @@ class GoalOrder:
                     continue
                 distance = float(np.linalg.norm(x - y))
                 if distance <= self.radius:
-                    matches.append((abs(distance - 2.9), a, b, s1, s2, distance))
-        if not matches:
-            return None
-        error, a, b, s1, s2, distance = min(matches)
-        return error, {"atoms": [a, b], "states": [s1, s2], "distance_A": distance}
+                    target = {"kind": "partner", "xyz": y, "atom": b,
+                              "aa": second[0]["to"], "coords": second_coords}
+                    error = float(self.polar.errors(target, first[0]["to"], a, first_coords))
+                    matches.append((error, a, b, s1, s2, distance))
+        return [(error, {"atoms": [a, b], "states": [s1, s2], "distance_A": distance, "ordering_error": error})
+                for error, a, b, s1, s2, distance in sorted(set(matches))]
+
+    def _pair(self, first, second, direct, *, unused_only=False):
+        return next(iter(self._pair_options(first, second, direct, unused_only=unused_only)), None)
 
     def _risk(self, positions, rows, lengths, xyz, radii):
         """Soft penalties for steric compression and polar atoms lacking a partner.
@@ -234,25 +349,57 @@ class GoalOrder:
             for i, (path, row) in enumerate(rows):
                 required = frozenset(needs.get(i, ()))
                 result[path] = row, required, required <= sampler.sites
+                if hasattr(self.pool, "compression_risk"):
+                    # Include retained protein atoms; required cooperative
+                    # replacements are provisionally vacated for this ranking.
+                    overlap = self.pool.compression_risk([row], vacated_positions=required)
+                    margin, debt = getattr(self, "_risks", {}).get(path, (0., 0))
+                    if not hasattr(self, "_risks"):
+                        self._risks = {}
+                    self._risks[path] = (max(margin, overlap), debt)
         sampler.stats["batched_goal_geometries"] = len(result)
         return result
 
     def _plans(self, sampler):
         # The cache contains only immutable geometric facts. It holds no
         # proposals, random decisions, checkpoint state or database handles.
-        bank = sampler.weighted.bank
-        key = (bank.path, tuple(sorted(sampler.counts)))
+        weighted = sampler.weighted
+        bank = weighted.bank
+        # Eligibility may remove individual paths when the edit budget changes
+        # while retaining the same position/AA keys. Such views cannot share a
+        # representative plan merely because those keys still exist.
+        key = (bank.path, getattr(weighted, "edit_budget", None),
+               tuple(sorted(sampler.sites)), tuple(sorted(sampler.counts.items())))
         if key in self.pool.goal_cache:
             return self.pool.goal_cache[key]
         page = bank.metadata["goal_reference"].get("traversal", {})
-        ligand = {i: t for i, t in enumerate(self.targets) if t["kind"] == "ligand"}
-        if ligand and (page.get("width") or float("inf")) <= 64:
-            self.entries["ligand"] = list(self.polar.rank_ligand(sampler.weighted, ligand, self.roles, self.radius))
+        if (page.get("width") or float("inf")) <= 64:
+            for kind in ("ligand", "protein"):
+                targets = {i: t for i, t in enumerate(self.targets)
+                           if (t["kind"] == "ligand") == (kind == "ligand")}
+                if not targets:
+                    continue
+                ranked = list(self.polar.rank_targets(
+                    weighted, targets, self.roles, self.radius,
+                    replacement_error=lambda row: self._replacement(row, ())[0]))
+                # Some producers retain a representative without a goal_matches
+                # row (notably removal). Ranking must not remove that witness.
+                present = set(ranked)
+                self.entries[kind] = ranked + [entry for entry in self.entries[kind] if entry not in present]
         batch = self._ordering_rows(sampler) if "polar_inventory" in self.context else None
         plans = []
         for kind in ("ligand", "protein", "cavity", "protein_ligand"):
             represented = set()
-            for pos, aa, target, path in self.entries[kind]:
+            entries = self.entries[kind]
+            if batch is not None:
+                # Consider compression before selecting the preferred conformer
+                # for this compact table. Stable sorting retains directional
+                # order within risk groups; the full bank/fallback is unchanged.
+                risks = getattr(self, "_risks", {})
+                entries = sorted(entries, key=lambda entry: (
+                    risks.get(entry[3], (0., 0))[0] > .35,
+                    max(0., risks.get(entry[3], (0., 0))[0] - .35)))
+            for pos, aa, target, path in entries:
                 row, needs, valid = batch[path] if batch is not None else sampler.candidate(path)
                 if not valid or len(needs) > 1:
                     continue
@@ -322,7 +469,7 @@ class GoalOrder:
                 if contact is None:
                     continue
                 _, evidence = contact
-                evidence["ordering_error"] = error
+                evidence["search_ordering_error"] = error
                 yield sorted([first, other], key=lambda x: x[0]["position"]), {
                     "kind": "pair", "anchor_kind": "ligand", "anchor_position": pos,
                     "anchor": direct, "complementary_proximity": evidence,
@@ -364,7 +511,16 @@ class GoalOrder:
                             sampler.usage[pos], error, rng.random())
                 order.append(((priority["pair"], *pair_key), path, kind, direct, True))
         ordered = sorted(order, key=lambda entry: entry[0])
-        if size == 2:
+        if size == 1:
+            # Keep each phase's existing ranking, but let every available phase
+            # enter the finite lookahead even before the first accepted draw.
+            # Accepted-count rotation chooses who starts, not who gets access.
+            by_phase = defaultdict(list)
+            for entry in ordered:
+                by_phase[entry[2]].append(entry)
+            ordered = (entry for turn in zip_longest(*(by_phase[phase] for phase in priority))
+                       for entry in turn if entry is not None)
+        elif size == 2:
             ordered = islice(ordered, anchor_limit)
         for _, path, kind, direct, pair in ordered:
             row, needs, valid = sampler.candidate(path)
@@ -379,8 +535,11 @@ class GoalOrder:
             for site, aa, second in self.reps:
                 if site == pos or aa == sampler.sequence[site] or (needs and site not in needs):
                     continue
-                if "target_id" in direct and site == self.targets[direct["target_id"]]["position"]:
-                    continue
+                if "target_id" in direct:
+                    target = self.targets[direct["target_id"]]
+                    if (target["chain"] == self.receptor and target["kind"] == "protein_sidechain"
+                            and site == target["position"]):
+                        continue
                 partner = direct.get("partner")
                 if (partner and partner["chain"] == self.receptor and site == partner["position"] - 1
                         and partner["atom"] not in MAINCHAIN):
@@ -422,7 +581,7 @@ class GoalOrder:
         sites = set()
         if "target_id" in direct:
             target = self.targets[direct["target_id"]]
-            if target["kind"] == "protein_sidechain":
+            if target["kind"] == "protein_sidechain" and target["chain"] == self.receptor:
                 sites.add(target["position"])
         partner = direct.get("partner")
         if partner and partner["chain"] == self.receptor and partner["atom"] not in MAINCHAIN:
@@ -430,27 +589,54 @@ class GoalOrder:
         return sites
 
     def draw(self, sampler, rng, edit_count, seen):
-        """Compose local witnesses lazily, preserving each witness on the joint pose."""
+        """Fairly compose a finite module page, preserving its joint-pose claims."""
         # Bound speculative joins on a page. A miss goes back to the existing
         # expansion/complete-domain owner and cannot certify exhaustion.
-        streams = {}
+        streams, pages, exhausted = {}, defaultdict(list), set()
         lookahead = max(256, 8 * edit_count)
 
-        def choices(size):
+        def choice(size, index):
             if size not in streams:
                 final_seen = seen if size == edit_count else ()
-                streams[size] = self._modules(sampler, rng, size, final_seen, len(seen), anchor_limit=32)
-            streams[size], cursor = tee(streams[size])
-            return cursor
-
-        def extend(layout, rows, sites, protected, modules):
-            nonlocal checks_left
-            size = layout[0]
-            cursor = islice(choices(size), lookahead)
-            while checks_left:
-                module = next(cursor, None)
+                streams[size] = iter(self._modules(sampler, rng, size, final_seen, len(seen), anchor_limit=32))
+            while len(pages[size]) <= index and size not in exhausted:
+                module = next(streams[size], None)
                 if module is None:
-                    break
+                    exhausted.add(size)
+                else:
+                    pages[size].append(module)
+            return pages[size][index] if index < len(pages[size]) else None
+
+        def combinations(layout):
+            # Equal-size modules come from the same stream. Their permutation
+            # does not change the joint pose or its set of claims, so visit each
+            # combination once, with strictly increasing ranks for that size.
+            frontier, serial = [], count()
+
+            def push(ranks, sites, protected):
+                if ranks[-1] >= lookahead:
+                    return
+                # Rank unfinished choices by their cheapest possible complete
+                # tuple. This gives the same diagonals without constructing
+                # every full tuple under a structurally conflicting prefix.
+                lower = list(ranks)
+                latest = dict(zip(layout, ranks))
+                for size in layout[len(ranks):]:
+                    latest[size] = latest.get(size, -1) + 1
+                    lower.append(latest[size])
+                if max(lower) >= lookahead:
+                    return
+                heappush(frontier, (sum(lower), max(lower), tuple(lower), next(serial),
+                                    ranks, sites, protected))
+
+            push((0,), set(), set())
+            while frontier:
+                _, _, _, _, ranks, sites, protected = heappop(frontier)
+                size = layout[len(ranks) - 1]
+                module = choice(size, ranks[-1])
+                if module is None:
+                    continue
+                push(ranks[:-1] + (ranks[-1] + 1,), sites, protected)
                 group, evidence = module
                 group_sites = {row[0]["position"] for row in group}
                 if len(group_sites) != size or group_sites & sites:
@@ -462,41 +648,76 @@ class GoalOrder:
                 if retained & sites or group_sites & protected:
                     sampler.stats["composition_polar_partner_conflict"] += 1
                     continue
+                if len(ranks) == len(layout):
+                    yield [choice(size, rank) for size, rank in zip(layout, ranks)]
+                else:
+                    # Same-size groups are contiguous in each partition.
+                    start = ranks[-1] + 1 if layout[len(ranks)] == size else 0
+                    push(ranks + (start,), sites | group_sites, protected | retained)
+
+        def compose(layout, modules, checks_left):
+            rows, sites, protected, parts = [], set(), set(), []
+            for size, (group, evidence) in zip(layout, modules):
+                if not checks_left:
+                    return None, checks_left
+                group_sites = {row[0]["position"] for row in group}
+                if len(group_sites) != size or group_sites & sites:
+                    sampler.stats["composition_repeated_site"] += 1
+                    return None, checks_left
+                if any(row[0]["to"] == sampler.sequence[row[0]["position"]] for row in group):
+                    return None, checks_left
+                retained = self._protected_sites(evidence) - group_sites
+                if retained & sites or group_sites & protected:
+                    sampler.stats["composition_polar_partner_conflict"] += 1
+                    return None, checks_left
                 checks_left -= 1
                 combined = rows + group
                 reason, _ = self.pool.clash(combined, sampler.ligand_chain)
                 if reason:
                     sampler.stats[reason] += 1
-                    continue
-                used = sites | group_sites
-                parts = modules + [{"positions": sorted(group_sites), "witness": evidence}]
-                if len(used) == edit_count:
-                    sequence = list(sampler.sequence)
-                    for placement, *_ in combined:
-                        sequence[placement["position"]] = placement["to"]
-                    if "".join(sequence) in seen:
-                        sampler.stats["duplicate_sequence"] += 1
-                        continue
-                    witness = evidence if not modules else {"kind": "composition", "modules": parts}
-                    return sorted(combined, key=lambda row: row[0]["position"]), witness
-                if not checks_left:
-                    break
-                result = extend(layout[1:], combined, used, protected | retained, parts)
-                if result is not None:
-                    return result
-            return None
+                    return None, checks_left
+                rows, sites, protected = combined, sites | group_sites, protected | retained
+                parts.append({"positions": sorted(group_sites), "witness": evidence})
+            sequence = list(sampler.sequence)
+            for placement, *_ in rows:
+                sequence[placement["position"]] = placement["to"]
+            if "".join(sequence) in seen:
+                sampler.stats["duplicate_sequence"] += 1
+                return None, checks_left
+            witness = parts[0]["witness"] if len(parts) == 1 else {"kind": "composition", "modules": parts}
+            rows = sorted(rows, key=lambda row: row[0]["position"])
+            if not sampler.accept(rows, witness):
+                return None, checks_left
+            # Admission may have rescued this pose with another exact atom or
+            # state claim. A failed joint pose never deletes a reusable module.
+            evidence = sampler.goal_evidence if sampler.admission is not None else witness
+            return (rows, evidence), checks_left
 
-        # Give each partition a separate lookahead. A stream of overlapping
-        # pairs must not consume all the work before e.g. three singles run.
+        # Keep each partition's existing check budget, and rotate after each
+        # tuple rather than exhausting an entire pair partition first.
+        cursors = []
         for pairs in range(edit_count // 2, -1, -1):
             singles = edit_count - 2 * pairs
             layout = (2,) * pairs + (1,) * singles
             if len(seen) % 2 == 0:
                 layout = layout[::-1]
-            checks_left = lookahead
-            result = extend(layout, [], set(), set(), [])
-            if not checks_left:
-                sampler.stats["composition_page_limit"] += 1
-            if result is not None:
-                return result
+            cursors.append((layout, combinations(layout), lookahead))
+        for _ in range(lookahead):
+            active = []
+            for layout, cursor, checks_left in cursors:
+                modules = next(cursor, None)
+                if modules is None:
+                    continue
+                result, checks_left = compose(layout, modules, checks_left)
+                if not checks_left:
+                    sampler.stats["composition_page_limit"] += 1
+                if result is not None:
+                    return result
+                if checks_left:
+                    active.append((layout, cursor, checks_left))
+            cursors = active
+            if not cursors:
+                break
+        else:
+            sampler.stats["composition_page_limit"] += len(cursors)
         return None

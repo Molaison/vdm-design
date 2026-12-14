@@ -1,0 +1,122 @@
+"""A resident, explicit native observer; scientific acceptance stays in core.
+
+Commands are argv arrays and are never interpreted by a shell. Missing observers,
+timeouts and malformed replies are errors, not negative scientific observations.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from pathlib import Path
+import queue
+import subprocess
+import threading
+
+
+PREFIX = "VDM_VALIDATION "
+
+
+def configuration(value):
+    if value is None:
+        return None
+    if not isinstance(value, dict):
+        raise ValueError("interaction_validation must be a configuration mapping")
+    unknown = set(value) - {"command", "env", "config", "timeout_seconds"}
+    if unknown:
+        raise ValueError(f"Unknown interaction_validation fields: {sorted(unknown)}")
+    command = value.get("command")
+    if (not isinstance(command, (list, tuple)) or not command
+            or any(not isinstance(arg, str) or not arg for arg in command)):
+        raise ValueError("interaction_validation.command requires a nonempty argv list")
+    env, config = value.get("env", {}), value.get("config", {})
+    if (not isinstance(env, dict) or any(not isinstance(k, str) or not isinstance(v, str)
+                                        for k, v in env.items()) or not isinstance(config, dict)):
+        raise ValueError("Invalid interaction_validation env or config")
+    timeout = value.get("timeout_seconds", 120.)
+    if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("interaction_validation.timeout_seconds must be finite and positive")
+    result = dict(command=list(command), env=dict(env), config=dict(config), timeout_seconds=float(timeout))
+    json.dumps(result, allow_nan=False)
+    return result
+
+
+class NativeObservationError(RuntimeError):
+    """The native observer failed; this is not candidate exhaustion."""
+
+
+class NativeObserver:
+    def __init__(self, settings, directory):
+        self.settings = configuration(settings)
+        if self.settings is None:
+            raise ValueError("A native interaction observer is required")
+        directory = Path(directory)
+        directory.mkdir(parents=True, exist_ok=True)
+        self.log_path = directory / "interaction-observer.log"
+        self.log = self.log_path.open("a", buffering=1)
+        self.process = subprocess.Popen(
+            self.settings["command"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=self.log, text=True, bufsize=1,
+            env={**os.environ, **self.settings["env"], "PYTHONDONTWRITEBYTECODE": "1"},
+        )
+        self.responses = queue.Queue()
+        self.counter = 0
+        self.closed = False
+        self.reader = threading.Thread(target=self._read, daemon=True)
+        self.reader.start()
+
+    def _read(self):
+        try:
+            for line in self.process.stdout:
+                if line.startswith(PREFIX):
+                    self.responses.put(line[len(PREFIX):])
+                else:
+                    self.log.write(line)
+        finally:
+            self.responses.put(None)
+
+    def request(self, *, preview, parent, required_states):
+        if self.closed or self.process.poll() is not None:
+            raise NativeObservationError(f"Interaction observer is not running; see {self.log_path}")
+        self.counter += 1
+        request_id = str(self.counter)
+        payload = dict(request_id=request_id, preview=str(preview), parent=str(parent),
+                       required_states=required_states, config=self.settings["config"])
+        try:
+            self.process.stdin.write(json.dumps(payload, allow_nan=False) + "\n")
+            self.process.stdin.flush()
+            raw = self.responses.get(timeout=self.settings["timeout_seconds"])
+        except (BrokenPipeError, OSError, queue.Empty) as exc:
+            self.close()
+            raise NativeObservationError(f"Interaction observer did not complete; see {self.log_path}") from exc
+        if raw is None:
+            raise NativeObservationError(f"Interaction observer closed before its reply; see {self.log_path}")
+        try:
+            result = json.loads(raw)
+        except (ValueError, TypeError) as exc:
+            raise NativeObservationError("Malformed native interaction reply") from exc
+        if (not isinstance(result, dict) or result.get("request_id") != request_id
+                or result.get("status") != "ok" or not isinstance(result.get("observation"), dict)):
+            raise NativeObservationError(f"Native interaction observer failed: {result}")
+        return result
+
+    def close(self):
+        if self.closed:
+            return
+        self.closed = True
+        try:
+            self.process.stdin.close()
+        except (BrokenPipeError, OSError):
+            pass
+        try:
+            self.process.wait(timeout=5.)
+        except subprocess.TimeoutExpired:
+            self.process.terminate()
+            try:
+                self.process.wait(timeout=5.)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
+        self.reader.join(timeout=2.)
+        self.process.stdout.close()
+        self.log.close()
