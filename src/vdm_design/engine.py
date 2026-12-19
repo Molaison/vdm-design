@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 import weakref
@@ -10,7 +9,9 @@ import math
 import os
 import random
 import re
+import shutil
 import subprocess
+import threading
 import time
 import uuid
 from collections import Counter, OrderedDict
@@ -26,35 +27,122 @@ from Bio.PDB.ic_data import residue_atom_bond_state
 from Bio.SeqUtils import seq1
 from scipy.spatial import cKDTree
 
-from .state import ScientificState, file_reference, validate_reference
-from .assets import installed_index, eligible_installation, source_digest, load_index
+from .state import ScientificState, digest, file_reference, validate_reference
+from .assets import BACKEND, installed_index, eligible_installation, source_digest, load_index
 from .live import DesignerSession, prepare_live_goals
 from .bank import PlacementBank, WeightedSites
-from .constraints import CompatibleSites
+from .constraints import CompatibleSites, DrawBudget
 from .eligibility import EligibleSites
-from .interaction_client import NativeObserver, configuration as interaction_configuration
+from .tier1_field import ParentField
+from .interaction_client import configuration as interaction_configuration, open_observer, policy_sha256_for
 from .admission import InteractionAdmission
-from .interaction_contract import ENERGY_POLICY_SHA256
+from .interaction_contract import POLICY_REGISTRY
 from .preview import write_ligand_preview
 from .geometry import CANONICAL_AA, CLASH_SCALE, MAINCHAIN, RADII, _model_sequences
 from .request import DesignRequest, Proposal, ProposalInfeasible
 
 CANDIDATES_EXHAUSTED = "vdm_candidates_exhausted"
 logger = logging.getLogger(__name__)
-SAMPLER = "vdm_core.sample_vdm_with_anchor_ligand_polars_cg_first"
+SAMPLER = BACKEND / "vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py"
 MOTIF = re.compile(r"Lig-0_key_(\d+)-(\d+)_rmsd_([^_]+)_([^_]+)__(.+)\.pdb")
 TARGET = re.compile(r"res_(-?\d+)_([A-Z]{3})")
 
 HYDROGEN_ELEMENTS = {"H", "D"}
+_UNSET = object()
+_DEFAULT_MAX_GOAL_PAGE_WIDTH = 64
+_DEFAULT_MAX_ADMISSIONS_PER_DRAW = 128
+_DEFAULT_MAX_DRAW_SECONDS = 30.0
+_DEFAULT_TIER1_PRESCREEN = True
+_DEFAULT_TIER1_TEMPERATURE = 1.5
+_DEFAULT_TIER1_TOP_K_PER_SITE_AA = 8
+_UNBOUNDED_TOKENS = {"none", "null", "off", "unbounded", "0", "0.0"}
+_TRUE_TOKENS = {"1", "true", "yes", "on"}
+_FALSE_TOKENS = {"0", "false", "no", "off"}
 
 
-def _has_current_energy_certificate(validation):
+def _resolve_optional_bool(value, *, env_var, default, name):
+    if value is _UNSET:
+        raw = os.environ.get(env_var)
+        if raw is None or not raw.strip():
+            return default
+        token = raw.strip().lower()
+        if token in _TRUE_TOKENS:
+            return True
+        if token in _FALSE_TOKENS:
+            return False
+        raise ValueError(f"{name} ({env_var}) must be a boolean.")
+    if type(value) is not bool:
+        raise ValueError(f"{name} must be a boolean.")
+    return value
+
+
+def _resolve_optional_positive_int(value, *, env_var, default, name):
+    if value is _UNSET:
+        raw = os.environ.get(env_var)
+        if raw is None or not raw.strip():
+            return default
+        token = raw.strip().lower()
+        if token in _UNBOUNDED_TOKENS:
+            return None
+        try:
+            parsed = int(token)
+        except ValueError as exc:
+            raise ValueError(f"{name} ({env_var}) must be a nonnegative integer or None.") from exc
+        if parsed < 0:
+            raise ValueError(f"{name} ({env_var}) must be a nonnegative integer or None.")
+        return None if parsed == 0 else parsed
+    if value is None:
+        return None
+    if type(value) is not int or value < 0:
+        raise ValueError(f"{name} must be a nonnegative integer or None.")
+    return None if value == 0 else value
+
+
+def _resolve_optional_positive_float(value, *, env_var, default, name):
+    if value is _UNSET:
+        raw = os.environ.get(env_var)
+        if raw is None or not raw.strip():
+            return default
+        token = raw.strip().lower()
+        if token in _UNBOUNDED_TOKENS:
+            return None
+        try:
+            parsed = float(token)
+        except ValueError as exc:
+            raise ValueError(f"{name} ({env_var}) must be a finite nonnegative number or None.") from exc
+        if not math.isfinite(parsed) or parsed < 0:
+            raise ValueError(f"{name} ({env_var}) must be a finite nonnegative number or None.")
+        return None if parsed == 0 else parsed
+    if value is None:
+        return None
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+        raise ValueError(f"{name} must be a finite nonnegative number or None.")
+    return None if value == 0 else float(value)
+
+
+def _near_complete_page(page, sampler):
+    """Stop unbounded expansion when a wide page already covers >= 98% of hits."""
+    if not page or page.get("complete"):
+        return False
+    width = page.get("width")
+    deferred = page.get("deferred_source_assignments")
+    if width is None or width < 4096 or deferred is None:
+        return False
+    total = page.get("backbone_hits")
+    if total is None:
+        total = getattr(sampler, "count", 0)
+    return bool(total and total > 0 and deferred < 0.02 * total)
+
+
+def _has_current_energy_certificate(validation, *, expected_policy_sha256=None):
+    policy = validation.get("energy_policy_sha256")
     requirements = validation.get("requirements") or {}
     energy = validation.get("native_pair_energy")
-    return (isinstance(energy, dict)
-            and validation.get("energy_policy_sha256") == ENERGY_POLICY_SHA256
-            and requirements.get("energy_policy_sha256") == ENERGY_POLICY_SHA256
-            and energy.get("energy_policy_sha256") == ENERGY_POLICY_SHA256
+    return (isinstance(policy, str) and policy in POLICY_REGISTRY
+            and (expected_policy_sha256 is None or policy == expected_policy_sha256)
+            and isinstance(energy, dict) and isinstance(requirements, dict)
+            and requirements.get("energy_policy_sha256") == policy
+            and energy.get("energy_policy_sha256") == policy
             and energy.get("candidate_and_parent_complete") is True
             and energy.get("new_unfavorable_repulsive_pairs") == []
             and bool(validation.get("candidate_structure_sha256"))
@@ -120,10 +208,15 @@ class _LigandPool:
     peptide_predecessors: set
     seen: set = field(default_factory=set)
     bank_reference: dict = field(default_factory=dict)
-    expanded_banks: dict = field(default_factory=dict)
+    direct_bank: PlacementBank | None = None
+    direct_bank_reference: dict = field(default_factory=dict)
+    expanded_banks: OrderedDict = field(default_factory=OrderedDict)
+    expanded_bank_paths: dict[int, Path] = field(default_factory=dict)
+    delivered_bank_paths: set = field(default_factory=set)
     past_edits: set = field(default_factory=set)
     live_goals: dict = field(default_factory=dict)
-    goal_cache: dict = field(default_factory=dict)
+    goal_cache: OrderedDict = field(default_factory=OrderedDict)
+    tier1_field: object = None
     build_seconds: float = 0.
 
     @classmethod
@@ -261,12 +354,72 @@ class DesignEngine:
     def __init__(self, *, python_bin, repo_path, database_path, cg_atommap,
                  output_dir, asset_root=None, require_index=False, multi_site=True,
                  binder_chain=None, ligand_chain=None, scan_workers=None,
-                 compiled_catalog=None, pl_catalog=None, pl_query_groups=None,
+                 compiled_catalog=None, unified_catalog=None, pl_catalog=None, pl_query_groups=None,
                  indexed_backbone_gate="exact", goal_context=None, compiled_pl_catalog=None,
                  rotamer_policy="random", source_channels="all", pl_backbone_gate="none",
-                 typed_tolerances=None, interaction_validation=None):
+                 typed_tolerances=None, interaction_validation=None,
+                 edit_count_fallback: bool = True, staged_search: bool = True,
+                 max_goal_page_width: int | None = _UNSET,
+                 cleanup_superseded_banks: bool = True,
+                 keep_placement_banks: bool = False,
+                 max_admissions_per_draw: int | None = _UNSET,
+                 max_draw_seconds: float | None = _UNSET,
+                 tier1_prescreen: bool = _UNSET,
+                 tier1_temperature: float = _UNSET,
+                 tier1_top_k_per_site_aa: int | None = _UNSET):
         if type(multi_site) is not bool:
             raise ValueError("vdm_ligand.multi_site must be a boolean.")
+        if type(edit_count_fallback) is not bool:
+            raise ValueError("vdm_ligand.edit_count_fallback must be a boolean.")
+        if type(staged_search) is not bool:
+            raise ValueError("vdm_ligand.staged_search must be a boolean.")
+        if type(cleanup_superseded_banks) is not bool:
+            raise ValueError("vdm_ligand.cleanup_superseded_banks must be a boolean.")
+        if type(keep_placement_banks) is not bool:
+            raise ValueError("vdm_ligand.keep_placement_banks must be a boolean.")
+        self.edit_count_fallback = edit_count_fallback
+        self.staged_search = staged_search
+        self.max_goal_page_width = _resolve_optional_positive_int(
+            max_goal_page_width,
+            env_var="VDM_DESIGN_MAX_GOAL_PAGE_WIDTH",
+            default=_DEFAULT_MAX_GOAL_PAGE_WIDTH,
+            name="vdm_ligand.max_goal_page_width",
+        )
+        self.cleanup_superseded_banks = cleanup_superseded_banks
+        self.keep_placement_banks = keep_placement_banks
+        self.max_admissions_per_draw = _resolve_optional_positive_int(
+            max_admissions_per_draw,
+            env_var="VDM_DESIGN_MAX_ADMISSIONS_PER_DRAW",
+            default=_DEFAULT_MAX_ADMISSIONS_PER_DRAW,
+            name="vdm_ligand.max_admissions_per_draw",
+        )
+        self.max_draw_seconds = _resolve_optional_positive_float(
+            max_draw_seconds,
+            env_var="VDM_DESIGN_MAX_DRAW_SECONDS",
+            default=_DEFAULT_MAX_DRAW_SECONDS,
+            name="vdm_ligand.max_draw_seconds",
+        )
+        self.tier1_prescreen = _resolve_optional_bool(
+            tier1_prescreen,
+            env_var="VDM_DESIGN_TIER1_PRESCREEN",
+            default=_DEFAULT_TIER1_PRESCREEN,
+            name="vdm_ligand.tier1_prescreen",
+        )
+        resolved_temp = _resolve_optional_positive_float(
+            tier1_temperature,
+            env_var="VDM_DESIGN_TIER1_TEMPERATURE",
+            default=_DEFAULT_TIER1_TEMPERATURE,
+            name="vdm_ligand.tier1_temperature",
+        )
+        if resolved_temp is None or resolved_temp <= 0:
+            raise ValueError("vdm_ligand.tier1_temperature must be a positive finite number.")
+        self.tier1_temperature = float(resolved_temp)
+        self.tier1_top_k_per_site_aa = _resolve_optional_positive_int(
+            tier1_top_k_per_site_aa,
+            env_var="VDM_DESIGN_TIER1_TOP_K_PER_SITE_AA",
+            default=_DEFAULT_TIER1_TOP_K_PER_SITE_AA,
+            name="vdm_ligand.tier1_top_k_per_site_aa",
+        )
         if rotamer_policy not in {"random", "representatives_first"}:
             raise ValueError("rotamer_policy must be random or representatives_first")
         if source_channels not in {"all", "combs", "combs_exact"}:
@@ -294,28 +447,33 @@ class DesignEngine:
         self.python_bin = Path(python_bin).expanduser().absolute()
         if not self.python_bin.is_file():
             raise ValueError("vdm_ligand python_bin must identify the Designer interpreter")
-        self.repo_path = Path(repo_path).expanduser().resolve(strict=True)
+        self.repo_path = Path(repo_path).expanduser().resolve()
         self.database_path = Path(database_path).expanduser().resolve(strict=True)
         self.cg_atommap = Path(cg_atommap).expanduser().resolve(strict=True)
         self.index = None
         self._session = None
         self._native_observer = None
+        self._observer_lock = threading.Lock()
+        self._fast_observers = OrderedDict()
+        # The controller may prepare the next parent while a speculative
+        # worker still admits candidates from the current draw.
+        self._observer_context = threading.local()
         self._validation_native_identity = None
         self._validation_native_protocol = None
         self.validation_stats = Counter()
         self._parsed = None
         self.library_references = {}
-        self.backend_source_sha256 = None
+        self.backend_source_sha256 = source_digest(BACKEND)
         if asset_root is not None and eligible_installation(multi_site, compiled_catalog, pl_catalog, compiled_pl_catalog,
-                                 pl_query_groups, goal_context):
+                                 pl_query_groups, goal_context, unified_catalog):
             self.index, ref = installed_index(self.database_path, self.cg_atommap, self.repo_path, asset_root, required=require_index)
             if self.index:
-                self.backend_source_sha256 = source_digest(self.index["backend"])
                 self.library_references["installation"] = ref
                 self.library_references["protein_roles"] = file_reference(self.index["protein_roles"])
                 self.library_references["conformers"] = file_reference(
                     Path(self.index["conformers"]) / "conformers.json")
                 compiled_catalog = self.index["compiled_catalog"]
+                unified_catalog = self.index.get("unified_catalog")
                 pl_catalog, pl_query_groups = self.index["pl_catalog"], self.index["pl_query_groups"]
                 compiled_pl_catalog = self.index["compiled_pl_catalog"]
                 logger.info("vdm_ligand installed index %s backend=%s", ref, self.index["backend"])
@@ -323,7 +481,11 @@ class DesignEngine:
             interaction_validation = self.index.get("interaction_validation")
         if interaction_validation is None and os.environ.get("VDM_DESIGN_INTERACTION_VALIDATION"):
             interaction_validation = json.loads(Path(os.environ["VDM_DESIGN_INTERACTION_VALIDATION"]).read_text())
+        if interaction_validation is None:
+            interaction_validation = {"mode": "fast_physical", "config": {}}
         self.interaction_validation = interaction_configuration(interaction_validation)
+        self.unified_catalog = (None if unified_catalog is None else
+                                Path(unified_catalog).expanduser().resolve(strict=True))
         self.compiled_catalog = None if compiled_catalog is None else Path(compiled_catalog).expanduser().resolve(strict=True)
         self.pl_catalog = None if pl_catalog is None else Path(pl_catalog).expanduser().resolve(strict=True)
         self.compiled_pl_catalog = (None if compiled_pl_catalog is None else
@@ -332,9 +494,12 @@ class DesignEngine:
             raise ValueError("vdm_ligand compiled_pl_catalog requires its source pl_catalog")
         self.pl_query_groups = None if pl_query_groups is None else Path(pl_query_groups).expanduser().resolve(strict=True)
         self.goal_context = None if goal_context is None else Path(goal_context).expanduser().resolve(strict=True)
-        if (self.pl_catalog is None) != (self.pl_query_groups is None):
-            raise ValueError("vdm_ligand requires pl_catalog and pl_query_groups together.")
-        if self.pl_catalog is not None and not multi_site:
+        if self.pl_query_groups is not None and self.pl_catalog is None and self.unified_catalog is None:
+            raise ValueError("vdm_ligand pl_query_groups requires pl_catalog or unified_catalog.")
+        if self.pl_catalog is not None and self.pl_query_groups is None and (
+                self.unified_catalog is None or self.goal_context is None):
+            raise ValueError("vdm_ligand pl_catalog requires pl_query_groups.")
+        if (self.pl_catalog is not None or self.unified_catalog is not None) and not multi_site:
             raise ValueError("vdm_ligand PL observations require multi_site and the native placement bank.")
         if self.goal_context is not None and (not multi_site or self.compiled_catalog is None):
             raise ValueError("vdm_ligand goal_context requires multi_site and a complete compiled_catalog.")
@@ -343,8 +508,11 @@ class DesignEngine:
         self.indexed_backbone_gate = indexed_backbone_gate
         if self.compiled_catalog is not None:
             self.library_references["compiled_catalog"] = file_reference(self.compiled_catalog / "catalog.json")
+        if self.unified_catalog is not None:
+            self.library_references["unified_catalog"] = file_reference(self.unified_catalog / "manifest.json")
         if self.pl_catalog is not None:
             self.library_references["pl_catalog"] = file_reference(self.pl_catalog / "build.json")
+        if self.pl_query_groups is not None:
             self.library_references["pl_query_groups"] = file_reference(self.pl_query_groups)
         if self.compiled_pl_catalog is not None:
             self.library_references["compiled_pl_catalog"] = file_reference(self.compiled_pl_catalog / "catalog.json")
@@ -389,13 +557,88 @@ class DesignEngine:
             if not (self.database_path / entry["cg"]).is_dir():
                 raise ValueError(f"vdm_ligand database is missing chemical group {entry['cg']!r}.")
 
+    def _protected_bank_paths(self, pool, extra=()):
+        protected = set()
+        for path in extra:
+            if path is not None:
+                protected.add(Path(path).resolve())
+        if pool is not None:
+            for attr in ("placements", "direct_bank"):
+                bank = getattr(pool, attr, None)
+                if bank is not None and getattr(bank, "path", None) is not None:
+                    protected.add(Path(bank.path).resolve())
+            for path in getattr(pool, "delivered_bank_paths", ()):
+                if path is not None:
+                    protected.add(Path(path).resolve())
+        retained = getattr(self, "_retained", None)
+        if isinstance(retained, dict):
+            for key in ("bank", "direct_bank"):
+                ref = retained.get(key)
+                if isinstance(ref, dict) and ref.get("path"):
+                    protected.add(Path(ref["path"]).resolve())
+        return protected
+
+    def _cleanup_bank_dir(self, bank_path, *, protected):
+        if not getattr(self, "cleanup_superseded_banks", True):
+            return False
+        output_dir = getattr(self, "output_dir", None)
+        if output_dir is None or bank_path is None:
+            return False
+        resolved = Path(bank_path).resolve()
+        if resolved in protected:
+            return False
+        bank_dir = resolved.parent
+        try:
+            out_resolved = output_dir.resolve()
+        except OSError:
+            return False
+        if bank_dir.parent != out_resolved or not bank_dir.is_dir():
+            return False
+        if resolved.name != "placements.sqlite":
+            return False
+        shutil.rmtree(bank_dir, ignore_errors=True)
+        return True
+
+    def _cleanup_pool_expansions(self, pool, *, extra_protected=()):
+        if pool is None or not getattr(self, "cleanup_superseded_banks", True):
+            return
+        page_paths = getattr(pool, "expanded_bank_paths", None)
+        cache = getattr(pool, "expanded_banks", None)
+        widths = set()
+        if page_paths:
+            widths.update(w for w in page_paths if w > 0)
+        if cache:
+            widths.update(w for w in cache if w > 0)
+        if not widths:
+            return
+        protected = self._protected_bank_paths(pool, extra=extra_protected)
+        for w in sorted(widths):
+            path = page_paths.get(w) if page_paths else None
+            if path is None and cache and w in cache:
+                path = cache[w].path
+            if path is None:
+                continue
+            if self._cleanup_bank_dir(path, protected=protected):
+                if cache is not None:
+                    cache.pop(w, None)
+                if page_paths is not None:
+                    page_paths.pop(w, None)
+
     def shutdown(self):
-        if self._native_observer is not None:
-            self._native_observer.close()
+        if not getattr(self, "keep_placement_banks", False):
+            self._cleanup_pool_expansions(getattr(self, "combination_pool", None))
+        with self._observer_lock, ExitStack() as observers:
+            for observer in self._fast_observers.values():
+                observers.callback(observer.close)
+            if self._native_observer is not None and not self._fast_observers:
+                observers.callback(self._native_observer.close)
+            self._fast_observers.clear()
             self._native_observer = None
         if self._session is not None:
             self._drain()
             self._session = None
+
+    close = shutdown
 
     def _require_interaction_validation(self):
         if self.interaction_validation is None:
@@ -404,35 +647,89 @@ class DesignEngine:
                 "Configure it in the installation, constructor or VDM_DESIGN_INTERACTION_VALIDATION; "
                 "a proximity-only proposal will not be dispatched.")
 
-    def _interaction_observer(self):
+    def _query_groups(self, live):
+        context = live.get("context") or {}
+        return ((live.get("groups") or {}).get("path") or self.pl_query_groups
+                or context.get("ligand_query_groups", {}).get("path")
+                or self.library_references.get("goal_ligand_query_groups", {}).get("path"))
+
+    def _fast_defaults(self, features, pool):
+        live = getattr(pool, "live_goals", None) or {}
+        context = live.get("context") or {}
+        groups = self._query_groups(live)
+        roles = ((self.index or {}).get("protein_roles")
+                 or context.get("amino_acid_roles", {}).get("path")
+                 or self.library_references.get("goal_amino_acid_roles", {}).get("path"))
+        binder = self.binder_chain or features.get("receptor_chain")
+        target = self.ligand_chain or features.get("ligand_chain")
+        defaults = {"covalent_bonds": features.get("covalent_bonds", ())}
+        if binder:
+            defaults["binder_chains"] = [binder]
+        if target:
+            defaults["target_chains"] = [target]
+        if groups:
+            defaults["ligand_query_groups"] = str(groups)
+        if roles:
+            defaults["protein_roles"] = str(roles)
+        return interaction_configuration({"mode": "fast_physical", "config": defaults})["config"]
+
+    def _interaction_observer(self, features=None, pool=None):
         self._require_interaction_validation()
-        if (self._native_observer is not None
-                and self._native_observer.settings != interaction_configuration(self.interaction_validation)):
-            raise ValueError("The interaction observer configuration changed within an active trajectory")
-        if self._native_observer is None:
-            self._native_observer = NativeObserver(self.interaction_validation,
-                                                   self.output_dir / "interaction-validation")
-        return self._native_observer
+        settings = interaction_configuration(self.interaction_validation)
+        directory = self.output_dir / "interaction-validation"
+        fast = settings.get("mode") == "fast_physical"
+        if fast:
+            defaults = getattr(self._observer_context, "fast_config", None)
+            if features is not None or pool is not None or defaults is None:
+                defaults = self._fast_defaults(features or {}, pool or self.combination_pool)
+                self._observer_context.fast_config = defaults
+            key = digest({"mode": "fast_physical", "config": {**defaults, **settings["config"]}})
+        with self._observer_lock:
+            observer = self._native_observer
+            # External observers must stay bound to one command and configuration.
+            if observer is not None and observer.settings != settings:
+                if not fast or observer.settings.get("mode") != "fast_physical":
+                    raise ValueError("The interaction observer configuration changed within an active trajectory")
+            if fast:
+                observer = self._fast_observers.get(key)
+                if observer is None:
+                    observer = open_observer(settings, directory, default_fast_config=defaults)
+                    self._fast_observers[key] = observer
+                    if len(self._fast_observers) > 4:
+                        _, evicted = self._fast_observers.popitem(last=False)
+                        evicted.close()
+                else:
+                    self._fast_observers.move_to_end(key)
+            elif observer is None:
+                observer = open_observer(settings, directory)
+            self._native_observer = observer
+            return observer
+
+    def _designer_command(self):
+        # The scientific interpreter can be older than the host. Do not put
+        # host site-packages or an external Designer on its import path.
+        env = os.environ.copy()
+        env.setdefault("VDM_DESIGN_NATIVE_CACHE", str(self.output_dir / ".vdm-native"))
+        return [str(self.python_bin), "-IB", str(SAMPLER)], env
 
     def _start_designer(self):
         if self._session is None:
-            backend = self.index["backend"]
-            env = dict(os.environ, PYTHONPATH=backend, PYTHONDONTWRITEBYTECODE="1")
+            command, env = self._designer_command()
             self.output_dir.mkdir(parents=True, exist_ok=True)
-            self._session = DesignerSession([str(self.python_bin), "-m", SAMPLER],
-                                            backend, env, self.output_dir)
+            self._session = DesignerSession(command, self.output_dir, env, self.output_dir)
             self._drain = weakref.finalize(self, self._session.close)
 
-    def _sample(self, features):
-        for reference in self.library_references.values():
-            validate_reference(reference)
+    def _sample(self, features, *, validate_library=True):
+        if validate_library:
+            for reference in self.library_references.values():
+                validate_reference(reference)
         output = self.output_dir / uuid.uuid4().hex
         output.mkdir(parents=True)
         log = output / "designer.log"
         bank_path = output / "placements.sqlite"
         live = features.get("live_goals")
         goals = live["context"] if live else self.library_references.get("goal_context")
-        groups = live["groups"]["path"] if live else self.pl_query_groups
+        groups = self._query_groups(live or {})
         bank_args = ["--indexed_backbone_gate", self.indexed_backbone_gate]
         if self.source_channels != "all":
             bank_args += ["--source_channels", self.source_channels]
@@ -442,8 +739,17 @@ class DesignEngine:
             bank_args += ["--pl_typed_tolerances", json.dumps(self.typed_tolerances, allow_nan=False)]
         if self.compiled_catalog is not None:
             bank_args += ["--compiled_catalog", str(self.compiled_catalog)]
+        if self.unified_catalog is not None:
+            bank_args += ["--unified_catalog", str(self.unified_catalog)]
+        direct_only = features.get("direct_only", False)
+        if direct_only:
+            bank_args.append("--direct_only")
+        if features.get("reuse_direct_bank"):
+            bank_args += ["--reuse_direct_bank", str(features["reuse_direct_bank"])]
         if self.pl_catalog is not None:
-            bank_args += ["--pl_catalog", str(self.pl_catalog), "--pl_query_groups", str(groups)]
+            bank_args += ["--pl_catalog", str(self.pl_catalog)]
+        if groups and (self.pl_catalog is not None or self.unified_catalog is not None):
+            bank_args += ["--pl_query_groups", str(groups)]
         if self.compiled_pl_catalog is not None:
             bank_args += ["--compiled_pl_catalog", str(self.compiled_pl_catalog)]
         if goals:
@@ -458,7 +764,7 @@ class DesignEngine:
                 "residue_positions": features["residue_positions"],
                 "allowed_residue_numbers": sorted(features["positions"]),
                 "excluded_aas": sorted(features["excluded_aas"]),
-                **({"goal_page": features.get("goal_page", 8)} if goals else {}),
+                **({"goal_page": features.get("goal_page", 8)} if goals and not direct_only else {}),
                 **({"clash_contract": features["clash_contract"]} if "clash_contract" in features else {}),
             }, allow_nan=False))
             bank_args += ["--defer_clashes", "--placement_bank", str(bank_path),
@@ -471,10 +777,10 @@ class DesignEngine:
             self._start_designer()
             code = self._session.request(argv, log)
         else:
-            env = dict(os.environ, PYTHONPATH=str(self.repo_path), PYTHONDONTWRITEBYTECODE="1")
+            command, env = self._designer_command()
             with log.open("w") as stream:
-                code = subprocess.run([str(self.python_bin), "-m", SAMPLER, *argv],
-                                      env=env, cwd=self.repo_path, stdout=stream,
+                code = subprocess.run([*command, *argv],
+                                      env=env, cwd=self.output_dir, stdout=stream,
                                       stderr=subprocess.STDOUT, check=False).returncode
         statuses = []
         logged_error = False
@@ -494,7 +800,12 @@ class DesignEngine:
                 if (not compact or reference.get("context", {}).get("context_sha256") !=
                         goals["sha256"]):
                     raise ValueError("vdm_ligand placement bank did not bind the requested native goals")
-                if reference.get("traversal", {}).get("width") != features.get("goal_page", 8):
+                traversal = reference.get("traversal", {})
+                if direct_only:
+                    if (traversal.get("width") != 0 or traversal.get("stage") != "direct_only"
+                            or traversal.get("complete") is not False):
+                        raise ValueError("vdm_ligand Designer did not acknowledge direct_only traversal")
+                elif traversal.get("width") != features.get("goal_page", 8):
                     raise ValueError("vdm_ligand Designer did not acknowledge the requested traversal")
             legacy = (metadata.get("schema") == "astrolabe.vdm_ligand_placement_bank.v1"
                       and metadata.get("coordinate_semantics") == "PDB-3dp-parsed-float32"
@@ -563,71 +874,454 @@ class DesignEngine:
             seen.update(features.get("batch_reservations") or ())
             views = {}
 
-            def view(bank):
-                if bank.path not in views:
+            _UNSET = object()
+
+            def close_view(bank_path):
+                for key in [k for k in views if k[0] == bank_path]:
+                    sampler, kernel = views.pop(key)
+                    kernel.close()
+                    sampler.close()
+
+            def view(bank, *, tier1_prune=True, tier1_top_k=_UNSET):
+                tier1_enabled = getattr(self, "tier1_prescreen", _DEFAULT_TIER1_PRESCREEN)
+                tier1_temp = getattr(self, "tier1_temperature", _DEFAULT_TIER1_TEMPERATURE)
+                eff_top_k = (
+                    getattr(self, "tier1_top_k_per_site_aa", _DEFAULT_TIER1_TOP_K_PER_SITE_AA)
+                    if tier1_top_k is _UNSET
+                    else tier1_top_k
+                )
+                key = (bank.path, bool(tier1_prune), eff_top_k)
+                if key not in views:
+                    if tier1_enabled and getattr(pool, "tier1_field", None) is None and getattr(pool, "model", None) is not None:
+                        qg_path = self._query_groups(getattr(pool, "live_goals", None) or {})
+                        pool.tier1_field = ParentField.from_parent(
+                            pool, features, ligand_query_groups_path=qg_path,
+                        )
                     weighted = WeightedSites(bank, features["positions"].keys(), features["excluded_aas"],
                                              rotamer_policy=self.rotamer_policy)
                     resources.callback(weighted.close)
-                    sampler = EligibleSites(weighted, pool, features["ligand_chain"], edit_budget=budget)
+                    sampler = EligibleSites(
+                        weighted,
+                        pool,
+                        features["ligand_chain"],
+                        edit_budget=budget,
+                        tier1_prescreen=tier1_enabled,
+                        tier1_temperature=tier1_temp,
+                        tier1_top_k_per_site_aa=eff_top_k,
+                        tier1_prune=tier1_prune,
+                    )
                     kernel = CompatibleSites(sampler, pool, features["ligand_chain"], sequence)
-                    kernel.admission = InteractionAdmission(self, features, pool, kernel.goal_order)
+                    kernel.admission = InteractionAdmission(self, features, pool, kernel.goal_order, False)
                     resources.callback(kernel.close)
-                    views[bank.path] = sampler, kernel
-                return views[bank.path]
+                    views[key] = sampler, kernel
+                return views[key]
+
+            # Keep pages for the lifetime of their open views. A fallback
+            # count can revisit even pages evicted from the parent LRU.
+            pages = dict(pool.expanded_banks)
+            page_paths = getattr(pool, "expanded_bank_paths", {})
+            direct_bank = getattr(pool, "direct_bank", None)
+            settings = getattr(self, "interaction_validation", None)
+            mode = settings.get("mode", "external") if settings else "fast_physical"
+            fallback = getattr(self, "edit_count_fallback", True)
+            max_page_width = getattr(self, "max_goal_page_width", _DEFAULT_MAX_GOAL_PAGE_WIDTH)
+            cleanup_superseded = getattr(self, "cleanup_superseded_banks", True)
+            max_admissions = getattr(self, "max_admissions_per_draw", _DEFAULT_MAX_ADMISSIONS_PER_DRAW)
+            max_seconds = getattr(self, "max_draw_seconds", _DEFAULT_MAX_DRAW_SECONDS)
+
+            def traversal(bank):
+                if bank.compact:
+                    return (bank.metadata.get("goal_reference") or {}).get("traversal")
+
+            def expand(width, *, allow_build=True):
+                if width not in pages and width in page_paths and page_paths[width].is_file():
+                    pages[width] = PlacementBank(page_paths[width])
+                if width not in pages:
+                    if not allow_build:
+                        return None
+                    request = {**features, "goal_page": width, "live_goals": pool.live_goals,
+                               "clash_contract": pool.immutable_clash_contract(features["positions"].values())}
+                    if direct_bank is not None:
+                        request["reuse_direct_bank"] = direct_bank.path
+                    if getattr(pool, "bank_reference", None) or direct_bank is not None:
+                        pages[width] = self._sample(request, validate_library=False)
+                    else:
+                        pages[width] = self._sample(request)
+                    page_paths[width] = pages[width].path
+                bank = pages[width]
+                cache = pool.expanded_banks
+                cache.pop(width, None)
+                cache[width] = bank
+                if cleanup_superseded and width > 0:
+                    # Open the wider page cleanly before closing/deleting superseded narrower pages.
+                    view(bank)
+                    superseded = sorted({
+                        w for w in (*page_paths.keys(), *pages.keys(), *cache.keys())
+                        if 0 < w < width
+                    })
+                    protected = self._protected_bank_paths(pool, extra=(bank.path,))
+                    for old_width in superseded:
+                        old_path = page_paths.get(old_width)
+                        if old_path is None:
+                            old_bank = pages.get(old_width) or cache.get(old_width)
+                            old_path = old_bank.path if old_bank is not None else None
+                        if old_path is None:
+                            continue
+                        if Path(old_path).resolve() in protected:
+                            continue
+                        close_view(old_path)
+                        if self._cleanup_bank_dir(old_path, protected=protected):
+                            pages.pop(old_width, None)
+                            cache.pop(old_width, None)
+                            page_paths.pop(old_width, None)
+                elif len(cache) > 4:
+                    # Pin both the active page and the complete domain.
+                    oldest = next(key for key, item in cache.items()
+                                  if key != width and not traversal(item)["complete"])
+                    del cache[oldest]
+                return bank
+
+            def next_width_for(current_width):
+                step_width = 8 if current_width == 0 else current_width * 8
+                has_step = (step_width in pages
+                            or (step_width in page_paths and page_paths[step_width].is_file()))
+                if not has_step:
+                    cached_widths = sorted(
+                        w for w in (set(pages) | {k for k, p in page_paths.items() if p.is_file()})
+                        if w > current_width and (max_page_width is None or w <= max_page_width)
+                    )
+                    if cached_widths:
+                        return cached_widths[0]
+                return step_width
+
+            def page_state(bank, sampler):
+                page = traversal(bank)
+                complete = not page or bool(page.get("complete"))
+                width = page["width"] if page else None
+                next_width = next_width_for(width) if (width is not None and not complete) else None
+                capped = (
+                    not complete
+                    and (
+                        (max_page_width is not None and next_width is not None and next_width > max_page_width)
+                        or _near_complete_page(page, sampler)
+                    )
+                )
+                return page, complete, width, next_width, capped, (complete or capped)
 
             def draw(seed):
                 nonlocal reused
+                # Share feedback across pages and counts, never across window draws.
+                draw_rejections = OrderedDict()
                 started = time.perf_counter()
-                bank = pool.placements
+                draw_budget = DrawBudget(
+                    max_admissions=max_admissions,
+                    max_seconds=max_seconds,
+                    started=started,
+                )
+                if settings and mode == "fast_physical":
+                    self._observer_context.fast_config = self._fast_defaults(features, pool)
                 rng = random if seed is None else random.Random(seed)
+                initial, _ = view(pool.placements)
+                first_page = traversal(pool.placements)
+                # Partial pages can omit whole sites. Draw against the parent
+                # mask until the complete domain is known.
+                partial = first_page and not first_page["complete"]
+                limit = min(budget, len(features["positions"]) if partial else len(initial.sites))
+                if limit < 1:
+                    raise self.infeasible("vdm_ligand_no_eligible_placements",
+                                          "No eligible placement for this parent and mask.")
+                primary = self._draw_edit_count(rng, limit)
+                alternatives = []
+                if fallback:
+                    alternatives = [n for n in range(1, limit + 1) if n != primary]
+                    rng.shuffle(alternatives)
+                tried = [primary]
                 expansions = 0
-                edit_count = None
+                selected = None
+                edit_count = primary
+                visited_widths = []
+                any_eligible_site = False
+                tier1_pruned_any = False
+                widest_bank = pool.placements
+                widest_rank = -1
+
+                def note_visited(cur_b, cur_s, cur_w):
+                    nonlocal tier1_pruned_any, widest_bank, widest_rank
+                    st = getattr(cur_s, "eligibility_stats", None) or {}
+                    if st.get("tier1_outlier_pruned", 0) > 0 or st.get("tier1_topk_pruned", 0) > 0:
+                        tier1_pruned_any = True
+                    rank = 0 if cur_w is None else int(cur_w)
+                    if rank >= widest_rank:
+                        widest_rank = rank
+                        widest_bank = cur_b
+
+                # Reserve part of the draw budget for alternatives when fallback is active
+                # so a stuck primary count cannot starve easier fallback counts.
+                if alternatives and (max_admissions is not None or max_seconds is not None):
+                    primary_adm = max(1, max_admissions // 2) if max_admissions is not None else None
+                    primary_sec = (max_seconds * 0.5) if max_seconds is not None else None
+                    draw_budget.set_scope(max_admissions=primary_adm, max_seconds=primary_sec)
+                else:
+                    primary_adm = max_admissions
+                    primary_sec = max_seconds
+                    draw_budget.clear_scope()
+                primary_deadline = (started + primary_sec) if primary_sec is not None else None
+
+                bank = pool.placements
                 while True:
                     sampler, compatible = view(bank)
                     cap = min(budget, len(sampler.sites))
-                    page = ((bank.metadata.get("goal_reference") or {}).get("traversal")
-                            if bank.compact else None)
-                    complete = not page or page["complete"]
-                    if edit_count is None:
-                        # A partial page can omit whole sites. Freeze the draw
-                        # against the parent mask before looking for a witness.
-                        limit = cap if complete else min(budget, len(features["positions"]))
-                        if limit > 0:
-                            edit_count = self._draw_edit_count(rng, limit)
-                    selected = compatible.draw_unique(rng, cap, seen, witnesses_only=not complete,
-                                                      edit_count=edit_count) if cap else None
-                    if selected is not None:
+                    if cap > 0:
+                        any_eligible_site = True
+                    page, complete, width, next_width, capped, terminal = page_state(bank, sampler)
+                    note_visited(bank, sampler, width)
+                    visited_widths.append(None if bank is pool.placements else width)
+                    # On non-terminal stage0_direct, bound attempts to half the primary
+                    # admission budget so a small direct bank cannot starve stage1 expansion.
+                    stage0_subscoped = (
+                        not terminal and width == 0
+                        and primary_adm is not None and primary_adm >= 16
+                    )
+                    if stage0_subscoped:
+                        stage0_adm = min(32, max(8, primary_adm // 2))
+                        rem_psec = (
+                            max(0.0, primary_deadline - time.perf_counter())
+                            if primary_deadline is not None else None
+                        )
+                        was_capped, was_reason = draw_budget.capped, draw_budget.cap_reason
+                        draw_budget.set_scope(max_admissions=stage0_adm, max_seconds=rem_psec)
+                    compatible.draw_budget = draw_budget
+                    try:
+                        selected = compatible.draw_unique(
+                            rng, cap, seen, witnesses_only=not terminal,
+                            edit_count=primary, rejection_counts=draw_rejections,
+                        )
+                    finally:
+                        compatible.draw_budget = None
+                    if stage0_subscoped and selected is None:
+                        rem_padm = max(0, primary_adm - draw_budget.attempted)
+                        rem_psec = (
+                            max(0.0, primary_deadline - time.perf_counter())
+                            if primary_deadline is not None else None
+                        )
+                        if rem_padm > 0 and (rem_psec is None or rem_psec > 0.0):
+                            draw_budget.capped = was_capped
+                            draw_budget.cap_reason = was_reason
+                        if alternatives and (max_admissions is not None or max_seconds is not None):
+                            draw_budget.set_scope(max_admissions=rem_padm, max_seconds=rem_psec)
+                        else:
+                            draw_budget.clear_scope()
+                    if selected is not None or terminal or draw_budget.exhausted():
                         break
-                    if complete:
-                        if not cap:
-                            raise self.infeasible("vdm_ligand_no_eligible_placements",
-                                                     "No eligible placement for this parent and mask.")
-                        reason = (CANDIDATES_EXHAUSTED if cap == edit_count == 1
-                                  else "vdm_ligand_edit_count_exhausted")
-                        raise self.infeasible(reason, f"No unseen compatible sequence with {edit_count} edits.")
-                    # No finite page may issue an exhaustion result. Increasing
-                    # width preserves all earlier source assignments and reaches
-                    # the exact full-domain kernel in finitely many expansions.
-                    width = page["width"] * 8
-                    if width not in pool.expanded_banks:
-                        contract = pool.immutable_clash_contract(features["positions"].values())
-                        pool.expanded_banks[width] = self._sample(
-                            {**features, "clash_contract": contract, "goal_page": width,
-                             "live_goals": pool.live_goals})
-                    bank = pool.expanded_banks[width]
+                    bank = expand(next_width)
                     expansions += 1
+
+                if selected is None and not any_eligible_site and not draw_budget.draw_exhausted():
+                    raise self.infeasible("vdm_ligand_no_eligible_placements",
+                                          "No eligible placement for this parent and mask.")
+
+                if selected is None and alternatives and not draw_budget.draw_exhausted():
+                    # Stage-first fallback: reuse already-built banks in ascending width order
+                    # with zero new expansion writes.
+                    alt_banks = [(None, pool.placements)]
+                    seen_widths = set()
+                    for w in visited_widths:
+                        if w is None or w in seen_widths:
+                            continue
+                        if w in pages or (w in page_paths and page_paths[w].is_file()):
+                            seen_widths.add(w)
+                            alt_banks.append((w, None))
+                    for w in sorted(set(pages) | {k for k, p in page_paths.items() if p.is_file()}):
+                        if w > 0 and w not in seen_widths and (max_page_width is None or w <= max_page_width):
+                            seen_widths.add(w)
+                            alt_banks.append((w, None))
+
+                    for alt_idx, alt_count in enumerate(alternatives):
+                        if draw_budget.draw_exhausted():
+                            break
+                        tried.append(alt_count)
+                        remaining_alts = len(alternatives) - alt_idx
+                        rem_adm = draw_budget.remaining_admissions()
+                        rem_sec = draw_budget.remaining_seconds()
+                        alt_adm = max(1, rem_adm // remaining_alts) if rem_adm is not None else None
+                        alt_sec = (rem_sec / remaining_alts) if rem_sec is not None else None
+                        alt_end_adm = (draw_budget.attempted + alt_adm) if alt_adm is not None else None
+                        alt_deadline = (time.perf_counter() + alt_sec) if alt_sec is not None else None
+                        draw_budget.set_scope(max_admissions=alt_adm, max_seconds=alt_sec)
+                        for bank_idx, (w, fixed_bank) in enumerate(alt_banks):
+                            if draw_budget.exhausted():
+                                break
+                            cur_bank = fixed_bank if fixed_bank is not None else expand(w, allow_build=False)
+                            if cur_bank is None:
+                                continue
+                            cur_sampler, cur_compatible = view(cur_bank)
+                            cur_cap = min(budget, len(cur_sampler.sites))
+                            if cur_cap > 0:
+                                any_eligible_site = True
+                            cur_page, cur_complete, cur_width, cur_next, cur_capped, cur_terminal = page_state(
+                                cur_bank, cur_sampler
+                            )
+                            note_visited(cur_bank, cur_sampler, cur_width)
+                            is_last_bank = bank_idx == len(alt_banks) - 1
+                            can_expand_stage1 = (
+                                alt_count == 1 and len(alt_banks) == 1
+                                and not cur_terminal and cur_width == 0 and cur_next is not None
+                            )
+                            alt_terminal = cur_terminal or (is_last_bank and not can_expand_stage1)
+                            # Share fallback budget across stage0 and already-built expanded banks
+                            # (or a pending stage1_shallow expansion for alt_count == 1) so
+                            # stage0_direct cannot starve stage1_shallow.
+                            rem_alt_now = (
+                                alt_end_adm - draw_budget.attempted
+                                if alt_end_adm is not None else None
+                            )
+                            bank_subscoped = (
+                                (not is_last_bank and rem_alt_now is not None and rem_alt_now >= 12)
+                                or (can_expand_stage1 and rem_alt_now is not None and rem_alt_now >= 2)
+                            )
+                            if bank_subscoped:
+                                if can_expand_stage1:
+                                    bank_adm = min(rem_alt_now - 1, max(4, rem_alt_now // 2))
+                                else:
+                                    rem_banks = len(alt_banks) - bank_idx
+                                    bank_adm = max(8, rem_alt_now // (rem_banks + 1))
+                                rem_asec = (
+                                    max(0.0, alt_deadline - time.perf_counter())
+                                    if alt_deadline is not None else None
+                                )
+                                alt_was_capped, alt_was_reason = draw_budget.capped, draw_budget.cap_reason
+                                draw_budget.set_scope(max_admissions=bank_adm, max_seconds=rem_asec)
+                            cur_compatible.draw_budget = draw_budget
+                            try:
+                                selected = cur_compatible.draw_unique(
+                                    rng, cur_cap, seen, witnesses_only=not alt_terminal,
+                                    edit_count=alt_count, rejection_counts=draw_rejections,
+                                )
+                            finally:
+                                cur_compatible.draw_budget = None
+                            if bank_subscoped and selected is None:
+                                rem_aadm = max(0, alt_end_adm - draw_budget.attempted)
+                                rem_asec = (
+                                    max(0.0, alt_deadline - time.perf_counter())
+                                    if alt_deadline is not None else None
+                                )
+                                if rem_aadm > 0 and (rem_asec is None or rem_asec > 0.0):
+                                    draw_budget.capped = alt_was_capped
+                                    draw_budget.cap_reason = alt_was_reason
+                                draw_budget.set_scope(max_admissions=rem_aadm, max_seconds=rem_asec)
+                            if selected is not None:
+                                bank = cur_bank
+                                sampler, compatible = cur_sampler, cur_compatible
+                                cap = cur_cap
+                                page, complete, width, capped = cur_page, cur_complete, cur_width, cur_capped
+                                edit_count = alt_count
+                                break
+                        # Last-resort single-site expansion if primary never reached stage1_shallow.
+                        if (selected is None and alt_count == 1 and len(alt_banks) == 1
+                                and not draw_budget.draw_exhausted()):
+                            base_sampler, _ = view(pool.placements)
+                            _, _, base_w, base_next, _, base_term = page_state(pool.placements, base_sampler)
+                            if not base_term and base_w == 0 and base_next is not None:
+                                expanded_bank = expand(base_next)
+                                expansions += 1
+                                alt_banks.append((base_next, None))
+                                cur_sampler, cur_compatible = view(expanded_bank)
+                                cur_cap = min(budget, len(cur_sampler.sites))
+                                if cur_cap > 0:
+                                    any_eligible_site = True
+                                cur_page, cur_complete, cur_width, _, cur_capped, cur_terminal = page_state(
+                                    expanded_bank, cur_sampler
+                                )
+                                note_visited(expanded_bank, cur_sampler, cur_width)
+                                rem_aadm = (
+                                    max(0, alt_end_adm - draw_budget.attempted)
+                                    if alt_end_adm is not None else None
+                                )
+                                rem_asec = (
+                                    max(0.0, alt_deadline - time.perf_counter())
+                                    if alt_deadline is not None else None
+                                )
+                                if rem_aadm is None or rem_aadm > 0:
+                                    draw_budget.set_scope(max_admissions=rem_aadm, max_seconds=rem_asec)
+                                    cur_compatible.draw_budget = draw_budget
+                                    try:
+                                        selected = cur_compatible.draw_unique(
+                                            rng, cur_cap, seen, witnesses_only=False,
+                                            edit_count=1, rejection_counts=draw_rejections,
+                                        )
+                                    finally:
+                                        cur_compatible.draw_budget = None
+                                    if selected is not None:
+                                        bank = expanded_bank
+                                        sampler, compatible = cur_sampler, cur_compatible
+                                        cap = cur_cap
+                                        page, complete, width, capped = cur_page, cur_complete, cur_width, cur_capped
+                                        edit_count = 1
+                        if selected is not None:
+                            break
+                draw_budget.clear_scope()
+
+                # Before declaring terminal exhaustion, if Tier-1 prescreen pruned any
+                # placements (outlier or top-K), run one clean unpruned-ranking pass
+                # (still sorted by ascending Tier-1 e_rank) so pruned conformers #9+
+                # cannot trigger a false vdm_candidates_exhausted.
+                if selected is None and tier1_pruned_any and not draw_budget.draw_exhausted():
+                    unpruned_bank = widest_bank
+                    unpruned_sampler, unpruned_compatible = view(
+                        unpruned_bank, tier1_prune=False, tier1_top_k=None,
+                    )
+                    unpruned_cap = min(budget, len(unpruned_sampler.sites))
+                    if unpruned_cap > 0:
+                        any_eligible_site = True
+                        unpruned_page, unpruned_complete, unpruned_width, _, unpruned_capped, _ = page_state(
+                            unpruned_bank, unpruned_sampler
+                        )
+                        unpruned_compatible.draw_budget = draw_budget
+                        try:
+                            for ec in list(dict.fromkeys(tried)):
+                                if draw_budget.draw_exhausted():
+                                    break
+                                selected = unpruned_compatible.draw_unique(
+                                    rng, unpruned_cap, seen, witnesses_only=False,
+                                    edit_count=ec, rejection_counts=draw_rejections,
+                                )
+                                if selected is not None:
+                                    bank = unpruned_bank
+                                    sampler, compatible = unpruned_sampler, unpruned_compatible
+                                    cap = unpruned_cap
+                                    page, complete, width, capped = (
+                                        unpruned_page, unpruned_complete, unpruned_width, unpruned_capped
+                                    )
+                                    edit_count = ec
+                                    break
+                        finally:
+                            unpruned_compatible.draw_budget = None
+
+                if selected is None:
+                    if not any_eligible_site:
+                        raise self.infeasible("vdm_ligand_no_eligible_placements",
+                                              "No eligible placement for this parent and mask.")
+                    reason = (CANDIDATES_EXHAUSTED if fallback or cap == primary == 1
+                              else "vdm_ligand_edit_count_exhausted")
+                    raise self.infeasible(reason, f"No unseen compatible sequence for edit counts {tried}.")
+                stage = ("stage0_direct" if width == 0 else "stage3_complete" if complete else
+                         "stage1_shallow" if width <= 8 else "stage2_expanded")
                 edited = list(sequence)
                 for placement, *_ in selected:
                     edited[placement["position"]] = placement["to"]
                 designed = "".join(edited)
                 reason, displaced = pool.clash(selected, features["ligand_chain"])
-                if (reason is not None or designed in seen or len(selected) != edit_count
+                if (reason is not None or designed in seen or not 1 <= len(selected) <= budget
+                        or len(selected) != edit_count
                         or sum(a != b for a, b in zip(designed, sequence)) != edit_count):
                     raise RuntimeError("Constraint search violated the native proposal contract.")
                 validation = compatible.validation_evidence
                 if not validation or validation.get("accepted") is not True:
                     raise RuntimeError("Constraint search returned an interaction-unverified proposal")
                 seen.add(designed)
+                delivered = getattr(pool, "delivered_bank_paths", None)
+                if delivered is not None:
+                    delivered.add(Path(bank.path).resolve())
                 telemetry = {
                     "geometry": "reused" if reused else "built",
                     "geometry_seconds": pool.build_seconds if not reused else 0.,
@@ -639,7 +1333,15 @@ class DesignEngine:
                     "parent_id": features["parent_id"], "source_structure": str(pool.source),
                     "placement_bank": str(bank.path), "draw_seed": seed,
                     "goal_traversal": page, "goal_expansions": expansions,
-                    "sampling_draws": 1, "requested_edit_count": edit_count,
+                    "max_goal_page_width": max_page_width, "goal_page_capped": capped,
+                    "admissions_attempted": draw_budget.attempted,
+                    "budget_capped": draw_budget.capped,
+                    "budget_cap_reason": draw_budget.cap_reason,
+                    "sampling_draws": 1, "requested_edit_count": primary,
+                    "actual_edit_count": len(selected), "edit_count_fallback_used": len(selected) != primary,
+                    "tried_edit_counts": tried, "search_stage": stage,
+                    "direct_bank": str(direct_bank.path) if direct_bank is not None else None,
+                    "observer_mode": mode,
                     "constraint_search": dict(compatible.stats),
                     "repair_witness": compatible.goal_evidence,
                     "rotamer_policy": self.rotamer_policy,
@@ -673,7 +1375,8 @@ class DesignEngine:
                     ("_validation_native_protocol", "native_protocol_sha256"))
         if (validation.get("accepted") is not True
                 or validation.get("schema") != "vdm.validated_proposal.v1"
-                or not _has_current_energy_certificate(validation)):
+                or not _has_current_energy_certificate(
+                    validation, expected_policy_sha256=policy_sha256_for(self.interaction_validation))):
             raise RuntimeError("Native draw did not return a validated proposal certificate")
         for attribute, field in required:
             actual = validation.get(field)
@@ -699,8 +1402,15 @@ class DesignEngine:
             raise ValueError("Parent changed between vdM preparation and sampling")
         pool = _LigandPool.build(live_id, features, model)
         if restored:
+            # Reopening a parent bypasses the initial _sample validation.
+            for reference in self.library_references.values():
+                validate_reference(reference)
             pool.placements = PlacementBank(saved["bank"]["path"])
             pool.bank_reference = saved["bank"]
+            if "direct_bank" in saved:
+                pool.direct_bank_reference = saved["direct_bank"]
+                pool.direct_bank = (pool.placements if saved["direct_bank"] == saved["bank"] else
+                                    PlacementBank(saved["direct_bank"]["path"]))
             pool.live_goals = saved.get("live_goals", {})
             pool.seen.update(saved["seen"])
         else:
@@ -712,8 +1422,18 @@ class DesignEngine:
             if self.goal_context is not None or self.index:
                 source_features = {**features, "live_goals": pool.live_goals,
                                    "clash_contract": pool.immutable_clash_contract(features["positions"].values())}
+                if self.staged_search and self.multi_site:
+                    source_features["direct_only"] = True
             pool.placements = self._sample(source_features)
             pool.bank_reference = file_reference(pool.placements.path)
+            if source_features.get("direct_only"):
+                pool.direct_bank = pool.placements
+                pool.direct_bank_reference = pool.bank_reference
+        if getattr(self, "tier1_prescreen", _DEFAULT_TIER1_PRESCREEN) and pool.model is not None:
+            qg_path = self._query_groups(pool.live_goals)
+            pool.tier1_field = ParentField.from_parent(
+                pool, features, ligand_query_groups_path=qg_path,
+            )
         pool.build_seconds = time.perf_counter() - started
         # Replacing a coordinate file is not accepting a new sequence.
         previous = self.combination_pool
@@ -735,23 +1455,33 @@ class DesignEngine:
                                            if aa != previous_id[2][pos])
         self.combination_pool = pool
         self._retained = None
+        if previous is not None and previous is not pool and not getattr(self, "keep_placement_banks", False):
+            self._cleanup_pool_expansions(previous, extra_protected=self._protected_bank_paths(pool))
         return pool, restored
 
     def _state_identity(self, binding):
         options = {}
         for name, default in (("rotamer_policy", "random"), ("source_channels", "all"),
-                              ("pl_backbone_gate", "none"), ("typed_tolerances", None)):
-            value = getattr(self, name)
+                              ("pl_backbone_gate", "none"), ("typed_tolerances", None),
+                              ("tier1_prescreen", _DEFAULT_TIER1_PRESCREEN),
+                              ("tier1_temperature", _DEFAULT_TIER1_TEMPERATURE),
+                              ("tier1_top_k_per_site_aa", _DEFAULT_TIER1_TOP_K_PER_SITE_AA)):
+            value = getattr(self, name, default)
             if value != default:
                 options[name] = value
+        backend_digest = getattr(self, "backend_source_sha256", None)
+        if backend_digest is None:
+            backend_digest = source_digest(BACKEND)
         return {"binding": binding, "database": str(self.database_path), "groups": self.groups,
                 "designer": str(self.repo_path), "multi_site": self.multi_site,
-                **({"sampling_policy": "compositional-validated-v3"} if self.multi_site else {}),
-                "interaction_energy_policy_sha256": ENERGY_POLICY_SHA256,
+                **({"sampling_policy": "compositional-unified-v4"} if self.multi_site else {}),
+                "edit_count_fallback": getattr(self, "edit_count_fallback", True),
+                "staged_search": getattr(self, "staged_search", True),
+                "interaction_energy_policy_sha256": policy_sha256_for(getattr(self, "interaction_validation", None)),
                 "interaction_validation": getattr(self, "interaction_validation", None),
                 "binder_chain": self.binder_chain, "ligand_chain": self.ligand_chain,
                 "library_references": self.library_references,
-                **({"backend_source_sha256": self.backend_source_sha256} if self.index else {}),
+                "backend_source_sha256": backend_digest,
                 "indexed_backbone_gate": self.indexed_backbone_gate,
                 **({"experimental_options": options} if options else {})}
 
@@ -761,6 +1491,7 @@ class DesignEngine:
             raise ValueError("Checkpoint binding differs from the active standalone run_id")
         pool = self.combination_pool
         saved = self._retained if pool is None else {
+            **({"direct_bank": pool.direct_bank_reference} if pool.direct_bank is not None else {}),
             **({"live_goals": pool.live_goals, "past_edits": sorted(pool.past_edits)}
                if pool.live_goals else {}),
             "identity": list(pool.identity[1:]), "bank": pool.bank_reference, "seen": sorted(pool.seen),
@@ -777,6 +1508,8 @@ class DesignEngine:
         native_protocol = payload.get("native_validation_protocol")
         if saved is not None:
             validate_reference(saved["bank"])
+            if "direct_bank" in saved and saved["direct_bank"] != saved["bank"]:
+                validate_reference(saved["direct_bank"])
             for reference in saved.get("live_goals", {}).values():
                 validate_reference(reference)
         if (self._standalone_run in (None, binding) and self._restored_binding in (None, binding) and
@@ -787,6 +1520,7 @@ class DesignEngine:
             return  # live journal readback; the worker owns its speculative suffix
         self._validation_native_identity = native_identity
         self._validation_native_protocol = native_protocol
+        self._observer_context = threading.local()
         self.combination_pool = None
         self._retained = saved
         self._restored_binding = binding
@@ -804,7 +1538,15 @@ class DesignEngine:
     def open(cls, *, asset_root, cg_atommap, python_bin, output_dir, library_version=None,
              scan_workers=None, binder_chain=None, ligand_chain=None, rotamer_policy="random",
              source_channels="all", pl_backbone_gate="none", typed_tolerances=None,
-             interaction_validation=None):
+             interaction_validation=None, edit_count_fallback: bool = True, staged_search: bool = True,
+             max_goal_page_width: int | None = _UNSET,
+             cleanup_superseded_banks: bool = True,
+             keep_placement_banks: bool = False,
+             max_admissions_per_draw: int | None = _UNSET,
+             max_draw_seconds: float | None = _UNSET,
+             tier1_prescreen: bool = _UNSET,
+             tier1_temperature: float = _UNSET,
+             tier1_top_k_per_site_aa: int | None = _UNSET):
         """Open the indexed installation; library_version pins its manifest SHA-256."""
         index, ref = load_index(asset_root, cg_atommap)
         if library_version is not None and ref["sha256"] != library_version:
@@ -814,7 +1556,16 @@ class DesignEngine:
                    output_dir=output_dir, scan_workers=scan_workers, multi_site=True,
                    binder_chain=binder_chain, ligand_chain=ligand_chain, rotamer_policy=rotamer_policy,
                    source_channels=source_channels, pl_backbone_gate=pl_backbone_gate,
-                   typed_tolerances=typed_tolerances, interaction_validation=interaction_validation)
+                   typed_tolerances=typed_tolerances, interaction_validation=interaction_validation,
+                   edit_count_fallback=edit_count_fallback, staged_search=staged_search,
+                   max_goal_page_width=max_goal_page_width,
+                   cleanup_superseded_banks=cleanup_superseded_banks,
+                   keep_placement_banks=keep_placement_banks,
+                   max_admissions_per_draw=max_admissions_per_draw,
+                   max_draw_seconds=max_draw_seconds,
+                   tier1_prescreen=tier1_prescreen,
+                   tier1_temperature=tier1_temperature,
+                   tier1_top_k_per_site_aa=tier1_top_k_per_site_aa)
 
     def __enter__(self):
         return self
@@ -882,7 +1633,7 @@ class DesignEngine:
         if any(type(pos) is not int or not 0 <= pos < len(ids) for pos in sites) or len(set(sites)) != len(sites):
             raise ValueError("mutable_sites requires unique zero-based indices within the receptor")
         forbidden = {pos for pos, _ in protected}
-        return dict(oligomer=request.assembly or ''.join(model.child_dict), structure=path,
+        features = dict(oligomer=request.assembly or ''.join(model.child_dict), structure=path,
                     sequence=sequences[receptor], receptor=receptor, receptor_chain=receptor,
                     ligand_chain=ligand, ligand_ccd=request.ligand_ccd,
                     positions={ids[pos][0]: pos for pos in sites if pos not in forbidden},
@@ -892,6 +1643,9 @@ class DesignEngine:
                     parent_id=request.parent_id, run_id=request.run_id, validated_parent=(sha, model),
                     covalent_receptor_atoms=protected, covalent_bonds=bonds, ranked=None,
                     proposal_seed=request.seed, edit_budget=request.edit_budget)
+        if self.interaction_validation.get("mode") == "fast_physical":
+            self._observer_context.fast_config = self._fast_defaults(features, None)
+        return features
 
     def materialize(self, sampled, directory, step):
         features, pool, designed, selected, telemetry = sampled
@@ -901,7 +1655,8 @@ class DesignEngine:
         requirements = validation.get("requirements") or {}
         if (validation.get("schema") != "vdm.validated_proposal.v1"
                 or requirements.get("valid") is not True
-                or not _has_current_energy_certificate(validation)
+                or not _has_current_energy_certificate(
+                    validation, expected_policy_sha256=policy_sha256_for(self.interaction_validation))
                 or not self._validation_native_identity or not self._validation_native_protocol
                 or validation.get("native_identity_sha256") != self._validation_native_identity
                 or validation.get("native_protocol_sha256") != self._validation_native_protocol

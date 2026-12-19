@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vdm-design"
-version = "0.2.0"
+version = "0.2.0+astrolabe.165e158"
 description = "Task 260 ligand vdM proposals from native COMBS and PL placement banks"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,6 +12,10 @@ license = {file = "LICENSE"}
 dependencies = ["numpy", "scipy", "biopython>=1.79"]
 
 [project.optional-dependencies]
+sampler = [
+    "numpy>=1.20,<2", "scipy>=1.7,<2", "polars>=0.19", "pyarrow>=10",
+    "pandas>=1.3", "prody>=2.4", "scikit-learn",
+]
 test = ["pytest"]
 
 [project.scripts]
@@ -19,3 +23,6 @@ vdm-design = "vdm_design.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"vdm_design.vdm_core" = ["*.cpp", "NOTICE.txt", "rvrsprot_gpu/constants/*"]

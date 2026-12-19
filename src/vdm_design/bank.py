@@ -3,13 +3,22 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from contextlib import closing
-from itertools import accumulate, groupby
+from itertools import accumulate, groupby, islice
 import json
 import math
 from pathlib import Path
 import sqlite3
 
 import numpy as np
+
+
+def is_goal_only(weighted, pos, aa, path):
+    """Recognize both the bank's identity index and flat path sets."""
+    direct = getattr(weighted, "direct_paths", None)
+    if not direct:
+        return False
+    paths = direct.get((pos, aa), ()) if isinstance(direct, dict) else direct
+    return path not in paths
 
 
 class PlacementBank:
@@ -41,6 +50,8 @@ class PlacementBank:
         self.compact = "coords" in columns
         if not self.compact:
             return
+        self.has_goal_matches = bool(db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='goal_matches'").fetchone())
         self.metadata = {key: json.loads(value) for key, value in db.execute("SELECT key,value FROM metadata")}
         if self.metadata.get("schema") != "astrolabe.vdm_ligand_placement_bank.v2":
             raise ValueError("Unsupported compact vdM placement schema")
@@ -49,11 +60,14 @@ class PlacementBank:
         self.site_rows = {pos: (chain, residue, original) for pos, chain, residue, original
                           in db.execute("SELECT pos,chain,residue,original FROM sites")}
 
-    def materialize(self, db, path):
+    def materialize(self, db, path, *, resolve_pl_source=False):
         """Read one geometry; potentially huge provenance sets stay on disk."""
         if not self.compact:
             encoded, = db.execute("SELECT atoms FROM placements WHERE path=?", (path,)).fetchone()
             placement, names, coords, radii = json.loads(encoded)
+            if resolve_pl_source and isinstance(placement.get("provenance"), dict):
+                from .vdm_core.pl_catalog import materialize_pl_source
+                placement = dict(placement, provenance=materialize_pl_source(placement["provenance"]))
             return placement, tuple(names), np.asarray(coords).reshape(-1, 3), np.asarray(radii)
         pos, residue, aa, score, coordinates, source_id = db.execute(
             "SELECT pos,residue,aa,score,coords,source_id FROM placements WHERE path=?", (path,)
@@ -63,6 +77,9 @@ class PlacementBank:
             details, = db.execute("SELECT details FROM source_records WHERE source_id=?", (source_id,)).fetchone()
             placement = json.loads(details)
             placement["placement_path"] = uri
+            if resolve_pl_source and isinstance(placement.get("provenance"), dict):
+                from .vdm_core.pl_catalog import materialize_pl_source
+                placement["provenance"] = materialize_pl_source(placement["provenance"])
         else:
             reference = self.metadata["goal_reference"]
             cg, offset = next((cg, item["offset"]) for cg, item in reference["cg_offsets"].items()
@@ -84,6 +101,10 @@ class PlacementBank:
             raise ValueError("Compact vdM atom dictionary and coordinate lengths differ")
         return placement, names, coords, radii
 
+    def resolve_pl_provenance(self, db, path, *, strict=False):
+        from .vdm_core.pl_catalog import resolve_bank_pl_source
+        return resolve_bank_pl_source(db, path, self.compact, strict=strict)
+
 
 class WeightedSites:
     """Small identity metadata with all conformations retained in SQLite.
@@ -100,7 +121,14 @@ class WeightedSites:
         self.db = bank.connect()
         try:
             bank.prepare(self.db)
+            self._has_goal_eligible = any(
+                row[1] == "goal_eligible"
+                for row in self.db.execute("PRAGMA table_info(placement_data)")
+            )
             self._index(positions, excluded)
+            self.direct_vdm_paths = self.direct_paths
+            self.polar_representatives = [entry for entry in self.representatives if entry[2] == "polar"]
+            self.removal_representatives = [entry for entry in self.representatives if entry[2] == "removal"]
             self.preferred_paths = {}
             if self.rotamer_policy == "representatives_first":
                 for pos, aa, _kind, _target, path in self.representatives:
@@ -109,11 +137,36 @@ class WeightedSites:
             self.close()
             raise
 
+    def _collect_compact_direct_paths(self, allowed, blocked):
+        db = self.db
+        direct_paths = {}
+        allowed_pos = {pos for pos, (_chain, number, _orig) in self.bank.site_rows.items() if number in allowed}
+        if not allowed_pos:
+            return direct_paths
+        # Packed banks carry an explicit flag even for paths shared by sources.
+        # Older compact banks encode direct observations as negative IDs.
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='placement_data'").fetchone():
+            # Both public views come from this table. Avoid a self-join on
+            # every placement in a large packed page.
+            query = "SELECT pos,aa,path FROM placement_data WHERE is_direct=1"
+            if self._has_goal_eligible:
+                query += " AND goal_eligible=1"
+        elif db.execute("SELECT 1 FROM sqlite_master WHERE name='goal_flags'").fetchone():
+            query = ("SELECT pos,aa,path FROM placements LEFT JOIN goal_flags USING(path) "
+                     "WHERE coalesce(is_direct, source_id < 0)=1")
+        else:
+            query = "SELECT pos,aa,path FROM placements WHERE source_id < 0"
+        for pos, aa, path in db.execute(query + " ORDER BY pos,aa,path"):
+            if pos in allowed_pos and aa not in blocked:
+                direct_paths.setdefault((pos, aa), {})[path] = None
+        return direct_paths
+
     def _index(self, positions, excluded):
         db = self.db
         db.execute("PRAGMA temp_store=FILE")
         db.execute("PRAGMA temp.cache_size=-2048")
         self.representatives = []
+        self.direct_paths = {}
         if self.bank.compact and db.execute(
                 "SELECT 1 FROM sqlite_master WHERE type='table' AND name='goal_representatives'").fetchone():
             allowed, blocked = set(positions), set(excluded)
@@ -135,8 +188,14 @@ class WeightedSites:
                     self.representatives.append((pos, aa, kind, target, path))
             if self.count != self.bank.metadata["count"]:
                 raise ValueError("vdM identity summary does not cover the complete placement bank")
+            self.direct_paths = self._collect_compact_direct_paths(allowed, blocked)
             return
-        self.count, = db.execute("SELECT count(*) FROM placements").fetchone()
+        source_table = "placement_data" if self._has_goal_eligible else "placements"
+        eligible_filter = "goal_eligible=1 AND " if self._has_goal_eligible else ""
+        self.count, = db.execute(
+            f"SELECT count(*) FROM {source_table}"
+            + (" WHERE goal_eligible=1" if self._has_goal_eligible else "")
+        ).fetchone()
         if self.bank.compact:
             allowed = set(positions)
             db.execute("CREATE TEMP TABLE allowed(pos INTEGER PRIMARY KEY)")
@@ -149,8 +208,8 @@ class WeightedSites:
             join_key = "residue"
         db.execute("CREATE TEMP TABLE blocked(aa TEXT PRIMARY KEY)")
         db.executemany("INSERT INTO blocked VALUES(?)", ((aa,) for aa in excluded))
-        eligible = (f" FROM placements JOIN allowed USING({join_key})"
-                    " WHERE aa NOT IN (SELECT aa FROM blocked)")
+        eligible = (f" FROM {source_table} JOIN allowed USING({join_key})"
+                    f" WHERE {eligible_filter}aa NOT IN (SELECT aa FROM blocked)")
         top = None if self.bank.compact else db.execute("SELECT MAX(score)" + eligible).fetchone()[0]
         self.sites = {}
         self.identities = {}
@@ -167,6 +226,7 @@ class WeightedSites:
         if self.bank.compact:
             for (pos, _), weight in self.identity_weights.items():
                 self.sites[pos] = self.sites.get(pos, 0.) + weight
+            self.direct_paths = self._collect_compact_direct_paths(set(positions), set(excluded))
             return
         db.execute("CREATE TEMP TABLE cdf(pos INTEGER, mass REAL, path TEXT,"
                    " PRIMARY KEY(pos, mass, path)) WITHOUT ROWID")
@@ -179,34 +239,89 @@ class WeightedSites:
                     mass += math.exp(max(-30., score - top))
                     db.execute("INSERT INTO cdf VALUES(?,?,?)", (pos, mass, path))
                     aas.add(aa)
+                    self.direct_paths.setdefault((pos, aa), {})[path] = None
                 if pos in self.sites:
                     raise ValueError("Designer placement position has multiple residue directories")
                 self.sites[pos] = mass
                 self.identities[pos] = aas
 
-    def materialize(self, path):
-        return self.bank.materialize(self.db, path)
+    def materialize(self, path, *, resolve_pl_source=False):
+        return self.bank.materialize(self.db, path, resolve_pl_source=resolve_pl_source)
 
-    def values(self, pos, aa, rng):
-        """Try retained goal witnesses, then traverse the complete identity domain.
+    def resolve_pl_provenance(self, path, *, strict=False):
+        return self.bank.resolve_pl_provenance(self.db, path, strict=strict)
 
-        Representatives change traversal order only. Different target and
-        displacement witnesses remain available, as does every other conformer.
-        The legacy random policy retains its original RNG consumption and order.
+    def values(self, pos, aa, rng, *, view=None):
+        """Rotate only nonempty tiers, using the eligible index when supplied.
+
+        representatives_first gives the retained prefix precedence over all
+        other paths. Within the prefix and again in the remainder, direct
+        paths precede goal-only paths. Random policy skips the prefix.
+        When Tier-1 energy ranking is present on the eligible view, conformers
+        within each tier are ordered by ascending Tier-1 energy.
         """
-        preferred = (self.preferred_paths.get((pos, aa), {})
+        domain = self if view is None else view
+        identity = pos, aa
+        preferred = (domain.preferred_paths.get(identity, {})
                      if self.rotamer_policy == "representatives_first" else {})
-        yield from preferred
-        offset = rng.randrange(self.identity_counts[pos, aa])
+        direct = domain.direct_paths.get(identity, {})
+        tier1_ranked = getattr(domain, "tier1_ranked_paths", None)
+        if tier1_ranked and identity in tier1_ranked:
+            ranked = tier1_ranked[identity]
+            emitted = set()
+            if preferred:
+                for path in ranked:
+                    if path in preferred and path in direct:
+                        emitted.add(path)
+                        yield path
+                for path in ranked:
+                    if path in preferred and path not in direct:
+                        emitted.add(path)
+                        yield path
+            if direct and len(direct) < len(ranked):
+                for path in ranked:
+                    if path not in emitted and path in direct:
+                        emitted.add(path)
+                        yield path
+            for path in ranked:
+                if path not in emitted:
+                    yield path
+            return
+        for path in preferred:
+            if path in direct:
+                yield path
+        for path in preferred:
+            if path not in direct:
+                yield path
+        remaining = domain.identity_counts[identity] - len(preferred)
+        if not remaining:
+            return
+        mixed = 0 < len(direct) < domain.identity_counts[identity]
+        if mixed:
+            count = len(direct) - sum(path in direct for path in preferred)
+            if count:
+                start = rng.randrange(count)
+                for lo, hi in ((start, count), (0, start)):
+                    paths = (path for path in direct if path not in preferred)
+                    yield from islice(paths, lo, hi)
+                remaining -= count
+        if not remaining:
+            return
+        # Keep the original bank pivot even for a filtered domain.
+        offset = rng.randrange(self.identity_counts[identity])
+        source_where = ("placement_data WHERE pos=? AND aa=? AND goal_eligible=1"
+                        if self._has_goal_eligible else "placements WHERE pos=? AND aa=?")
         pivot, = self.db.execute(
-            "SELECT path FROM placements WHERE pos=? AND aa=? ORDER BY path LIMIT 1 OFFSET ?",
+            f"SELECT path FROM {source_where} ORDER BY path LIMIT 1 OFFSET ?",
             (pos, aa, offset),
         ).fetchone()
         for operator in (">=", "<"):
             for path, in self.db.execute(
-                    f"SELECT path FROM placements WHERE pos=? AND aa=? AND path{operator}? ORDER BY path",
+                    f"SELECT path FROM {source_where} AND path{operator}? ORDER BY path",
                     (pos, aa, pivot)):
-                if path not in preferred:
+                if path in preferred or (mixed and path in direct):
+                    continue
+                if view is None or view.allows(path):
                     yield path
 
     def close(self):

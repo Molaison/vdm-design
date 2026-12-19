@@ -1,5 +1,12 @@
 # vdm-design
 
+> **Astrolabe compatibility branch** | This branch packages the runtime source tree from
+> `165e158e625a78cc2e545f2efdbc2a9133245c15` with the bundled sampler and its
+> package data. Install the exact commit pinned by Astrolabe with the
+> `sampler` extra. The local version label distinguishes this build from the older
+> `0.2.0` package. The upstream documentation below describes the main branch.
+> See `src/vdm_design/vdm_core/NOTICE.txt` for component provenance.
+
 `vdm-design` generates ligand-anchored protein substitutions and writes the corresponding full-complex sidechain preview. The library, CLI and Astrolabe adapter use the same task 260 sampler. It consumes existing indexed COMBS and protein–ligand observations through the resident Designer process.
 
 The maintained branch is `main`. Version `0.2.0` adds mandatory validation of the actual joint proposal, alongside exact placement and current-parent sequence deduplication. The [candidate repair report](docs/CANDIDATE_REPAIR_20261214.md) explains the COMBS/RIF comparison, concrete failures, fixes and evidence. The [earlier candidate audit](docs/CANDIDATE_FILTER_AUDIT_20261214.md) describes the pre-fix `c99bee0` behavior. The [Astrolabe adapter delivery](integration/astrolabe/README.md) uses the same core.

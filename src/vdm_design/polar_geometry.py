@@ -1,9 +1,14 @@
 """Directional, soft contact ordering on explicitly typed heavy atoms."""
+from collections import defaultdict
+from heapq import nsmallest
+from itertools import chain
 import json
 from pathlib import Path
 
 import numpy as np
 from Bio.SeqUtils import seq1
+
+from .bank import is_goal_only
 
 
 _HEAVY_BASES = {
@@ -49,6 +54,16 @@ def _protein_direction(aa, name, origin, coords, other):
         normal = _unit(np.cross(origin - bases[0], np.asarray(coords[reference]) - bases[0]))
         error += np.abs(np.sum(normal * _unit(other - origin), axis=-1))
     return error
+
+
+def _has_goal_eligible(weighted):
+    flag = getattr(weighted, "_has_goal_eligible", None)
+    if flag is not None:
+        return bool(flag)
+    return any(
+        row[1] == "goal_eligible"
+        for row in weighted.db.execute("PRAGMA table_info(placement_data)")
+    )
 
 
 class PolarGeometry:
@@ -101,46 +116,54 @@ class PolarGeometry:
         error += _protein_direction(aa, name, center, coords, atom)
         return error
 
-    def rank_targets(self, weighted, targets, roles, radius, *, replacement_error=None):
-        """Order eligible page hits without removing any path from the domain.
+    def rank_targets(self, weighted, targets, roles, radius, *, replacement_error=None, per_tier=32):
+        """Retain the exact directional prefix per AA, target and source tier.
 
-        A same-site protein-sidechain target is replaced rather than contacted.
-        Its optional callback ranks removal/replacement using that goal's actual
-        semantics. Missing directional information remains a neutral soft term.
+        Path breaks equal-score ties independently of SQLite scan order. A
+        same-site target uses the replacement proxy instead of contact error.
         """
-        from collections import defaultdict
-
         if not targets:
             return
-        grouped = defaultdict(list)
-        for pos, aa, target, path, blob in weighted.db.execute(
-                "SELECT p.pos,p.aa,m.target_id,p.path,p.coords FROM goal_matches m "
-                "JOIN placements p ON p.path=m.path WHERE m.target_id IN (" +
-                ",".join("?" for _ in targets) + ") ORDER BY p.path,m.target_id", tuple(targets)):
-            if (pos, aa) in weighted.identity_counts and getattr(weighted, "allows", lambda p: True)(path):
-                grouped[aa, target].append((pos, path, blob))
-        for (aa, i), rows in grouped.items():
-            target = targets[i]
-            names, _ = weighted.bank.atom_types[aa]
-            xyz = np.frombuffer(b"".join(row[2] for row in rows), dtype="<f8").reshape(len(rows), len(names), 3)
-            coords = {name: xyz[:, k] for k, name in enumerate(names)}
-            best = np.full(len(rows), np.inf)
-            same_site = np.array([target["kind"] == "protein_sidechain" and
-                                  target.get("chain") == self.receptor and pos == target.get("position")
-                                  for pos, _, _ in rows])
-            for name in names:
-                for donor, acceptor, _ in roles.get((aa, name), ()):
-                    if not ((donor and target["role"] in {"ACCEPTOR", "BOTH"}) or
-                            (acceptor and target["role"] in {"DONOR", "BOTH"})):
-                        continue
-                    errors = self.errors(target, aa, name, coords)
-                    valid = (np.linalg.norm(coords[name] - target["xyz"], axis=-1) <= radius) & ~same_site
-                    best[valid] = np.minimum(best[valid], errors[valid])
-            for n in np.flatnonzero(same_site):
-                row = ({"position": rows[n][0], "to": aa}, names, xyz[n], weighted.bank.atom_types[aa][1])
-                best[n] = 0. if replacement_error is None else float(replacement_error(row))
-            for n in np.argsort(best, kind="stable"):
-                pos, path, _ = rows[n]
+        has_goal_eligible = _has_goal_eligible(weighted)
+        source_table = "placement_data" if has_goal_eligible else "placements"
+        eligible_clause = "p.goal_eligible=1 AND " if has_goal_eligible else ""
+        cursor = weighted.db.execute(
+            f"SELECT p.pos,p.aa,m.target_id,p.path,p.coords FROM goal_matches m "
+            f"JOIN {source_table} p ON p.path=m.path WHERE {eligible_clause}m.target_id IN (" +
+            ",".join("?" for _ in targets) + ")", tuple(targets))
+        allows = getattr(weighted, "allows", None)
+        retained = defaultdict(list)
+        while batch := cursor.fetchmany(512):
+            grouped = defaultdict(list)
+            for pos, aa, i, path, blob in batch:
+                if (pos, aa) in weighted.identity_counts and (allows is None or allows(path)):
+                    grouped[aa, i, is_goal_only(weighted, pos, aa, path)].append((pos, path, blob))
+            for key, rows in grouped.items():
+                aa, i, _ = key
+                target = targets[i]
+                names, _ = weighted.bank.atom_types[aa]
+                xyz = np.frombuffer(b"".join(row[2] for row in rows), dtype="<f8").reshape(len(rows), len(names), 3)
+                coords = {name: xyz[:, k] for k, name in enumerate(names)}
+                best = np.full(len(rows), np.inf)
+                same_site = np.array([target["kind"] == "protein_sidechain" and
+                                      target.get("chain") == self.receptor and pos == target.get("position")
+                                      for pos, _, _ in rows])
+                for name in names:
+                    for donor, acceptor, _ in roles.get((aa, name), ()):
+                        if not ((donor and target["role"] in {"ACCEPTOR", "BOTH"}) or
+                                (acceptor and target["role"] in {"DONOR", "BOTH"})):
+                            continue
+                        errors = self.errors(target, aa, name, coords)
+                        valid = (np.linalg.norm(coords[name] - target["xyz"], axis=-1) <= radius) & ~same_site
+                        best[valid] = np.minimum(best[valid], errors[valid])
+                for n in np.flatnonzero(same_site):
+                    row = ({"position": rows[n][0], "to": aa}, names, xyz[n], weighted.bank.atom_types[aa][1])
+                    best[n] = 0. if replacement_error is None else float(replacement_error(row))
+                scores = ((float(error), path, pos) for error, (pos, path, _) in zip(best, rows))
+                retained[key] = nsmallest(per_tier, chain(retained[key], scores))
+        # The old path-ordered scan discovered groups at their first path.
+        for aa, i, secondary in retained:
+            for _, path, pos in retained[aa, i, secondary]:
                 yield pos, aa, i, path
 
     def rank_ligand(self, weighted, targets, roles, radius):
@@ -161,6 +184,12 @@ class PolarGeometry:
                     for d, a, _ in roles.get((p["to"], name), ())]
         if not unopened:
             return
+        has_goal_eligible = _has_goal_eligible(weighted)
+        partner_query = (
+            "SELECT path,coords FROM placement_data WHERE goal_eligible=1 AND pos=? AND aa=?"
+            if has_goal_eligible
+            else "SELECT path,coords FROM placements WHERE pos=? AND aa=?"
+        )
         for aa, (atom_names, atom_radii) in weighted.bank.atom_types.items():
             supported = [(name, donor, acceptor) for name in atom_names
                          for donor, acceptor, _ in roles.get((aa, name), ())]
@@ -170,36 +199,40 @@ class PolarGeometry:
             for pos in sorted(required_sites or weighted.sites):
                 if pos == p["position"] or (pos, aa) not in weighted.identity_counts:
                     continue
-                rows = weighted.db.execute("SELECT path,coords FROM placements WHERE pos=? AND aa=? "
-                                           "ORDER BY path", (pos, aa)).fetchall()
-                if hasattr(weighted, "allows"):
-                    rows = [(path, blob) for path, blob in rows if weighted.allows(path)]
-                if not rows:
-                    continue
-                xyz = np.frombuffer(b"".join(blob for _, blob in rows), dtype="<f8").reshape(len(rows), len(atom_names), 3)
-                atoms = {name: xyz[:, j] for j, name in enumerate(atom_names)}
-                best = np.full(len(rows), np.inf)
-                for a, da, aa0 in unopened:
-                    for b, db, ab in supported:
-                        if not (da and ab or aa0 and db):
-                            continue
-                        distances = np.linalg.norm(atoms[b] - coords[a], axis=1)
-                        near = distances <= radius
-                        if not near.any():
-                            continue
-                        first = {"kind": "partner", "xyz": coords[a], "atom": a,
-                                 "aa": p["to"], "coords": coords}
-                        # One distance term plus both endpoint directions, as
-                        # in direct ligand/protein scoring. No angle cutoff.
-                        error = self.errors(first, aa, b, atoms)
-                        best[near] = np.minimum(best[near], error[near])
-                # Test new sidechains against each other before loading full
-                # provenance. Keep near-boundary cases for the native check.
-                ids = np.flatnonzero(np.isfinite(best))
-                if len(ids):
-                    limit = CLASH_SCALE * (atom_radii[:, None] + radii)
-                    delta = xyz[ids, :, None] - world
-                    distance2 = np.einsum("...i,...i->...", delta, delta)
-                    clash = np.any(distance2 < (limit - 1.e-10)**2, axis=(1, 2))
-                    for i in ids[~clash]:
-                        yield float(best[i]), pos, aa, rows[i][0]
+                cursor = weighted.db.execute(partner_query, (pos, aa))
+                while rows := cursor.fetchmany(512):
+                    if hasattr(weighted, "allows"):
+                        rows = [(path, blob) for path, blob in rows if weighted.allows(path)]
+                    if not rows:
+                        continue
+                    xyz = np.frombuffer(b"".join(blob for _, blob in rows), dtype="<f8").reshape(len(rows), len(atom_names), 3)
+                    atoms = {name: xyz[:, j] for j, name in enumerate(atom_names)}
+                    best = np.full(len(rows), np.inf)
+                    for a, da, aa0 in unopened:
+                        for b, db, ab in supported:
+                            if not (da and ab or aa0 and db):
+                                continue
+                            distances = np.linalg.norm(atoms[b] - coords[a], axis=1)
+                            near = distances <= radius
+                            if not near.any():
+                                continue
+                            first = {"kind": "partner", "xyz": coords[a], "atom": a,
+                                     "aa": p["to"], "coords": coords}
+                            # One distance term plus both endpoint directions, as
+                            # in direct ligand/protein scoring. No angle cutoff.
+                            error = self.errors(first, aa, b, atoms)
+                            best[near] = np.minimum(best[near], error[near])
+                    # Test new sidechains against each other before loading full
+                    # provenance. Keep near-boundary cases for the native check.
+                    ids = np.flatnonzero(np.isfinite(best))
+                    if len(ids):
+                        # Stream anchor atoms too. Avoid a batch x partner
+                        # atoms x anchor atoms x xyz difference tensor.
+                        clash = np.zeros(len(ids), dtype=bool)
+                        for center, radius_a in zip(world, radii):
+                            limit = CLASH_SCALE * (atom_radii + radius_a)
+                            delta = xyz[ids] - center
+                            distance2 = np.einsum("...i,...i->...", delta, delta)
+                            clash |= np.any(distance2 < (limit - 1.e-10)**2, axis=1)
+                        for i in ids[~clash]:
+                            yield float(best[i]), pos, aa, rows[i][0]

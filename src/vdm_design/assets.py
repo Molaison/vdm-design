@@ -1,23 +1,25 @@
-"""Resolve the same optional installed vdM backend at startup, execution and recovery."""
-import hashlib
+"""Resolve external catalogs and the packaged runtime for startup and recovery."""
 import json
 from pathlib import Path
 
 from .state import file_reference
+from .vdm_core import source_digest
 
 
-CATALOG_OPTIONS = ("compiled_catalog", "pl_catalog", "compiled_pl_catalog", "pl_query_groups", "goal_context")
+BACKEND = Path(__file__).resolve().parent
+CATALOG_OPTIONS = ("compiled_catalog", "unified_catalog", "pl_catalog", "compiled_pl_catalog", "pl_query_groups", "goal_context")
 
 
 def eligible_installation(multi_site, compiled_catalog=None, pl_catalog=None,
-                          compiled_pl_catalog=None, pl_query_groups=None, goal_context=None):
+                          compiled_pl_catalog=None, pl_query_groups=None, goal_context=None,
+                          unified_catalog=None):
     return multi_site is True and all(item is None for item in (
-        compiled_catalog, pl_catalog, compiled_pl_catalog, pl_query_groups, goal_context))
+        compiled_catalog, unified_catalog, pl_catalog, compiled_pl_catalog, pl_query_groups, goal_context))
 
 
 def installation_files(index, reference):
     """Bind immutable catalog receipts, without rehashing the raw PL inventory."""
-    return {
+    files = {
         "installation": Path(reference["path"]),
         "compiled_catalog": Path(index["compiled_catalog"]) / "catalog.json",
         "compiled_pl_catalog": Path(index["compiled_pl_catalog"]) / "catalog.json",
@@ -26,16 +28,9 @@ def installation_files(index, reference):
         "protein_roles": Path(index["protein_roles"]),
         "conformers": Path(index["conformers"]) / "conformers.json",
     }
-
-
-def source_digest(backend):
-    """Match Designer placement_bank.input_provenance on the actual backend."""
-    root = (Path(backend) / "vdm_core").resolve(strict=True)
-    source = hashlib.sha256()
-    for path in sorted([*root.rglob("*.py"), *root.rglob("*.cpp")]):
-        source.update(str(path.relative_to(root)).encode())
-        source.update(path.read_bytes())
-    return source.hexdigest()
+    if index.get("unified_catalog"):
+        files["unified_catalog"] = Path(index["unified_catalog"]) / "manifest.json"
+    return files
 
 
 def load_index(asset_root, atom_map):
@@ -47,11 +42,19 @@ def load_index(asset_root, atom_map):
     index = json.loads(path.read_text())
     if index.get("schema") != "astrolabe.vdm_ligand_index.v1":
         raise ValueError(f"Unsupported vdM ligand index: {path}")
-    for field in ("database_path", "repo_path", "backend", "compiled_catalog", "pl_catalog",
+    # Old manifests name two checkouts. Keep repo_path as a configuration
+    # identity only; neither checkout is an executable input any more.
+    index["backend"] = str(BACKEND)
+    index.setdefault("repo_path", str(BACKEND))
+    for field in ("database_path", "repo_path", "compiled_catalog", "pl_catalog",
                   "compiled_pl_catalog", "pl_query_groups", "protein_roles", "conformers"):
         if not isinstance(index.get(field), str) or not index[field]:
             raise ValueError(f"Missing path {field} in {path}")
         index[field] = str((root / index[field]).resolve())
+    if index.get("unified_catalog") is not None:
+        if not isinstance(index["unified_catalog"], str) or not index["unified_catalog"]:
+            raise ValueError(f"Invalid optional path unified_catalog in {path}")
+        index["unified_catalog"] = str((root / index["unified_catalog"]).resolve())
     return index, file_reference(path.resolve())
 
 
@@ -60,13 +63,10 @@ def installed_index(database, atom_map, designer, asset_root, *, required=False)
     if not required and not (root / (file_reference(atom_map)["sha256"] + ".json")).is_file():
         return None, None
     index, ref = load_index(root, atom_map)
-    if Path(index["database_path"]) != database or Path(index["repo_path"]) != designer:
+    if Path(index["database_path"]) != database or Path(index["repo_path"]) not in (designer, BACKEND):
         if required:
             raise ValueError(f"vdM index database_path or repo_path differs from the configured path: {ref['path']}")
         return None, None
-    sampler = Path(index["backend"]) / "vdm_core/sample_vdm_with_anchor_ligand_polars_cg_first.py"
-    if not sampler.is_file():
-        raise FileNotFoundError(f"Missing resident Designer sampler: {sampler}")
     for role, path in installation_files(index, ref).items():
         if not path.is_file():
             raise FileNotFoundError(f"Missing vdM asset {role}: {path}")

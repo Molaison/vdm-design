@@ -3,8 +3,8 @@
 This module does not calculate hydrogen bonds or infer them from a distance.
 ``build_requirements`` consumes zero-based placement/goal positions; all atom
 references in its result and in native observations use one-based chain ordinals.
-``assess`` consumes one native HBondSet audit, never a union of per-edge audits.
-It has no PyRosetta dependency; the native observer is supplied by the caller.
+``assess`` consumes one measured audit, never a union of per-edge audits.
+It has no PyRosetta dependency. The caller supplies the observer.
 """
 from __future__ import annotations
 
@@ -48,6 +48,29 @@ AA3 = dict(zip(
 TERMINAL_VARIANTS = frozenset({
     "NtermProteinFull", "CtermProteinFull", "LowerProteinFull", "UpperProteinFull",
 })
+
+# The scorer consumes the common schema and residue constants above.
+from .fast_scorer import (
+    FAST_SCORER_POLICY as FAST_ENERGY_POLICY,
+    FAST_SCORER_POLICY_SHA256 as FAST_ENERGY_POLICY_SHA256,
+    FAST_HBOND_METHOD, FAST_SCOREFUNCTION, FAST_SIDECHAIN_METHOD, FAST_WEIGHTS, FAST_WEIGHTS_SHA256,
+)
+
+POLICY_REGISTRY = {
+    ENERGY_POLICY_SHA256: {
+        "energy_policy": ENERGY_POLICY,
+        "scorefunction": ENERGY_POLICY["scorefunction"],
+        "sidechain_method": "native Etable ci_2b_sc_sc + partner_bb_to_sc",
+        "hbond_method_validator": lambda method: "HBondSet" in str(method),
+    },
+    FAST_ENERGY_POLICY_SHA256: {
+        "energy_policy": FAST_ENERGY_POLICY,
+        "scorefunction": FAST_SCOREFUNCTION,
+        "sidechain_method": FAST_SIDECHAIN_METHOD,
+        "hbond_method_validator": lambda method: method == FAST_HBOND_METHOD,
+        "weights_sha256": FAST_WEIGHTS_SHA256,
+    },
+}
 
 
 class _Invalid(ValueError):
@@ -191,7 +214,7 @@ def same_goal_intent(original, alternative, *, rows, context):
         return False
 
 
-def build_requirements(rows, witness, context):
+def build_requirements(rows, witness, context, *, policy_sha256=None):
     """Resolve a single, pair, or composed witness without consulting aliases.
 
     Return a JSON-compatible dict with ``valid``, ``reason``, ``claims`` (exact
@@ -199,9 +222,14 @@ def build_requirements(rows, witness, context):
     or contradictory evidence returns ``valid=False`` and cannot pass assessment.
     ``rows`` is the existing (placement, names, coordinates, radii) sequence.
     """
-    result = {"schema": SCHEMA, "energy_policy_sha256": ENERGY_POLICY_SHA256,
+    if policy_sha256 is None:
+        policy_sha256 = ENERGY_POLICY_SHA256
+    result = {"schema": SCHEMA, "energy_policy_sha256": policy_sha256,
               "valid": False, "reason": None, "claims": [],
               "required_states": [], "modules": [], "edited_residues": []}
+    if not isinstance(policy_sha256, str) or policy_sha256 not in POLICY_REGISTRY:
+        result["reason"] = "invalid_interaction_requirements"
+        return result
     if not witness:
         result["reason"] = "missing_goal_evidence"
         return result
@@ -223,7 +251,10 @@ def build_requirements(rows, witness, context):
                 raise _Invalid("invalid_placements", "Repeated position or unknown amino acid")
             placements[pos] = aa
             atom_names[pos] = None if isinstance(row, Mapping) else set(row[1])
-            result["edited_residues"].append({"chain": receptor, "position": pos + 1, "aa": aa})
+            edit = {"chain": receptor, "position": pos + 1, "aa": aa}
+            if policy_sha256 == FAST_ENERGY_POLICY_SHA256 and atom_names[pos] is not None:
+                edit["placement_atoms"] = sorted(atom_names[pos])
+            result["edited_residues"].append(edit)
         if not placements:
             raise _Invalid("missing_placements")
 
@@ -384,12 +415,48 @@ def _pair_key(a, b):
     return tuple(sorted((_residue(a), _residue(b))))
 
 
-def _energy_pairs(observation, pose_id):
+def _check_partition(value, method):
+    if (not isinstance(value, Mapping) or value.get("partition") != "sidechain_to_all"
+            or value.get("method") != method):
+        raise _Invalid("unverified_native_sidechain_partition")
+
+
+def _check_fast_sidechain(value, a, b, placement_atoms):
+    _check_partition(value, FAST_SIDECHAIN_METHOD)
+    terms = value.get("weighted_terms")
+    if not isinstance(terms, Mapping) or set(terms) != {"fa_atr", "fa_rep"}:
+        raise _Invalid("invalid_native_sidechain_energy")
+    for field in ("examined_heavy_atom_pairs", "excluded_by_countpair"):
+        if field in value and (type(value[field]) is not int or value[field] < 0):
+            raise _Invalid("invalid_native_countpair_counts")
+    examined = value.get("examined_heavy_atom_pairs")
+    excluded = value.get("excluded_by_countpair", 0)
+    contact = value.get("nearest_contact")
+    if examined is not None and (excluded > examined or (contact is not None and excluded == examined)):
+        raise _Invalid("invalid_native_countpair_counts")
+    if contact is None:
+        return
+    if not isinstance(contact, Mapping):
+        raise _Invalid("invalid_native_sidechain_contact")
+    for side, residue in (("a", a), ("b", b)):
+        name = contact.get("atom_" + side)
+        if not isinstance(name, str) or not name.strip() or name != name.strip():
+            raise _Invalid("invalid_native_sidechain_contact")
+        # PDB hydrogen names may carry a leading digit (e.g. 1HG).
+        if (name.lstrip("0123456789").upper().startswith(("H", "D"))
+                or str(contact.get("element_" + side, "")).strip().upper() in {"H", "D"}):
+            raise _Invalid("invalid_native_sidechain_contact")
+        inventory = placement_atoms.get(_residue(residue))
+        # Placements supply only sidechains. The partner may be backbone.
+        if inventory is not None and name not in BACKBONE and name not in inventory:
+            raise _Invalid("invalid_native_sidechain_contact")
+
+
+def _energy_pairs(observation, pose_id, policy_sha256, placement_atoms):
     """Read a complete sparse native graph; an absent edge then means zero.
 
-    EnergyGraph covers short-range two-body terms. Its weighted total is not a
-    whole-pose energy or a sidechain-only energy. The latter is measured in a
-    separately attested native Etable partition for packing goals.
+    The graph covers short-range two-body terms. Packing uses a separately
+    measured sidechain-to-all partition under the same policy.
     """
     envelope = observation.get("energy_pairs")
     if not isinstance(envelope, Mapping):
@@ -398,14 +465,32 @@ def _energy_pairs(observation, pose_id):
         raise _Invalid("unsupported_native_pair_energy_schema")
     if envelope.get("structure_sha256") != pose_id:
         raise _Invalid("pair_energy_pose_mismatch")
-    if (envelope.get("scorefunction") != ENERGY_POLICY["scorefunction"]
+    policy = POLICY_REGISTRY[policy_sha256]
+    # Legacy external audits may describe their scorefunction in free text.
+    # FastPhysical always records its exact identity in both locations.
+    reported = observation["provenance"].get("scorefunction")
+    fast = policy_sha256 == FAST_ENERGY_POLICY_SHA256
+    if (fast or reported == FAST_SCOREFUNCTION) and reported != policy["scorefunction"]:
+        raise _Invalid("native_pair_energy_policy_mismatch")
+    optimization = observation.get("hydrogen_optimization", {})
+    if isinstance(optimization, Mapping) and "scorefunction" in optimization:
+        if (optimization["scorefunction"] == FAST_SCOREFUNCTION) != fast:
+            raise _Invalid("native_pair_energy_policy_mismatch")
+    if (envelope.get("scorefunction") != policy["scorefunction"]
             or envelope.get("decompose_bb_hb_into_pair_energies") is not True
-            or envelope.get("energy_policy_sha256") != ENERGY_POLICY_SHA256):
+            or envelope.get("energy_policy_sha256") != policy_sha256):
         raise _Invalid("native_pair_energy_policy_mismatch")
     weights = envelope.get("weights_sha256")
     if (not isinstance(weights, str) or len(weights) != 64
             or any(character not in "0123456789abcdef" for character in weights)):
         raise _Invalid("missing_native_pair_energy_weights")
+    if (weights == FAST_WEIGHTS_SHA256) != fast:
+        raise _Invalid("incomparable_native_pair_energy")
+    partition = envelope.get("sidechain_partition_validation", {})
+    method = policy["sidechain_method"]
+    if fast and (not isinstance(partition, Mapping) or partition.get("method") != method
+                 or envelope.get("sidechain_method", method) != method):
+        raise _Invalid("unverified_native_sidechain_partition")
     if envelope.get("complete") is not True:
         raise _Invalid("incomplete_native_pair_energy")
     rows = envelope.get("pairs")
@@ -423,8 +508,15 @@ def _energy_pairs(observation, pose_id):
             raise _Invalid("duplicate_or_self_native_pair_energy", [a, b])
         if not set(key) <= residues:
             raise _Invalid("unknown_energy_residue", [a, b])
+        # FastPhysical attests every reported side. Legacy Etable partitions
+        # are checked only when used for a packing comparison.
+        if fast:
+            for side in ("sidechain_a", "sidechain_b"):
+                if side in row:
+                    _check_fast_sidechain(row[side], a, b, placement_atoms)
         terms = row.get("weighted_terms")
         if (not _finite(row.get("weighted_total")) or not isinstance(terms, Mapping)
+                or (fast and not terms.keys() <= FAST_WEIGHTS.keys())
                 or not _finite(terms.get("fa_rep")) or any(not _finite(v) for v in terms.values())):
             raise _Invalid("invalid_native_pair_energy", [a, b])
         try:
@@ -438,7 +530,10 @@ def _energy_pairs(observation, pose_id):
 
 
 def _energy_context(requirements, observation, parent_observation, pose_id):
-    envelope, candidate, residues = _energy_pairs(observation, pose_id)
+    policy_sha256 = requirements["energy_policy_sha256"]
+    placement_atoms = {_residue(edit): edit["placement_atoms"] for edit in requirements["edited_residues"]
+                       if "placement_atoms" in edit}
+    envelope, candidate, residues = _energy_pairs(observation, pose_id, policy_sha256, placement_atoms)
     if not isinstance(parent_observation, Mapping):
         raise _Invalid("missing_parent_native_observation")
     provenance = parent_observation.get("provenance")
@@ -447,7 +542,7 @@ def _energy_context(requirements, observation, parent_observation, pose_id):
     parent_id = provenance.get("structure_sha256")
     if not requirements.get("parent_structure_sha256") or parent_id != requirements["parent_structure_sha256"]:
         raise _Invalid("parent_observation_pose_mismatch")
-    before, parent, parent_residues = _energy_pairs(parent_observation, parent_id)
+    before, parent, parent_residues = _energy_pairs(parent_observation, parent_id, policy_sha256, {})
     if envelope["weights_sha256"] != before["weights_sha256"]:
         raise _Invalid("incomparable_native_pair_energy")
     if residues != parent_residues:
@@ -460,25 +555,28 @@ def _energy_context(requirements, observation, parent_observation, pose_id):
         after, old = candidate[key], parent.get(key)
         old_total = old["weighted_total"] if old is not None else 0.
         old_rep = old["weighted_terms"]["fa_rep"] if old is not None else 0.
-        if (after["weighted_total"] > max(old_total, 0.) + ENERGY_TOLERANCE_REU
-                and after["weighted_terms"]["fa_rep"] > old_rep + ENERGY_TOLERANCE_REU):
+        rep = after["weighted_terms"]["fa_rep"]
+        unfavorable = (after["weighted_total"] > max(old_total, 0.) + ENERGY_TOLERANCE_REU
+                       and rep > old_rep + ENERGY_TOLERANCE_REU)
+        # Strong attraction elsewhere on a residue can mask a localized clash.
+        spike = policy_sha256 == FAST_ENERGY_POLICY_SHA256 and rep >= 3.0 and rep - old_rep >= 2.0
+        if unfavorable or spike:
             repulsive.append({"residue_a": after["residue_a"], "residue_b": after["residue_b"],
                               "candidate_weighted_total": after["weighted_total"],
                               "parent_weighted_total": old_total,
                               "candidate_weighted_fa_rep": after["weighted_terms"]["fa_rep"],
                               "parent_weighted_fa_rep": old_rep})
     return {"candidate": candidate, "parent": parent,
+            "sidechain_method": POLICY_REGISTRY[policy_sha256]["sidechain_method"],
             "weights_sha256": envelope["weights_sha256"], "repulsive_pairs": repulsive}
 
 
-def _sidechain_lj(pair, residue):
+def _sidechain_lj(pair, residue, method):
     side = "a" if _residue(pair["residue_a"]) == _residue(residue) else "b"
     value = pair.get("sidechain_" + side)
     if not isinstance(value, Mapping):
         raise _Invalid("missing_native_sidechain_energy")
-    if (value.get("partition") != "sidechain_to_all"
-            or value.get("method") != "native Etable ci_2b_sc_sc + partner_bb_to_sc"):
-        raise _Invalid("unverified_native_sidechain_partition")
+    _check_partition(value, method)
     terms = value.get("weighted_terms")
     energy = value.get("weighted_lj")
     if (not isinstance(terms, Mapping) or not _finite(energy)
@@ -509,7 +607,7 @@ def _packing_contact(module, energy):
             if allowed_chain is not None and other[0] != allowed_chain:
                 continue
             try:
-                side, measured = _sidechain_lj(pair, residue)
+                side, measured = _sidechain_lj(pair, residue, energy["sidechain_method"])
                 contact = measured.get("nearest_contact")
                 if contact is None:
                     continue
@@ -530,7 +628,8 @@ def _packing_contact(module, energy):
                 if gap > PACKING_SURFACE_GAP_A + ENERGY_TOLERANCE_REU:
                     continue
                 old_pair = energy["parent"].get(pair_key)
-                old_energy = 0. if old_pair is None else _sidechain_lj(old_pair, residue)[1]["weighted_lj"]
+                old_energy = 0. if old_pair is None else _sidechain_lj(
+                    old_pair, residue, energy["sidechain_method"])[1]["weighted_lj"]
                 value = measured["weighted_lj"]
                 if value >= -ENERGY_TOLERANCE_REU or value >= old_energy - ENERGY_TOLERANCE_REU:
                     continue
@@ -547,7 +646,7 @@ def _packing_contact(module, energy):
     return (unknown[0] if unknown else "unverified_packing_sidechain_contact"), []
 
 
-def _observation(observation):
+def _observation(observation, policy):
     """Validate the measured envelope; no chemistry is inferred from atom names."""
     if not isinstance(observation, Mapping):
         raise _Invalid("missing_native_observation")
@@ -557,13 +656,14 @@ def _observation(observation):
     pose_id = provenance.get("structure_sha256")
     if not isinstance(pose_id, str) or not pose_id:
         raise _Invalid("missing_observation_pose_identity")
-    if "HBondSet" not in str(provenance.get("hbond_method", "")):
+    if not policy["hbond_method_validator"](provenance.get("hbond_method")):
         raise _Invalid("missing_native_hbond_protocol")
     try:
         cutoff = float(provenance["hbond_energy_cutoff"])
     except (KeyError, TypeError, ValueError):
         raise _Invalid("missing_native_hbond_protocol") from None
-    if not math.isfinite(cutoff):
+    fast = policy["scorefunction"] == FAST_SCOREFUNCTION
+    if not math.isfinite(cutoff) or (fast and cutoff > 0.):
         raise _Invalid("invalid_native_hbond_protocol")
     types = {}
     for row in observation.get("residue_types", []):
@@ -575,6 +675,8 @@ def _observation(observation):
     polar = {}
     for row in observation["polar_atoms"]:
         ref = _ref(row["atom"])
+        if fast and type(row.get("source_present")) is not bool:
+            raise _Invalid("incomplete_native_buns_observation")
         if row.get("source_present") is not True:
             continue
         if _site(ref) in polar:
@@ -601,13 +703,30 @@ def _observation(observation):
             raise _Invalid("invalid_native_hbond_observation")
         if bond["qualifying"] != (energy < cutoff):
             raise _Invalid("inconsistent_native_hbond_qualification")
-        if not bond["qualifying"] or _site(a) not in polar or _site(b) not in polar:
+        if not bond["qualifying"]:
+            continue
+        if _site(a) not in polar or _site(b) not in polar:
+            if fast:
+                raise _Invalid("missing_native_hbond_endpoint")
             continue
         if (polar[_site(a)]["role"] not in {"DONOR", "BOTH"} or
                 polar[_site(b)]["role"] not in {"ACCEPTOR", "BOTH"}):
             raise _Invalid("native_hbond_role_mismatch")
         bonds.setdefault(_edge(a, b), []).append(dict(bond))
     return pose_id, types, polar, bonds
+
+
+def _check_fast_buns(observation, polar, bonds):
+    satisfied = {site for edge in bonds for site in edge}
+    if any(row["satisfied"] != (site in satisfied) for site, row in polar.items()):
+        raise _Invalid("inconsistent_native_polar_satisfaction")
+    metrics = observation.get("metrics", {})
+    if not isinstance(metrics, Mapping):
+        raise _Invalid("invalid_native_buns_observation")
+    if "complex_buns" in metrics:
+        count = sum(row["buried"] and not row["satisfied"] for row in polar.values())
+        if type(metrics["complex_buns"]) is not int or metrics["complex_buns"] != count:
+            raise _Invalid("inconsistent_native_complex_buns")
 
 
 def _packing_result(packing, requirements, pose_id):
@@ -631,26 +750,32 @@ def assess(requirements, observation, parent_observation=None, packing=None):
     """Admit only goals actually observed on the same candidate pose.
 
     ``residue_types`` is a list of ``{chain, position, residue_type}`` with actual
-    Rosetta type names. Each qualifying HBondSet record needs its finite energy;
+    residue type names. Each qualifying H-bond record needs its finite energy;
     its boolean must agree with the native protocol's existing energy cutoff.
     Both poses must carry complete, comparable native pair-energy graphs. Exact
     polar contacts need favorable residue-pair energies, and no edited pair may
     become newly unfavorable with increased fa_rep. Packing needs joint voxel
     gain and an improved, attractive native SC LJ contact on its declared scope.
-    Polar removal additionally requires a reduction of native buried unsatisfied atoms.
+    Polar removal additionally requires a reduction of buried unsatisfied atoms.
+    FastPhysical rejects any new buried unsatisfied atom or severe repulsive spike.
     These are coordinate-level observations, not affinity or fold predictions.
     """
+    policy_sha256 = requirements.get("energy_policy_sha256") if isinstance(requirements, Mapping) else None
+    policy = POLICY_REGISTRY.get(policy_sha256) if isinstance(policy_sha256, str) else None
     result = {"schema": "vdm.interaction_assessment.v1", "accepted": False, "reason": None,
               "verified_edges": [], "missing_edges": [], "modules": [], "required_states": [],
-              "energy_policy": ENERGY_POLICY, "energy_policy_sha256": ENERGY_POLICY_SHA256,
+              "energy_policy": policy["energy_policy"] if policy else None, "energy_policy_sha256": policy_sha256,
               "qualification": "Declared goals assessed on one measured pose and reported chemical state; "
                                "hydrogen optimization is not inferred from contact qualification."}
-    if not isinstance(requirements, Mapping) or not requirements.get("valid"):
-        result["reason"] = (requirements.get("reason") if isinstance(requirements, Mapping) else None) or "invalid_interaction_requirements"
+    if policy is None:
+        result["reason"] = "invalid_interaction_requirements"
         return result
+    if not requirements.get("valid"):
+        result["reason"] = requirements.get("reason") or "invalid_interaction_requirements"
+        return result
+    fast = policy_sha256 == FAST_ENERGY_POLICY_SHA256
     try:
-        if (requirements.get("schema") != SCHEMA or not requirements.get("modules")
-                or requirements.get("energy_policy_sha256") != ENERGY_POLICY_SHA256):
+        if requirements.get("schema") != SCHEMA or not requirements.get("modules"):
             raise _Invalid("invalid_interaction_requirements")
         result["required_states"] = requirements["required_states"]
         known_objectives = {"claimed_hbonds", "joint_packing", "polar_removal"}
@@ -678,7 +803,7 @@ def assess(requirements, observation, parent_observation=None, packing=None):
             covered.update(references)
         if covered != claims or len(claims) != len(requirements["claims"]) or not requirements["edited_residues"]:
             raise _Invalid("invalid_interaction_requirements")
-        pose_id, types, polar, bonds = _observation(observation)
+        pose_id, types, polar, bonds = _observation(observation, policy)
         result["structure_sha256"] = pose_id
         result["native_protocol"] = dict(observation["provenance"])
         result["heavy_atoms_unchanged"] = observation.get("heavy_atoms_unchanged")
@@ -716,7 +841,12 @@ def assess(requirements, observation, parent_observation=None, packing=None):
         try:
             energy = _energy_context(requirements, observation, parent_observation, pose_id)
             if energy["repulsive_pairs"]:
-                energy_failures.append("new_unfavorable_repulsive_pair")
+                # Report the clash before its downstream packing failure, while
+                # preserving legacy failure ordering for external observations.
+                if fast:
+                    failures.append("new_unfavorable_repulsive_pair")
+                else:
+                    energy_failures.append("new_unfavorable_repulsive_pair")
             for claim in requirements["claims"]:
                 key = _pair_key(claim["endpoint_a"], claim["endpoint_b"])
                 measured = energy["candidate"].get(key)
@@ -730,7 +860,7 @@ def assess(requirements, observation, parent_observation=None, packing=None):
                     "candidate_weighted_total": value, "favorable": favorable,
                     "native_edge_present": measured is not None})
             result["native_pair_energy"] = {
-                "energy_policy_sha256": ENERGY_POLICY_SHA256,
+                "energy_policy_sha256": policy_sha256,
                 "weights_sha256": energy["weights_sha256"],
                 "candidate_structure_sha256": pose_id,
                 "parent_structure_sha256": requirements["parent_structure_sha256"],
@@ -746,23 +876,27 @@ def assess(requirements, observation, parent_observation=None, packing=None):
         # acceptance additionally requires this separately recorded pair gate.
         for edge in result["verified_edges"]:
             edge["pair_energy_verified"] = edge["id"] in energy_verified
-        delta, parent_polar, removal_error = None, None, None
-        if any("polar_removal" in m["objectives"] for m in requirements["modules"]):
+        delta, parent_polar, audit_error = None, None, None
+        if fast or any("polar_removal" in m["objectives"] for m in requirements["modules"]):
             if parent_observation is None:
-                removal_error = "missing_parent_native_observation"
+                audit_error = "missing_parent_native_observation"
             else:
                 try:
-                    parent_id, _, parent_polar, _ = _observation(parent_observation)
+                    parent_id, _, parent_polar, parent_bonds = _observation(parent_observation, policy)
                     if not requirements.get("parent_structure_sha256") or parent_id != requirements["parent_structure_sha256"]:
                         raise _Invalid("parent_observation_pose_mismatch")
                     if any(type(row.get(key)) is not bool for rows in (parent_polar, polar)
                            for row in rows.values() for key in ("buried", "satisfied", "interface")):
                         raise _Invalid("incomplete_native_buns_observation")
-                    delta = compare_audits(parent_observation, observation)["complex"]
+                    if fast:
+                        _check_fast_buns(observation, polar, bonds)
+                        _check_fast_buns(parent_observation, parent_polar, parent_bonds)
+                    result["audit_delta"] = compare_audits(parent_observation, observation)
+                    delta = result["audit_delta"]["complex"]
                 except _Invalid as exc:
-                    removal_error = exc.reason
+                    audit_error = exc.reason
                 except (KeyError, TypeError, ValueError):
-                    removal_error = "incomparable_parent_native_observation"
+                    audit_error = "incomparable_parent_native_observation"
         for module in requirements["modules"]:
             errors, packing_contacts = [], []
             if not set(module["claim_ids"]) <= verified:
@@ -777,7 +911,7 @@ def assess(requirements, observation, parent_observation=None, packing=None):
                 if error:
                     errors.append(error)
             if "polar_removal" in module["objectives"]:
-                error = removal_error
+                error = audit_error
                 if error is None:
                     ref = module["removed_target"]
                     old = parent_polar.get(_site(ref))
@@ -799,6 +933,11 @@ def assess(requirements, observation, parent_observation=None, packing=None):
                                       "packing_contacts": packing_contacts})
             failures.extend(errors)
         failures.extend(energy_failures)
+        if fast:
+            if audit_error:
+                failures.append(audit_error)
+            elif delta["new_unsatisfied"]:
+                failures.append("new_buried_unsatisfied_atoms")
         result["failures"] = list(dict.fromkeys(failures))
         result["accepted"] = not failures
         result["reason"] = failures[0] if failures else "verified_declared_goals"
